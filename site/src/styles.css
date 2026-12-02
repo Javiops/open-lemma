@@ -363,3 +363,8 @@ pre.guide { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); bo
 .sb-list .r-meta { display: block; margin-top: 6px; }
 .sb-tags { display: flex; gap: 6px; flex: none; padding-top: 2px; }
 @media (max-width: 720px) { .sb-rank tr { display: grid; grid-template-columns: auto 1fr repeat(4, auto); } .sb-rank td:nth-child(3)::after { content: none; } .sb-rank td:nth-child(4), .sb-rank td:last-child { display: block; margin: 0; flex-basis: auto; } .sb-rank td:nth-child(4), .sb-rank td:nth-child(5) { display: none; } .sb-rank td:nth-child(3)::before { content: "Lean "; color: var(--muted); font-size: 13px; } .sb-rank td:last-child::before { content: "of "; color: var(--muted); font-size: 13px; } .sb-list li > a { flex-basis: 100%; } }
+
+/* leaderboard windows */
+.seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-2); border-radius: 10px; margin: 0 0 18px; }
+.seg button { font: 500 13px var(--sans, inherit); padding: 6px 12px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+.seg button.is-on { background: var(--ink); color: #fff; }
