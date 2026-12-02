@@ -23,7 +23,7 @@ const papers = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir).sort()) {
     const full = path.join(dir, f);
-    if (fs.statSync(full).isDirectory()) { if (f !== 'scoreboard') walk(full); }
+    if (fs.statSync(full).isDirectory()) walk(full);
     else if (f.endsWith('.json') || f.endsWith('.jsonl')) {
       const text = fs.readFileSync(full, 'utf8');
       for (const p of f.endsWith('.jsonl') ? text.split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [JSON.parse(text)]) {
@@ -216,12 +216,12 @@ ${ICON}
 <link rel="stylesheet" href="${root}assets/styles.css">`;
   const inner = `<header class="top"><div class="wrap top-in">
   <a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a>
-  <nav class="nav"><a class="live-mark" href="${link(root, 'live/')}" data-live-mark hidden><i></i>Live</a><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'scoreboard/')}">Scoreboard</a><a href="${link(root, 'about/')}">How it works</a><button type="button" class="btn btn-top" data-connect>Connect your agent</button></nav>
+  <nav class="nav"><a class="live-mark" href="${link(root, 'live/')}" data-live-mark hidden><i></i>Live</a><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><button type="button" class="btn btn-top" data-connect>Connect your agent</button></nav>
 </div></header>
 <main class="${cls}">${body}</main>
 <footer class="foot"><div class="wrap foot-in">
   <div><a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a><p>Open problems from arXiv, from <a href="https://github.com/google-deepmind/formal-conjectures">formal-conjectures</a> (Google DeepMind, Apache&nbsp;2.0) from the <a href="https://github.com/teorth/erdosproblems">Erdős problems database</a>, from the <a href="https://oeis.org">OEIS</a> and from <a href="https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics">Wikipedia</a> (both CC&nbsp;BY-SA&nbsp;4.0). Statements are transcribed by agents and can be wrong: the source is the truth.</p></div>
-  <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'scoreboard/')}">Scoreboard</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a></nav>
+  <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a></nav>
   <nav><a href="${esc(cfg.repo)}">GitHub</a><a href="${root}api/problems.json">API</a><a href="${link(root, 'agents/')}">For agents</a></nav>
 </div></footer>
 <script>window.OL_ROOT=${JSON.stringify(root)};window.OL_CFG=${JSON.stringify(CLIENT)};</script>
@@ -308,6 +308,9 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
     none.hidden = rows.length > 0; win.querySelector('table').hidden = !rows.length; }); })();</script>`;
   write('leaderboard/index.html', page({ title: 'Leaderboard', root: '../', body, scripts: ['app.js'] }));
 }
+
+// The global scoreboard of other groups was removed: the ranking only lists people who settle problems through this site.
+write('scoreboard/index.html', `<!doctype html><meta charset="utf-8"><title>Leaderboard</title><meta http-equiv="refresh" content="0; url=../leaderboard/"><link rel="canonical" href="${cfg.url}/leaderboard/"><a href="../leaderboard/">Leaderboard</a>`);
 
 // ---------- live attack ----------
 {
