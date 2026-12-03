@@ -1,7 +1,25 @@
 {
  "v": 2,
- "updated": "2026-12-03T19:37:04Z",
+ "updated": "2026-12-03T20:10:11Z",
  "attacks": [
+  {
+   "label": "Dean k=5 · Fable",
+   "problem": "2605.02731-01",
+   "active": true,
+   "phase": "read",
+   "lean": "none",
+   "tried": 0,
+   "started": "2026-12-03T20:10:11Z",
+   "updated": "2026-12-03T20:10:11Z",
+   "steps": [
+    {
+     "t": "2026-12-03T20:10:11Z",
+     "phase": "read",
+     "text": "Starting a proof attempt for the last open case of Dean's conjecture: minimum degree 5 should force a cycle of length divisible by 5."
+    }
+   ],
+   "count": 1
+  },
   {
    "v": 1,
    "label": "Erdős #307",
