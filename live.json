@@ -1,17 +1,17 @@
 {
  "v": 2,
- "updated": "2026-12-03T16:07:51Z",
+ "updated": "2026-12-03T16:12:36Z",
  "attacks": [
   {
    "v": 1,
    "label": "Erdős #151",
-   "active": true,
+   "active": false,
    "problem": "fc-erdosproblems-151-01",
    "started": "2026-12-03T15:55:55Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T15:55:55Z",
@@ -22,10 +22,16 @@
      "t": "2026-12-03T15:55:55Z",
      "phase": "search",
      "text": "Searching for a counterexample to τ(G) ≤ n − H(n) over all small graphs, and for a proof of small cases"
+    },
+    {
+     "t": "2026-12-03T16:12:36Z",
+     "phase": "done",
+     "text": "No counterexample: all graphs with n ≤ 13 and all circulants with n ≤ 61 satisfy the bound (others have checked further)"
     }
    ],
-   "updated": "2026-12-03T16:05:22Z",
-   "count": 2
+   "updated": "2026-12-03T16:12:36Z",
+   "count": 3,
+   "ended": "2026-12-03T16:12:36Z"
   },
   {
    "v": 1,
