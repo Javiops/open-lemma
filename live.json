@@ -1,4 +1,18 @@
 {
  "v": 1,
- "active": false
+ "active": true,
+ "problem": "2607.28857-04",
+ "started": "2026-12-03T00:05:23Z",
+ "phase": "read",
+ "lean": "none",
+ "tried": 0,
+ "outcome": null,
+ "steps": [
+  {
+   "t": "2026-12-03T00:05:23Z",
+   "phase": "read",
+   "text": "Attack started"
+  }
+ ],
+ "updated": "2026-12-03T00:05:23Z"
 }
