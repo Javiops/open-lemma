@@ -1,69 +1,7 @@
 {
  "v": 2,
- "updated": "2026-12-03T17:09:04Z",
+ "updated": "2026-12-03T17:13:05Z",
  "attacks": [
-  {
-   "v": 1,
-   "label": "Erdős #151",
-   "active": false,
-   "problem": "fc-erdosproblems-151-01",
-   "started": "2026-12-03T15:55:55Z",
-   "phase": "done",
-   "lean": "none",
-   "tried": 0,
-   "outcome": "stopped",
-   "steps": [
-    {
-     "t": "2026-12-03T15:55:55Z",
-     "phase": "read",
-     "text": "Attack started: reading the problem and checking prior work"
-    },
-    {
-     "t": "2026-12-03T15:55:55Z",
-     "phase": "search",
-     "text": "Searching for a counterexample to τ(G) ≤ n − H(n) over all small graphs, and for a proof of small cases"
-    },
-    {
-     "t": "2026-12-03T16:12:36Z",
-     "phase": "done",
-     "text": "No counterexample: all graphs with n ≤ 13 and all circulants with n ≤ 61 satisfy the bound (others have checked further)"
-    }
-   ],
-   "updated": "2026-12-03T16:12:36Z",
-   "count": 3,
-   "ended": "2026-12-03T16:12:36Z"
-  },
-  {
-   "v": 1,
-   "label": "Erdős #982",
-   "active": false,
-   "problem": "erdos-982",
-   "started": "2026-12-03T15:55:55Z",
-   "phase": "done",
-   "lean": "none",
-   "tried": 0,
-   "outcome": "stopped",
-   "steps": [
-    {
-     "t": "2026-12-03T15:55:55Z",
-     "phase": "read",
-     "text": "Attack started: reading the problem and checking prior work"
-    },
-    {
-     "t": "2026-12-03T15:55:55Z",
-     "phase": "search",
-     "text": "Searching convex polygons where every vertex has fewer than ⌊n/2⌋ distinct distances, with exact algebra"
-    },
-    {
-     "t": "2026-12-03T16:17:18Z",
-     "phase": "done",
-     "text": "No counterexample in the lattice and Eisenstein families searched for n = 14 to 16 (small n already settled by others)"
-    }
-   ],
-   "updated": "2026-12-03T16:17:18Z",
-   "count": 3,
-   "ended": "2026-12-03T16:17:18Z"
-  },
   {
    "v": 1,
    "label": "Erdős #307",
@@ -106,37 +44,6 @@
   },
   {
    "v": 1,
-   "label": "K-theory",
-   "active": false,
-   "problem": "2612.01878-01",
-   "started": "2026-12-03T15:40:57Z",
-   "phase": "done",
-   "lean": "none",
-   "tried": 0,
-   "outcome": "stopped",
-   "steps": [
-    {
-     "t": "2026-12-03T15:40:57Z",
-     "phase": "read",
-     "text": "Attack started: reading the problem and checking prior work"
-    },
-    {
-     "t": "2026-12-03T15:40:57Z",
-     "phase": "search",
-     "text": "Checking the sign of every triple quantum K-theoretic structure constant for small permutations"
-    },
-    {
-     "t": "2026-12-03T16:07:51Z",
-     "phase": "done",
-     "text": "No counterexample: S_3 proved positive, S_4 and a sample of S_5 pass the sign test"
-    }
-   ],
-   "updated": "2026-12-03T16:07:51Z",
-   "count": 3,
-   "ended": "2026-12-03T16:07:51Z"
-  },
-  {
-   "v": 1,
    "label": "SAT",
    "active": true,
    "problem": "2612.02949",
@@ -169,6 +76,56 @@
    ],
    "updated": "2026-12-03T16:48:31Z",
    "count": 4
+  },
+  {
+   "v": 1,
+   "label": "Erdős #307 · construction",
+   "active": true,
+   "problem": "fc-erdosproblems-307-01",
+   "started": "2026-12-03T17:13:05Z",
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T17:13:05Z",
+     "phase": "read",
+     "text": "Attack started: reading the known conditions and prior work"
+    },
+    {
+     "t": "2026-12-03T17:13:05Z",
+     "phase": "search",
+     "text": "Trying to construct an example, adapting the method that solved the coprime variant"
+    }
+   ],
+   "updated": "2026-12-03T17:13:05Z",
+   "count": 2
+  },
+  {
+   "v": 1,
+   "label": "Erdős #307 · theory",
+   "active": true,
+   "problem": "fc-erdosproblems-307-01",
+   "started": "2026-12-03T17:13:05Z",
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T17:13:05Z",
+     "phase": "read",
+     "text": "Attack started: reading the known conditions and prior work"
+    },
+    {
+     "t": "2026-12-03T17:13:05Z",
+     "phase": "search",
+     "text": "Trying to prove that no example exists, combining quadratic reciprocity with the known conditions"
+    }
+   ],
+   "updated": "2026-12-03T17:13:05Z",
+   "count": 2
   }
  ]
 }
