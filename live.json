@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T16:05:22Z",
+ "updated": "2026-12-03T16:07:51Z",
  "attacks": [
   {
    "v": 1,
@@ -80,13 +80,13 @@
   {
    "v": 1,
    "label": "K-theory",
-   "active": true,
+   "active": false,
    "problem": "2612.01878-01",
    "started": "2026-12-03T15:40:57Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T15:40:57Z",
@@ -97,10 +97,16 @@
      "t": "2026-12-03T15:40:57Z",
      "phase": "search",
      "text": "Checking the sign of every triple quantum K-theoretic structure constant for small permutations"
+    },
+    {
+     "t": "2026-12-03T16:07:51Z",
+     "phase": "done",
+     "text": "No counterexample: S_3 proved positive, S_4 and a sample of S_5 pass the sign test"
     }
    ],
-   "updated": "2026-12-03T16:05:22Z",
-   "count": 2
+   "updated": "2026-12-03T16:07:51Z",
+   "count": 3,
+   "ended": "2026-12-03T16:07:51Z"
   },
   {
    "v": 1,
