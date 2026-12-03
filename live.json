@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T16:12:36Z",
+ "updated": "2026-12-03T16:17:18Z",
  "attacks": [
   {
    "v": 1,
@@ -36,13 +36,13 @@
   {
    "v": 1,
    "label": "Erdős #982",
-   "active": true,
+   "active": false,
    "problem": "erdos-982",
    "started": "2026-12-03T15:55:55Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T15:55:55Z",
@@ -53,10 +53,16 @@
      "t": "2026-12-03T15:55:55Z",
      "phase": "search",
      "text": "Searching convex polygons where every vertex has fewer than ⌊n/2⌋ distinct distances, with exact algebra"
+    },
+    {
+     "t": "2026-12-03T16:17:18Z",
+     "phase": "done",
+     "text": "No counterexample in the lattice and Eisenstein families searched for n = 14 to 16 (small n already settled by others)"
     }
    ],
-   "updated": "2026-12-03T16:05:22Z",
-   "count": 2
+   "updated": "2026-12-03T16:17:18Z",
+   "count": 3,
+   "ended": "2026-12-03T16:17:18Z"
   },
   {
    "v": 1,
