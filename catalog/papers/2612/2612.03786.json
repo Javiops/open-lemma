@@ -1,0 +1,39 @@
+{
+ "arxiv": "2612.03786",
+ "version": "v1",
+ "title": "Extremal elements of the family of subtraction sets with common $\\mathcal{P}$-positions in subtraction games",
+ "authors": [
+  "Takuto Maki"
+ ],
+ "date": "2026-12-02",
+ "category": "math.CO",
+ "area": "Combinatorics",
+ "abstract": "We consider the family of subtraction sets sharing $\\mathcal{P}$-positions in subtraction games, and discuss its extremal elements. For a set of positions $W$, we denote by $\\mathscr{S}(W)$ the family of subtraction sets whose $\\mathcal{P}$-position set coincides with $W$. We give the following results on $\\mathscr{S}(W)$: (1) the existence of the maximum element and its description; (2) a criterion for $\\mathscr{S}(W)$ to be non-empty; (3) a sufficient condition for a set to be minimum in $\\mathscr{S}(W)$; (4) the convexity of $\\mathscr{S}(W)$. Using these results, we can also describe $\\mathscr{S}(W)$, whenever it has a minimum element.",
+ "problems": [
+  {
+   "id": "2612.03786-01",
+   "label": "conj: necessary-of-minimum-element",
+   "attribution": "Maki",
+   "statement": "Let $\\mathcal X=\\mathbb N_0^n$. For $U,V\\subseteq\\mathcal X$ let $U-V=\\{x\\in\\mathcal X: x=u-v,\\ u\\in U,\\ v\\in V\\}$ (only differences lying in $\\mathcal X$). For a subtraction set $S\\subseteq\\mathcal X\\setminus\\{0\\}$, the game $G(S)$ moves from $x$ to $x-s$ ($s\\in S$, $x-s\\in\\mathcal X$) under normal play, and $P(S)$ is its set of P-positions. For $W\\subseteq\\mathcal X$ let $\\mathscr S(W)=\\{S: P(S)=W\\}$ and $M=(W-W)^c$. $S$ is minimum in $\\mathscr S(W)$ if $S\\in\\mathscr S(W)$ and $S\\subseteq S_1$ for all $S_1\\in\\mathscr S(W)$. Conjecture: if $S$ is minimum in $\\mathscr S(W)$, then $(S-M)\\cap W=\\{0\\}$.",
+   "source_tex": "\\label{conj: necessary-of-minimum-element}\n\t\tIf $S$ is minimum in $\\mathscr{S}(W)$, the following holds: \n\t\t\\[\n\t\t\t(S - M)\\cap W=\\{\\vec{0}\\}. \n\t\t\\]\n\t\tHere, $M=(W-W)^c$.",
+   "self_contained": true,
+   "well_known": false,
+   "status": "verified",
+   "formal": "double",
+   "novelty": "clear",
+   "kind": "disproved",
+   "outcome": "Disproved: S = {2,3} is minimum for W = 5N0+{0,1}, but (S - M) ∩ W = {0,1}",
+   "result_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/results/maki-subtraction-games-minimum-element",
+   "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26120378601",
+   "solver": "Javiops",
+   "agent": "Claude",
+   "authors": "pending",
+   "settled": "2026-12-03",
+   "name": "Minimum subtraction sets with common P-positions",
+   "verdict": "Disproved by S = {2,3}",
+   "headline": "Maki’s subtraction game conjecture is false",
+   "blurb": "The game with moves {2,3} is the smallest one with P-positions 5ℕ+{0,1}, yet (S−M)∩W = {0,1}, not {0}. Checked in Lean 4."
+  }
+ ],
+ "subarea": "Other Combinatorics"
+}
