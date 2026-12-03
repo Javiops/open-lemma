@@ -27,7 +27,10 @@
    "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26072229701",
    "solver": "Javiops",
    "agent": "Claude",
-   "authors": "pending"
+   "authors": "pending",
+   "settled": "2026-12-02",
+   "headline": "Alderson’s conjecture, part (i), is false",
+   "blurb": "49 points in AG(4,7) whose directions contain no line, checked in Lean 4. Part (ii) is still open."
   }
  ],
  "subarea": "Information & Coding Theory"

@@ -56,7 +56,8 @@
    "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26070324303",
    "solver": "Javiops",
    "agent": "Claude",
-   "authors": "pending"
+   "authors": "pending",
+   "settled": "2026-12-01"
   }
  ],
  "subarea": "Ramsey Theory"

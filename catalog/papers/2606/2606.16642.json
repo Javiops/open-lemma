@@ -39,7 +39,10 @@
    "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26061664202",
    "solver": "Javiops",
    "agent": "Claude",
-   "authors": "pending"
+   "authors": "pending",
+   "settled": "2026-12-02",
+   "headline": "Swanepoel’s conjecture is proved",
+   "blurb": "The tropical equilateral dimension of ℝⁿ, checked in Lean 4."
   }
  ],
  "subarea": "Polytopes & Discrete Geometry"
