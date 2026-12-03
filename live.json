@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T17:37:19Z",
+ "updated": "2026-12-03T17:53:44Z",
  "attacks": [
   {
    "v": 1,
@@ -45,13 +45,13 @@
   {
    "v": 1,
    "label": "SAT",
-   "active": true,
+   "active": false,
    "problem": "2612.02949",
    "started": "2026-12-03T15:41:09Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T15:41:09Z",
@@ -72,10 +72,16 @@
      "t": "2026-12-03T16:48:31Z",
      "phase": "search",
      "text": "Second round: trying to prove the claim for every l, and computing l = 7 to 10"
+    },
+    {
+     "t": "2026-12-03T17:53:44Z",
+     "phase": "done",
+     "text": "Round 2: l = 3 to 6 settled for every k (295 certified values); l = 7 to 10 computed far; a gap found in the paper's proof of its large-k theorem, with a corrected threshold. General case still open"
     }
    ],
-   "updated": "2026-12-03T16:48:31Z",
-   "count": 4
+   "updated": "2026-12-03T17:53:44Z",
+   "count": 5,
+   "ended": "2026-12-03T17:53:44Z"
   },
   {
    "v": 1,
