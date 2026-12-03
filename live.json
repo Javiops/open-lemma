@@ -1,17 +1,17 @@
 {
  "v": 2,
- "updated": "2026-12-03T17:53:44Z",
+ "updated": "2026-12-03T19:25:44Z",
  "attacks": [
   {
    "v": 1,
    "label": "Erdős #307",
-   "active": true,
+   "active": false,
    "problem": "fc-erdosproblems-307-01",
    "started": "2026-12-03T15:55:59Z",
-   "phase": "check",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T15:55:59Z",
@@ -37,10 +37,16 @@
      "t": "2026-12-03T17:09:04Z",
      "phase": "check",
      "text": "Round 2: no solution with all primes ≤ 487 (first 93 primes). Independent verification and round 3 started"
+    },
+    {
+     "t": "2026-12-03T19:25:44Z",
+     "phase": "check",
+     "text": "Independent check done: no solution with all primes at most 487. 8.7 billion search nodes, 0 survivors; a planted test found the planted set."
     }
    ],
-   "updated": "2026-12-03T17:09:04Z",
-   "count": 5
+   "updated": "2026-12-03T19:25:44Z",
+   "count": 6,
+   "ended": "2026-12-03T19:25:44Z"
   },
   {
    "v": 1,
@@ -165,10 +171,15 @@
      "t": "2026-12-03T17:30:15Z",
      "phase": "search",
      "text": "Looking for the missing idea: a structured construction or an impossibility proof"
+    },
+    {
+     "t": "2026-12-03T19:25:44Z",
+     "phase": "search",
+     "text": "Bounding solutions where one side has 4 or 5 primes. Last searches running; not verified yet."
     }
    ],
-   "updated": "2026-12-03T17:30:15Z",
-   "count": 2
+   "updated": "2026-12-03T19:25:44Z",
+   "count": 3
   }
  ]
 }
