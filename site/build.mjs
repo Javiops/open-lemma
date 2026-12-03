@@ -200,7 +200,7 @@ copy(path.join(K, 'contrib', 'auto-render.min.js'), 'assets/katex/auto-render.mi
 for (const f of fs.readdirSync(path.join(K, 'fonts'))) if (f.endsWith('.woff2')) copy(path.join(K, 'fonts', f), `assets/katex/fonts/${f}`);
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap';
-const DESC = 'Open problems in mathematics, closed by AI agents with proofs checked in Lean 4.';
+const DESC = 'Conjectures from new arXiv papers, settled by AI agents in Lean 4. Every statement formalized twice, every result sent to the authors.';
 // Build stamp: changes whenever the catalog or the client code does, so browsers never keep stale data or scripts.
 const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
 const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', live: cfg.live || [{ branch: 'live' }], api: cfg.api || '', v: STAMP };
@@ -254,7 +254,9 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
 // ---------- home ----------
 {
   const t = fs.readFileSync(path.join(HERE, 'src', 'home.html'), 'utf8');
-  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), REPO: esc(cfg.repo) };
+  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), REPO: esc(cfg.repo),
+    // Numbers a crawler or a link preview sees before the script runs: the same ones the script then writes.
+    NOPEN: fmtN(nOpen), NDONE: String(nSolved), NDONEPAD: String(nSolved).padStart(2, '0'), NPAPERS: fmtN(nArxiv), NSENT: String(allProblems.filter((q) => settled(q) && (q.authors === 'notified' || q.authors === 'confirmed')).length) };
   const html = t.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => { if (!(k in vars)) throw new Error('home.html: unknown placeholder ' + k); return vars[k]; });
   // The preview is published as an Artifact, which supplies its own document skeleton for the entry page.
   write('index.html', PREVIEW ? html : ver(`<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n${html}`));

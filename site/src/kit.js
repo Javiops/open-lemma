@@ -32,7 +32,7 @@
       o.proved = d.k === 'proved' || (d.k !== 'disproved' && /^Proved/.test(o.verdict));
       o.url = d.u || (r[1] ? RES + 'results/' + r[1] : ''); o.lean = d.l || RES + 'lean/Conjeturas/Arxiv' + o.id.replace(/[.-]/g, '');
       o.headline = d.h || ''; o.blurb = d.b || ''; o.authors = p.au; o.date = d.d || p.d; o.solver = d.s || 'Javiops'; o.agent = d.a || 'Claude';
-      const sent = d.au && d.au !== 'pending' ? d.au : SENT[o.id]; o.sent = sent === 'notified' || sent === 'confirmed';
+      const sent = d.au && d.au !== 'pending' ? d.au : SENT[o.id]; o.sent = sent === 'notified' || sent === 'confirmed'; o.conf = sent === 'confirmed';
     });
     c.settled.sort(function (a, b) { return (b.proved - a.proved) || (a.date < b.date ? 1 : -1); });
     c.open = c.problems.length - c.settled.length;

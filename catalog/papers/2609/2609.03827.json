@@ -25,7 +25,7 @@
    "source_tex": "\\label{conj:Sylv_iff_lin_pres}\n    Let $\\M$ be a simple matroid with at least $3$ elements such that $\\GMA{\\M}$ is quadratic. Then $\\GMA{\\M}$ is linearly presented   if and only if  $\\M$ is Sylvester.",
    "self_contained": true,
    "well_known": false,
-   "status": "verified",
+   "status": "confirmed",
    "formal": "double",
    "novelty": "clear",
    "kind": "disproved",
@@ -34,7 +34,7 @@
    "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26090382701",
    "solver": "Javiops",
    "agent": "Claude",
-   "authors": "notified",
+   "authors": "confirmed",
    "settled": "2026-12-01"
   }
  ],
