@@ -1,30 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "2603.04876-01",
- "started": "2026-12-03T01:38:31Z",
- "phase": "done",
+ "active": true,
+ "problem": "2603.25113-08",
+ "started": "2026-12-03T13:53:43Z",
+ "phase": "read",
  "lean": "none",
- "tried": 1,
- "outcome": "stopped",
+ "tried": 0,
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-03T01:38:31Z",
+   "t": "2026-12-03T13:53:43Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-03T01:38:34Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-03T01:57:53Z",
-   "phase": "done",
-   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-03T01:57:53Z",
- "count": 2,
- "ended": "2026-12-03T01:57:53Z"
+ "updated": "2026-12-03T13:53:43Z"
 }
