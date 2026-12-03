@@ -1,12 +1,12 @@
 {
  "v": 1,
- "active": true,
+ "active": false,
  "problem": "2607.28857-04",
  "started": "2026-12-03T00:05:23Z",
- "phase": "lean",
+ "phase": "done",
  "lean": "ok",
  "tried": 1,
- "outcome": null,
+ "outcome": "disproved",
  "steps": [
   {
    "t": "2026-12-03T00:05:23Z",
@@ -37,8 +37,14 @@
    "t": "2026-12-03T01:38:19Z",
    "phase": "lean",
    "text": "Lean proof accepted (standard axioms only)"
+  },
+  {
+   "t": "2026-12-03T01:38:23Z",
+   "phase": "done",
+   "text": "Disproved in Lean"
   }
  ],
- "updated": "2026-12-03T01:38:19Z",
- "count": 6
+ "updated": "2026-12-03T01:38:23Z",
+ "count": 6,
+ "ended": "2026-12-03T01:38:23Z"
 }
