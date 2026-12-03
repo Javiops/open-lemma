@@ -47,8 +47,13 @@
    "t": "2026-12-03T18:00:55Z",
    "phase": "check",
    "text": "Candidate rejected by the independent check"
+  },
+  {
+   "t": "2026-12-03T18:00:58Z",
+   "phase": "check",
+   "text": "Candidate counterexample found; an independent verifier is rechecking it"
   }
  ],
- "updated": "2026-12-03T18:00:55Z",
- "count": 8
+ "updated": "2026-12-03T18:00:58Z",
+ "count": 9
 }
