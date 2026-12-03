@@ -10,3 +10,4 @@ prototypes/*/t.html
 prototypes/files.json
 .live/
 __pycache__/
+.dev.vars

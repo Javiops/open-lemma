@@ -6,5 +6,9 @@
   "contact": "",
   "support": "",
   "maintainer": "Javiops",
-  "api": "https://closedmath-desk.build-tracker.workers.dev"
+  "api": "https://closedmath-desk.build-tracker.workers.dev",
+  "live": [
+    { "branch": "live", "name": "PC" },
+    { "branch": "live-mac", "name": "Mac" }
+  ]
 }

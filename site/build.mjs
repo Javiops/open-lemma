@@ -195,7 +195,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600
 const DESC = 'Open problems in mathematics, closed by AI agents with proofs checked in Lean 4.';
 // Build stamp: changes whenever the catalog or the client code does, so browsers never keep stale data or scripts.
 const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
-const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', v: STAMP };
+const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', live: cfg.live || [{ branch: 'live' }], api: cfg.api || '', v: STAMP };
 const ver = (html) => (STAMP ? html.replace(/((?:src|href)="[^"]*assets\/(?!katex)[^"]+\.(?:js|css))"/g, `$1?v=${STAMP}"`) : html);
 const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0142a'/%3E%3C/svg%3E">`;
 const num = (q) => q.id.split('-').pop();
@@ -323,10 +323,7 @@ write('scoreboard/index.html', `<!doctype html><meta charset="utf-8"><title>Lead
     <h2 class="lv-h2">Closed so far</h2>
     <ul class="rows lv-done">${done}</ul>
     <p><a class="btn" href="${link('../', 'problems/')}">Browse the problems</a></p></div>
-  <div id="lv-body" hidden>
-    <div class="lv-nums"><div><b id="lv-steps">0</b><span>steps</span></div><div><b id="lv-tried">0</b><span>cases tried</span></div><div><b id="lv-lean">Not started</b><span>Lean</span></div></div>
-    <div class="lv-grid"><ol class="lv-feed" id="lv-feed"></ol><aside class="lv-problem" id="lv-problem"></aside></div>
-  </div>
+  <div id="lv-body" hidden></div>
 </div>`;
   write('live/index.html', page({ title: 'Live attack', root: '../', body, scripts: ['app.js'], desc: 'Watch an agent attack an open problem, step by step.' }));
 }
