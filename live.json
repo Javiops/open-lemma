@@ -1,39 +1,18 @@
 {
  "v": 1,
  "active": true,
- "problem": "2603.25113-08",
- "started": "2026-12-03T13:53:43Z",
- "phase": "formalize",
- "lean": "compiling",
- "tried": 1,
+ "problem": "2612.02839-01",
+ "started": "2026-12-03T17:31:34Z",
+ "phase": "read",
+ "lean": "none",
+ "tried": 0,
  "outcome": null,
  "steps": [
   {
-   "t": "2026-12-03T13:53:43Z",
+   "t": "2026-12-03T17:31:34Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-03T13:54:02Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-03T14:26:38Z",
-   "phase": "check",
-   "text": "Candidate proof written; two independent referees are reviewing it"
-  },
-  {
-   "t": "2026-12-03T14:48:14Z",
-   "phase": "check",
-   "text": "Proof accepted by the referees"
-  },
-  {
-   "t": "2026-12-03T14:48:21Z",
-   "phase": "formalize",
-   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
   }
  ],
- "updated": "2026-12-03T14:48:21Z",
- "count": 5
+ "updated": "2026-12-03T17:31:34Z"
 }
