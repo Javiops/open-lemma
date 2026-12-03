@@ -1,50 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "2607.28857-04",
- "started": "2026-12-03T00:05:23Z",
- "phase": "done",
- "lean": "ok",
- "tried": 1,
- "outcome": "disproved",
+ "active": true,
+ "problem": "2603.04876-01",
+ "started": "2026-12-03T01:38:31Z",
+ "phase": "read",
+ "lean": "none",
+ "tried": 0,
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-03T00:05:23Z",
+   "t": "2026-12-03T01:38:31Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-03T00:05:28Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-03T00:05:33Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T00:26:42Z",
-   "phase": "check",
-   "text": "Counterexample confirmed by an independent exact computation"
-  },
-  {
-   "t": "2026-12-03T00:26:47Z",
-   "phase": "formalize",
-   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
-  },
-  {
-   "t": "2026-12-03T01:38:19Z",
-   "phase": "lean",
-   "text": "Lean proof accepted (standard axioms only)"
-  },
-  {
-   "t": "2026-12-03T01:38:23Z",
-   "phase": "done",
-   "text": "Disproved in Lean"
   }
  ],
- "updated": "2026-12-03T01:38:23Z",
- "count": 6,
- "ended": "2026-12-03T01:38:23Z"
+ "updated": "2026-12-03T01:38:31Z"
 }
