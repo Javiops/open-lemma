@@ -3,7 +3,7 @@
  "active": true,
  "problem": "2602.12623-01",
  "started": "2026-12-03T18:32:16Z",
- "phase": "search",
+ "phase": "check",
  "lean": "none",
  "tried": 0,
  "outcome": null,
@@ -17,8 +17,13 @@
    "t": "2026-12-03T18:32:20Z",
    "phase": "search",
    "text": "Attacking in both directions: looking for a counterexample and for a proof"
+  },
+  {
+   "t": "2026-12-03T18:32:23Z",
+   "phase": "check",
+   "text": "Candidate counterexample found; an independent verifier is rechecking it"
   }
  ],
- "updated": "2026-12-03T18:32:20Z",
- "count": 2
+ "updated": "2026-12-03T18:32:23Z",
+ "count": 3
 }
