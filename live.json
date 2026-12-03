@@ -1,130 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "2612.02839-01",
- "started": "2026-12-03T17:31:34Z",
- "phase": "done",
+ "active": true,
+ "problem": "2602.12623-01",
+ "started": "2026-12-03T18:32:16Z",
+ "phase": "read",
  "lean": "none",
  "tried": 0,
- "outcome": "stopped",
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-03T17:31:34Z",
+   "t": "2026-12-03T18:32:16Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-03T17:31:37Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-03T17:31:41Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:00:37Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:00:40Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:00:46Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:00:49Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:00:55Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:00:58Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:03Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:01:07Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:13Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:01:17Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:22Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:01:25Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:31Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:01:34Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:40Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:01:43Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:48Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:01:51Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T18:01:57Z",
-   "phase": "check",
-   "text": "Candidate rejected by the independent check"
-  },
-  {
-   "t": "2026-12-03T18:02:00Z",
-   "phase": "done",
-   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-03T18:02:00Z",
- "count": 22,
- "ended": "2026-12-03T18:02:00Z"
+ "updated": "2026-12-03T18:32:16Z"
 }
