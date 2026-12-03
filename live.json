@@ -22,8 +22,13 @@
    "t": "2026-12-03T00:05:33Z",
    "phase": "check",
    "text": "Candidate counterexample found; an independent verifier is rechecking it"
+  },
+  {
+   "t": "2026-12-03T00:26:42Z",
+   "phase": "check",
+   "text": "Counterexample confirmed by an independent exact computation"
   }
  ],
- "updated": "2026-12-03T00:05:33Z",
- "count": 3
+ "updated": "2026-12-03T00:26:42Z",
+ "count": 4
 }
