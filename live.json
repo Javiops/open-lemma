@@ -3,7 +3,7 @@
  "active": true,
  "problem": "2607.28857-04",
  "started": "2026-12-03T00:05:23Z",
- "phase": "read",
+ "phase": "search",
  "lean": "none",
  "tried": 0,
  "outcome": null,
@@ -12,7 +12,13 @@
    "t": "2026-12-03T00:05:23Z",
    "phase": "read",
    "text": "Attack started"
+  },
+  {
+   "t": "2026-12-03T00:05:28Z",
+   "phase": "search",
+   "text": "Attacking in both directions: looking for a counterexample and for a proof"
   }
  ],
- "updated": "2026-12-03T00:05:23Z"
+ "updated": "2026-12-03T00:05:28Z",
+ "count": 2
 }
