@@ -3,8 +3,8 @@
  "active": true,
  "problem": "2607.28857-04",
  "started": "2026-12-03T00:05:23Z",
- "phase": "formalize",
- "lean": "compiling",
+ "phase": "lean",
+ "lean": "ok",
  "tried": 1,
  "outcome": null,
  "steps": [
@@ -32,8 +32,13 @@
    "t": "2026-12-03T00:26:47Z",
    "phase": "formalize",
    "text": "Formalizing the statement twice, independently, and proving the result in Lean"
+  },
+  {
+   "t": "2026-12-03T01:38:19Z",
+   "phase": "lean",
+   "text": "Lean proof accepted (standard axioms only)"
   }
  ],
- "updated": "2026-12-03T00:26:47Z",
- "count": 5
+ "updated": "2026-12-03T01:38:19Z",
+ "count": 6
 }
