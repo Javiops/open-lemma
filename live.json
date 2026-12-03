@@ -1,12 +1,12 @@
 {
  "v": 1,
- "active": true,
+ "active": false,
  "problem": "2612.02839-01",
  "started": "2026-12-03T11:08:14Z",
- "phase": "lean",
+ "phase": "done",
  "lean": "ok",
  "tried": 511451832,
- "outcome": "",
+ "outcome": "disproved",
  "steps": [
   {
    "t": "2026-12-03T11:08:14Z",
@@ -42,8 +42,19 @@
    "t": "2026-12-03T13:52:00Z",
    "phase": "lean",
    "text": "Proving that the two Lean statements are equivalent"
+  },
+  {
+   "t": "2026-12-03T14:52:00Z",
+   "phase": "check",
+   "text": "The two Lean statements are proved equivalent; all checks pass with the standard axioms only"
+  },
+  {
+   "t": "2026-12-03T15:08:51Z",
+   "phase": "done",
+   "text": "Disproved: a tree with 20 vertices, all of weight 5, needs 11 rounds; the conjecture allows 10. Published."
   }
  ],
- "updated": "2026-12-03T13:57:08Z",
- "count": 7
+ "updated": "2026-12-03T15:08:51Z",
+ "count": 9,
+ "ended": "2026-12-03T15:08:51Z"
 }
