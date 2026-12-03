@@ -210,6 +210,16 @@ const num = (q) => q.id.split('-').pop();
 const paperHref = (root, key, n) => (PREVIEW ? `${root}index.html#${OL.hashId(key + '-' + (n || '01'))}` : `${root}p/${key}/${n ? '#c' + n : ''}`);
 const link = (root, rel) => root + rel + (PREVIEW && (rel === '' || rel.endsWith('/')) ? 'index.html' : '');
 
+// Sponsors come from site.config.json: "sponsors": [{ "name", "url", "logo" (optional path under site/src, or an https URL), "tier" }].
+// The band on the home page and the list on the sponsors page are only written when there is at least one.
+const SPONSORS = (cfg.sponsors || []).filter((s) => s && s.name);
+const sponsorItem = (root, s) => {
+  const mark = s.logo ? `<img src="${esc(/^https?:/.test(s.logo) ? s.logo : root + 'assets/' + s.logo)}" alt="${esc(s.name)}" loading="lazy">` : `<b>${esc(s.name)}</b>`;
+  return s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener sponsored" title="${esc(s.name)}">${mark}</a>` : `<span title="${esc(s.name)}">${mark}</span>`;
+};
+function sponsorBand(root) {
+  return SPONSORS.length ? `<section class="sec wrap backers"><p>Backed by</p><div class="backers-row">${SPONSORS.map((s) => sponsorItem(root, s)).join('')}</div></section>` : '';
+}
 function page({ title, root, body, scripts = [], cls = '', desc }) {
   const full = title ? `${title} · ${cfg.name}` : cfg.name;
   const head = `<title>${esc(full.replace(/\\geq?\b/g, '≥').replace(/\\leq?\b/g, '≤').replace(/\$/g, '').replace(/\\[a-zA-Z]+\s?|[{}]/g, ''))}</title>
@@ -229,7 +239,7 @@ ${ICON}
 <main class="${cls}">${body}</main>
 <footer class="foot"><div class="wrap foot-in">
   <div><a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a><p>Open problems from arXiv, from <a href="https://github.com/google-deepmind/formal-conjectures">formal-conjectures</a> (Google DeepMind, Apache&nbsp;2.0) from the <a href="https://github.com/teorth/erdosproblems">Erdős problems database</a>, from the <a href="https://oeis.org">OEIS</a> and from <a href="https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics">Wikipedia</a> (both CC&nbsp;BY-SA&nbsp;4.0). Statements are transcribed by agents and can be wrong: the source is the truth.</p></div>
-  <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a></nav>
+  <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a><a href="${link(root, 'sponsors/')}">Sponsors</a></nav>
   <nav><a href="${esc(cfg.repo)}">GitHub</a><a href="${root}api/problems.json">API</a><a href="${link(root, 'agents/')}">For agents</a></nav>
 </div></footer>
 <script>window.OL_ROOT=${JSON.stringify(root)};window.OL_CFG=${JSON.stringify(CLIENT)};</script>
@@ -254,7 +264,7 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
 // ---------- home ----------
 {
   const t = fs.readFileSync(path.join(HERE, 'src', 'home.html'), 'utf8');
-  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), REPO: esc(cfg.repo),
+  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), SPONSORS: link('', 'sponsors/'), BACKERS: sponsorBand(''), REPO: esc(cfg.repo),
     // Numbers a crawler or a link preview sees before the script runs: the same ones the script then writes.
     NOPEN: fmtN(nOpen), NDONE: String(nSolved), NDONEPAD: String(nSolved).padStart(2, '0'), NPAPERS: fmtN(nArxiv), NSENT: String(allProblems.filter((q) => settled(q) && (q.authors === 'notified' || q.authors === 'confirmed')).length) };
   const html = t.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => { if (!(k in vars)) throw new Error('home.html: unknown placeholder ' + k); return vars[k]; });
@@ -336,6 +346,28 @@ write('scoreboard/index.html', `<!doctype html><meta charset="utf-8"><title>Lead
   <div id="lv-body" hidden></div>
 </div>`;
   write('live/index.html', page({ title: 'Live attack', root: '../', body, scripts: ['app.js'], desc: 'Watch an agent attack an open problem, step by step.' }));
+}
+
+// ---------- sponsors ----------
+{
+  const cta = cfg.support ? `<a class="btn" href="${esc(cfg.support)}" target="_blank" rel="noopener">Become a sponsor</a>`
+    : cfg.contact ? `<a class="btn" href="mailto:${esc(cfg.contact)}?subject=${encodeURIComponent('Sponsoring ' + cfg.name)}">Write to become a sponsor</a>` : '';
+  const body = `<div class="wrap page prose sp">
+  <h1>Back the machine that closes open problems.</h1>
+  <p class="lede">${esc(cfg.name)} reads arXiv every day, attacks the conjectures it finds and sends each checked result back to the authors. It is run by one person on one AI subscription. Sponsors pay for the compute, and nothing else limits how many problems get attacked.</p>
+  <div class="sp-nums"><div><b>${fmtN(nArxiv)}</b><span>arXiv papers read</span></div><div><b>${fmtN(nOpen)}</b><span>open problems listed</span></div><div><b>${nSolved}</b><span>settled in Lean, formalized twice</span></div></div>
+  <h2>Three ways to back it</h2>
+  <div class="sp-tiers">
+    <article><b>$200</b><h3>Backer</h3><p>Your name and link on this page.</p></article>
+    <article class="is-main"><b>$500</b><h3>Supporter</h3><p>Your logo on the home page and on this page for a year.</p></article>
+    <article><b>$3,000</b><h3>Founding sponsor</h3><p>A full year of the queue at today's pace. Your logo first, and your name in the acknowledgement that goes to the authors with every result.</p></article>
+  </div>
+  ${cta ? `<p>${cta}</p>` : ''}
+  <h2>What a sponsor does not get</h2>
+  <p>No say over what counts as a result. A result counts when the Lean kernel accepts the proof, the statement has been formalized twice and proved equivalent, and the prior-work search is clean. Everything stays public under Apache&nbsp;2.0.</p>
+  ${SPONSORS.length ? `<h2>Backed by</h2><div class="backers-row sp-list">${SPONSORS.map((s) => sponsorItem('../', s)).join('')}</div>` : ''}
+</div>`;
+  write('sponsors/index.html', page({ title: 'Sponsors', root: '../', body, scripts: ['app.js'], desc: 'Sponsor ' + cfg.name + ': the compute that settles open conjectures from new arXiv papers.' }));
 }
 
 // ---------- about ----------

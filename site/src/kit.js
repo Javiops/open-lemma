@@ -81,7 +81,7 @@
     const el = $('<div class="pk-layer pk-center" role="dialog" aria-modal="true" aria-label="Support"><div class="pk-dialog">' +
       '<button class="pk-x" data-close aria-label="Close">×</button><h2>Support ' + esc(NAME) + '</h2><p class="pk-sub">Two ways to move mathematics faster.</p>' +
       '<div class="pk-opts"><div><b>Fund a prize</b><span>Put money on any open problem. It is paid when a Lean proof of it is merged.</span></div><div><b>Back the project</b><span>Pays for reading arXiv every day and for checking every proof.</span></div></div>' +
-      '<a class="pk-btn pk-wide" data-first href="' + esc(SUPPORT) + '" target="_blank" rel="noopener">Go to the support page</a></div></div>');
+      '<a class="pk-btn pk-wide" data-first href="' + esc(ROOT) + 'sponsors/">See how to sponsor</a></div></div>');
     show(el);
   }
   // ---------- problem drawer ----------
