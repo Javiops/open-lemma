@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T17:13:05Z",
+ "updated": "2026-12-03T17:30:15Z",
  "attacks": [
   {
    "v": 1,
@@ -80,13 +80,13 @@
   {
    "v": 1,
    "label": "Erdős #307 · construction",
-   "active": true,
+   "active": false,
    "problem": "fc-erdosproblems-307-01",
    "started": "2026-12-03T17:13:05Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T17:13:05Z",
@@ -97,10 +97,16 @@
      "t": "2026-12-03T17:13:05Z",
      "phase": "search",
      "text": "Trying to construct an example, adapting the method that solved the coprime variant"
+    },
+    {
+     "t": "2026-12-03T17:30:15Z",
+     "phase": "done",
+     "text": "No example. The method that solved the coprime variant fails for primes; a heuristic count puts the first solution, if any, at primes with about 2·10^44 digits"
     }
    ],
-   "updated": "2026-12-03T17:13:05Z",
-   "count": 2
+   "updated": "2026-12-03T17:30:15Z",
+   "count": 3,
+   "ended": "2026-12-03T17:30:15Z"
   },
   {
    "v": 1,
@@ -125,6 +131,31 @@
     }
    ],
    "updated": "2026-12-03T17:13:05Z",
+   "count": 2
+  },
+  {
+   "v": 1,
+   "label": "Erdős #307 · Fable",
+   "active": true,
+   "problem": "fc-erdosproblems-307-01",
+   "started": "2026-12-03T17:30:15Z",
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T17:30:15Z",
+     "phase": "read",
+     "text": "Attack started (model: Fable 5.2): reading everything the team found"
+    },
+    {
+     "t": "2026-12-03T17:30:15Z",
+     "phase": "search",
+     "text": "Looking for the missing idea: a structured construction or an impossibility proof"
+    }
+   ],
+   "updated": "2026-12-03T17:30:15Z",
    "count": 2
   }
  ]
