@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T16:19:30Z",
+ "updated": "2026-12-03T16:36:35Z",
  "attacks": [
   {
    "v": 1,
@@ -129,13 +129,13 @@
   {
    "v": 1,
    "label": "SAT",
-   "active": true,
+   "active": false,
    "problem": "2612.02949",
    "started": "2026-12-03T15:41:09Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T15:41:09Z",
@@ -146,10 +146,16 @@
      "t": "2026-12-03T15:41:09Z",
      "phase": "search",
      "text": "Settling the open small cases with SAT"
+    },
+    {
+     "t": "2026-12-03T16:36:35Z",
+     "phase": "done",
+     "text": "No counterexample. Partial result: with the paper's Theorem 3.4, the claim holds for every k > l when l = 3, 4, 5, 6 (156 exact values, SAT certificates checked by two solvers)"
     }
    ],
-   "updated": "2026-12-03T16:05:22Z",
-   "count": 2
+   "updated": "2026-12-03T16:36:35Z",
+   "count": 3,
+   "ended": "2026-12-03T16:36:35Z"
   }
  ]
 }
