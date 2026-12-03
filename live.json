@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T16:48:31Z",
+ "updated": "2026-12-03T17:09:04Z",
  "attacks": [
   {
    "v": 1,
@@ -70,7 +70,7 @@
    "active": true,
    "problem": "fc-erdosproblems-307-01",
    "started": "2026-12-03T15:55:59Z",
-   "phase": "search",
+   "phase": "check",
    "lean": "none",
    "tried": 0,
    "outcome": "",
@@ -94,10 +94,15 @@
      "t": "2026-12-03T16:48:31Z",
      "phase": "search",
      "text": "Second round: pushing the exclusion beyond the first 82 primes with a lighter search"
+    },
+    {
+     "t": "2026-12-03T17:09:04Z",
+     "phase": "check",
+     "text": "Round 2: no solution with all primes ≤ 487 (first 93 primes). Independent verification and round 3 started"
     }
    ],
-   "updated": "2026-12-03T16:48:31Z",
-   "count": 4
+   "updated": "2026-12-03T17:09:04Z",
+   "count": 5
   },
   {
    "v": 1,
