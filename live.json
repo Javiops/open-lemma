@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "active": true,
+ "problem": "2612.02839-01",
+ "started": "2026-12-03T11:08:14Z",
+ "phase": "lean",
+ "lean": "ok",
+ "tried": 511451832,
+ "outcome": "",
+ "steps": [
+  {
+   "t": "2026-12-03T11:08:14Z",
+   "phase": "read",
+   "text": "Attack started: reading the definitions in the paper"
+  },
+  {
+   "t": "2026-12-03T11:12:54Z",
+   "phase": "search",
+   "text": "Searching for a counterexample with an exact solver over all small trees and weights"
+  },
+  {
+   "t": "2026-12-03T11:35:23Z",
+   "phase": "search",
+   "text": "Candidate counterexample found"
+  },
+  {
+   "t": "2026-12-03T11:46:57Z",
+   "phase": "check",
+   "text": "Candidate confirmed by an independent verifier with exact arithmetic"
+  },
+  {
+   "t": "2026-12-03T11:47:12Z",
+   "phase": "formalize",
+   "text": "Writing the statement in Lean twice, independently"
+  },
+  {
+   "t": "2026-12-03T13:48:00Z",
+   "phase": "lean",
+   "text": "The refutation compiles in Lean with the standard axioms only"
+  },
+  {
+   "t": "2026-12-03T13:52:00Z",
+   "phase": "lean",
+   "text": "Proving that the two Lean statements are equivalent"
+  }
+ ],
+ "updated": "2026-12-03T13:57:08Z",
+ "count": 7
+}
