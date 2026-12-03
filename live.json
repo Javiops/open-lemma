@@ -1,60 +1,131 @@
 {
- "v": 1,
- "active": false,
- "problem": "2612.02839-01",
- "started": "2026-12-03T11:08:14Z",
- "phase": "done",
- "lean": "ok",
- "tried": 511451832,
- "outcome": "disproved",
- "steps": [
+ "v": 2,
+ "updated": "2026-12-03T16:05:22Z",
+ "attacks": [
   {
-   "t": "2026-12-03T11:08:14Z",
-   "phase": "read",
-   "text": "Attack started: reading the definitions in the paper"
-  },
-  {
-   "t": "2026-12-03T11:12:54Z",
+   "v": 1,
+   "label": "Erdős #151",
+   "active": true,
+   "problem": "fc-erdosproblems-151-01",
+   "started": "2026-12-03T15:55:55Z",
    "phase": "search",
-   "text": "Searching for a counterexample with an exact solver over all small trees and weights"
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T15:55:55Z",
+     "phase": "read",
+     "text": "Attack started: reading the problem and checking prior work"
+    },
+    {
+     "t": "2026-12-03T15:55:55Z",
+     "phase": "search",
+     "text": "Searching for a counterexample to τ(G) ≤ n − H(n) over all small graphs, and for a proof of small cases"
+    }
+   ],
+   "updated": "2026-12-03T16:05:22Z",
+   "count": 2
   },
   {
-   "t": "2026-12-03T11:35:23Z",
+   "v": 1,
+   "label": "Erdős #982",
+   "active": true,
+   "problem": "erdos-982",
+   "started": "2026-12-03T15:55:55Z",
    "phase": "search",
-   "text": "Candidate counterexample found"
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T15:55:55Z",
+     "phase": "read",
+     "text": "Attack started: reading the problem and checking prior work"
+    },
+    {
+     "t": "2026-12-03T15:55:55Z",
+     "phase": "search",
+     "text": "Searching convex polygons where every vertex has fewer than ⌊n/2⌋ distinct distances, with exact algebra"
+    }
+   ],
+   "updated": "2026-12-03T16:05:22Z",
+   "count": 2
   },
   {
-   "t": "2026-12-03T11:46:57Z",
-   "phase": "check",
-   "text": "Candidate confirmed by an independent verifier with exact arithmetic"
+   "v": 1,
+   "label": "Erdős #307",
+   "active": true,
+   "problem": "fc-erdosproblems-307-01",
+   "started": "2026-12-03T15:55:59Z",
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T15:55:59Z",
+     "phase": "read",
+     "text": "Attack started: reading the problem and checking prior work"
+    },
+    {
+     "t": "2026-12-03T15:55:59Z",
+     "phase": "search",
+     "text": "Searching for prime sets P, Q with (Σ1/p)(Σ1/q) = 1 using the divisibility structure"
+    }
+   ],
+   "updated": "2026-12-03T16:05:22Z",
+   "count": 2
   },
   {
-   "t": "2026-12-03T11:47:12Z",
-   "phase": "formalize",
-   "text": "Writing the statement in Lean twice, independently"
+   "v": 1,
+   "label": "K-theory",
+   "active": true,
+   "problem": "2612.01878-01",
+   "started": "2026-12-03T15:40:57Z",
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T15:40:57Z",
+     "phase": "read",
+     "text": "Attack started: reading the problem and checking prior work"
+    },
+    {
+     "t": "2026-12-03T15:40:57Z",
+     "phase": "search",
+     "text": "Checking the sign of every triple quantum K-theoretic structure constant for small permutations"
+    }
+   ],
+   "updated": "2026-12-03T16:05:22Z",
+   "count": 2
   },
   {
-   "t": "2026-12-03T13:48:00Z",
-   "phase": "lean",
-   "text": "The refutation compiles in Lean with the standard axioms only"
-  },
-  {
-   "t": "2026-12-03T13:52:00Z",
-   "phase": "lean",
-   "text": "Proving that the two Lean statements are equivalent"
-  },
-  {
-   "t": "2026-12-03T14:52:00Z",
-   "phase": "check",
-   "text": "The two Lean statements are proved equivalent; all checks pass with the standard axioms only"
-  },
-  {
-   "t": "2026-12-03T15:08:51Z",
-   "phase": "done",
-   "text": "Disproved: a tree with 20 vertices, all of weight 5, needs 11 rounds; the conjecture allows 10. Published."
+   "v": 1,
+   "label": "SAT",
+   "active": true,
+   "problem": "2612.02949",
+   "started": "2026-12-03T15:41:09Z",
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "outcome": "",
+   "steps": [
+    {
+     "t": "2026-12-03T15:41:09Z",
+     "phase": "read",
+     "text": "Attack started: reading the problem and checking prior work"
+    },
+    {
+     "t": "2026-12-03T15:41:09Z",
+     "phase": "search",
+     "text": "Settling the open small cases with SAT"
+    }
+   ],
+   "updated": "2026-12-03T16:05:22Z",
+   "count": 2
   }
- ],
- "updated": "2026-12-03T15:08:51Z",
- "count": 9,
- "ended": "2026-12-03T15:08:51Z"
+ ]
 }
