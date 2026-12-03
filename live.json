@@ -22,8 +22,13 @@
    "t": "2026-12-03T14:26:38Z",
    "phase": "check",
    "text": "Candidate proof written; two independent referees are reviewing it"
+  },
+  {
+   "t": "2026-12-03T14:48:14Z",
+   "phase": "check",
+   "text": "Proof accepted by the referees"
   }
  ],
- "updated": "2026-12-03T14:26:38Z",
- "count": 3
+ "updated": "2026-12-03T14:48:14Z",
+ "count": 4
 }
