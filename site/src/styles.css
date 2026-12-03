@@ -382,5 +382,5 @@ pre.guide { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); bo
 .sp-tiers p { margin: 0; color: var(--muted); font-size: 15px; }
 .backers-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; }
 .backers-row a, .backers-row span { color: inherit; text-decoration: none; font-weight: 600; font-size: 20px; }
-.backers-row img { height: 32px; width: auto; max-width: 160px; display: block; }
+.backers-row img { height: 32px; width: auto; max-width: 160px; display: block; } .backers-row .is-big img { height: 48px; max-width: 220px; } .backers-row .is-big { font-size: 26px; }
 @media (max-width: 720px) { .sp-nums, .sp-tiers { grid-template-columns: minmax(0, 1fr); } }

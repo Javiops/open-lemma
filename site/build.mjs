@@ -210,12 +210,15 @@ const num = (q) => q.id.split('-').pop();
 const paperHref = (root, key, n) => (PREVIEW ? `${root}index.html#${OL.hashId(key + '-' + (n || '01'))}` : `${root}p/${key}/${n ? '#c' + n : ''}`);
 const link = (root, rel) => root + rel + (PREVIEW && (rel === '' || rel.endsWith('/')) ? 'index.html' : '');
 
-// Sponsors come from site.config.json: "sponsors": [{ "name", "url", "logo" (optional path under site/src, or an https URL), "tier" }].
+// Sponsors come from site.config.json: "sponsors": [{ "name", "url", "logo" (optional path under site/src, or an https URL), "tier": "backer" | "supporter" | "founding" }].
 // The band on the home page and the list on the sponsors page are only written when there is at least one.
-const SPONSORS = (cfg.sponsors || []).filter((s) => s && s.name);
+const TIER_RANK = { founding: 0, supporter: 1, backer: 2 };
+const tierRank = (s) => TIER_RANK[String(s.tier || '').toLowerCase()] ?? 2;
+const SPONSORS = (cfg.sponsors || []).filter((s) => s && s.name).map((s, i) => ({ ...s, i })).sort((a, b) => tierRank(a) - tierRank(b) || a.i - b.i);
 const sponsorItem = (root, s) => {
   const mark = s.logo ? `<img src="${esc(/^https?:/.test(s.logo) ? s.logo : root + 'assets/' + s.logo)}" alt="${esc(s.name)}" loading="lazy">` : `<b>${esc(s.name)}</b>`;
-  return s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener sponsored" title="${esc(s.name)}">${mark}</a>` : `<span title="${esc(s.name)}">${mark}</span>`;
+  const cls = tierRank(s) < 2 ? ' class="is-big"' : '';
+  return s.url ? `<a${cls} href="${esc(s.url)}" target="_blank" rel="noopener sponsored" title="${esc(s.name)}">${mark}</a>` : `<span${cls} title="${esc(s.name)}">${mark}</span>`;
 };
 function sponsorBand(root) {
   return SPONSORS.length ? `<section class="sec wrap backers"><p>Backed by</p><div class="backers-row">${SPONSORS.map((s) => sponsorItem(root, s)).join('')}</div></section>` : '';
@@ -358,8 +361,8 @@ write('scoreboard/index.html', `<!doctype html><meta charset="utf-8"><title>Lead
   <div class="sp-nums"><div><b>${fmtN(nArxiv)}</b><span>arXiv papers read</span></div><div><b>${fmtN(nOpen)}</b><span>open problems listed</span></div><div><b>${nSolved}</b><span>settled in Lean, formalized twice</span></div></div>
   <h2>Three ways to back it</h2>
   <div class="sp-tiers">
-    <article><b>$200</b><h3>Backer</h3><p>Your name and link on this page.</p></article>
-    <article class="is-main"><b>$500</b><h3>Supporter</h3><p>Your logo on the home page and on this page for a year.</p></article>
+    <article><b>$200</b><h3>Backer</h3><p>Your logo and link on the home page and on this page for a year.</p></article>
+    <article class="is-main"><b>$500</b><h3>Supporter</h3><p>Your logo larger and ahead of the backers, on the home page and on this page for a year.</p></article>
     <article><b>$3,000</b><h3>Founding sponsor</h3><p>A full year of the queue at today's pace. Your logo first, and your name in the acknowledgement that goes to the authors with every result.</p></article>
   </div>
   ${cta ? `<p>${cta}</p>` : ''}
