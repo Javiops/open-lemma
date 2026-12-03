@@ -5,11 +5,17 @@
   const BASE = m ? 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2].replace(/\.git$/, '') + '/' : '';
   const SOURCES = window.OL_LIVE ? [{ name: '', url: window.OL_LIVE }]
     : (CFG.live && CFG.live.length ? CFG.live : [{ branch: 'live' }]).map(function (s) { return { name: s.name || '', url: BASE ? BASE + (s.branch || 'live') + '/live.json' : '' }; }).filter(function (s) { return s.url; });
-  const fetchOne = function (src) { return fetch(src.url + (src.url.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { return { src: src, d: d }; }); };
+  // A live.json holds one attack, or several under "attacks" (one machine running many agents): one feed each.
+  const fetchOne = function (src) {
+    return fetch(src.url + (src.url.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+      if (d && Array.isArray(d.attacks)) return d.attacks.map(function (a, i) { return { src: { name: (src.name ? src.name + ' · ' : '') + (a.label || 'agent ' + (i + 1)), url: src.url }, d: a }; });
+      return [{ src: src, d: d }];
+    });
+  };
   const DESK = (CFG.api || '').replace(/\/+$/, '');
   const fetchDesk = function () { return DESK ? fetch(DESK + '/status', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null); };
   let desk = null;
-  const get = function () { return Promise.all([Promise.all(SOURCES.map(fetchOne)), fetchDesk()]).then(function (r) { desk = r[1]; return r[0]; }); };
+  const get = function () { return Promise.all([Promise.all(SOURCES.map(fetchOne)), fetchDesk()]).then(function (r) { desk = r[1]; return [].concat.apply([], r[0]); }); };
   const esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   const two = function (n) { return (n < 10 ? '0' : '') + n; };
   const span = function (ms) { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600); return (h ? h + ':' : '') + two(Math.floor(s % 3600 / 60)) + ':' + two(s % 60); };
