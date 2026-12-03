@@ -1,12 +1,12 @@
 {
  "v": 1,
- "active": true,
+ "active": false,
  "problem": "2612.02839-01",
  "started": "2026-12-03T17:31:34Z",
- "phase": "check",
+ "phase": "done",
  "lean": "none",
  "tried": 0,
- "outcome": null,
+ "outcome": "stopped",
  "steps": [
   {
    "t": "2026-12-03T17:31:34Z",
@@ -117,8 +117,14 @@
    "t": "2026-12-03T18:01:57Z",
    "phase": "check",
    "text": "Candidate rejected by the independent check"
+  },
+  {
+   "t": "2026-12-03T18:02:00Z",
+   "phase": "done",
+   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-03T18:01:57Z",
- "count": 22
+ "updated": "2026-12-03T18:02:00Z",
+ "count": 22,
+ "ended": "2026-12-03T18:02:00Z"
 }
