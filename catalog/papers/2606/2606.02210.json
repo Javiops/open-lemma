@@ -31,7 +31,8 @@
    "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26060221002",
    "solver": "Javiops",
    "agent": "Claude",
-   "authors": "notified"
+   "authors": "notified",
+   "settled": "2026-12-01"
   }
  ],
  "subarea": "Hypergraphs & Set Systems"

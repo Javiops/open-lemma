@@ -1,0 +1,42 @@
+{
+ "arxiv": "2612.02839",
+ "version": "v1",
+ "title": "Vertex-Weighted Graph Burning: Bounds and Algorithms",
+ "authors": [
+  "Ali Abdoli Masinan",
+  "Ayda Ataiy",
+  "Hourieh Mehrabiun",
+  "Mohammad Reza Rahmani"
+ ],
+ "date": "2026-12-01",
+ "category": "cs.DS",
+ "area": "Computer Science",
+ "abstract": "In classical graph burning, every vertex passes the fire to its neighbors one round after activation. We allow each vertex to have its own positive integer transmission delay and ask how quickly the whole graph can be reached when at most one new source is chosen per round. Let $b_w(G)$ be the minimum number of rounds needed to activate every vertex of an $n$-vertex graph $G$. Even a star with average delay below two can require $n-1$ rounds. For connected graphs with maximum delay $w_{\\max}$, we prove $b_w(G)<2\\sqrt{nw_{\\max}}$. We conjecture that $\\lceil\\sqrt{nw_{\\max}}\\rceil$ rounds suffice and prove this bound for graphs with a Hamiltonian path. By comparing weighted burning with ordinary burning on a subdivision of a spanning tree, we obtain the asymptotically sharp upper bound $b_w(G)\\leq(1+o(1))\\sqrt{nw_{\\max}}$ when $n\\to\\infty$ and $w_{\\max}=o(n)$. We also use the directed distance induced by the delays to construct burning schedules. On general graphs, our deterministic polynomial-time algorithm achieves an approximation ratio below $4.314$ for arbitrary delays and below $2.314$ for uniform delays. On forests, we obtain a polynomial-time $2$-approximation. On proper interval graphs, we construct an optimal schedule in $O\\bigl(n^2+b_w(G)2^{b_w(G)}\\bigr)$ time after reading the input weights.",
+ "problems": [
+  {
+   "id": "2612.02839-01",
+   "label": "conj:1",
+   "attribution": "Abdoli Masinan–Ataiy–Mehrabiun–Rahmani",
+   "statement": "Let $G=(V,E)$ be a finite simple connected graph with $n=|V|$ vertices and vertex weights $w\\colon V\\to\\mathbb{Z}_{>0}$; write $w_{\\max}=\\max_v w(v)$. Vertex-weighted burning runs in rounds $1,2,\\dots$: in each round at most one vertex that is inactive at the start of the round may be chosen as a source and is activated at once. A vertex first activated in round $t$ (as a source or by a neighbour) transmits in round $t+w(v)$, activating all its inactive neighbours. The process is complete when every vertex is active, and $b_w(G)$ is the least completion round over all legal schedules. With all weights $1$ this is classical graph burning. Conjecture: $b_w(G)\\le\\lceil\\sqrt{n\\,w_{\\max}}\\rceil$ for every connected vertex-weighted graph $G$.",
+   "source_tex": "\\label{conj:1}\nLet $G$ be a connected vertex-weighted graph of order $n$. Then\n\\[\nb_w(G)\\leq\\left\\lceil\\sqrt{nw_{\\max}}\\right\\rceil.\n\\]",
+   "self_contained": true,
+   "well_known": false,
+   "status": "verified",
+   "formal": "double",
+   "novelty": "clear",
+   "kind": "disproved",
+   "outcome": "Disproved: a tree with 20 vertices, all of weight 5, has b_w = 11 > 10",
+   "result_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/results/abdoli-masinan-et-al-weighted-burning",
+   "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26120283901",
+   "solver": "Javiops",
+   "agent": "Claude",
+   "authors": "pending",
+   "settled": "2026-12-03",
+   "name": "Vertex-weighted burning bound",
+   "verdict": "Disproved by a tree with 20 vertices",
+   "headline": "The vertex-weighted burning conjecture is false",
+   "blurb": "A tree with 20 vertices, all of weight 5, needs 11 rounds; the conjecture allows 10. Checked in Lean 4."
+  }
+ ],
+ "subarea": "Algorithms"
+}

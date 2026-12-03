@@ -24,7 +24,16 @@
   const cat = (OL.data || fetch(ROOT + 'data/catalog.json' + V).then(function (r) { return r.json(); })).then(function (c) {
     c.problems = []; c.settled = [];
     c.papers.forEach(function (p, i) { p.p.forEach(function (q, j) { const o = { i: i, j: j, id: p.k + '-' + q[0], done: !!q[1], area: c.subs[p.s].a }; c.problems.push(o); if (o.done) c.settled.push(o); }); });
-    c.settled.forEach(function (o) { const p = c.papers[o.i], r = RESULT[o.id] || ['Settled', '']; o.name = NAMES[o.id] || p.t; o.verdict = r[0]; o.proved = /^Proved/.test(r[0]); o.url = RES + 'results/' + r[1]; o.lean = RES + 'lean/Conjeturas/Arxiv' + o.id.replace(/[.-]/g, ''); o.authors = p.au; o.date = p.d; o.solver = 'Javiops'; o.agent = 'Claude'; o.sent = SENT[o.id] === 'notified' || SENT[o.id] === 'confirmed'; });
+    // Result data comes from the catalog (c.results); the tables above only fill gaps for the first results.
+    const RS = {}; (c.results || []).forEach(function (r) { RS[r.id] = r; });
+    c.settled.forEach(function (o) {
+      const p = c.papers[o.i], d = RS[o.id] || {}, r = RESULT[o.id] || ['Settled', ''];
+      o.name = d.n || NAMES[o.id] || p.t; o.verdict = d.v || r[0];
+      o.proved = d.k === 'proved' || (d.k !== 'disproved' && /^Proved/.test(o.verdict));
+      o.url = d.u || (r[1] ? RES + 'results/' + r[1] : ''); o.lean = d.l || RES + 'lean/Conjeturas/Arxiv' + o.id.replace(/[.-]/g, '');
+      o.headline = d.h || ''; o.blurb = d.b || ''; o.authors = p.au; o.date = d.d || p.d; o.solver = d.s || 'Javiops'; o.agent = d.a || 'Claude';
+      const sent = d.au && d.au !== 'pending' ? d.au : SENT[o.id]; o.sent = sent === 'notified' || sent === 'confirmed';
+    });
     c.settled.sort(function (a, b) { return (b.proved - a.proved) || (a.date < b.date ? 1 : -1); });
     c.open = c.problems.length - c.settled.length;
     return c;

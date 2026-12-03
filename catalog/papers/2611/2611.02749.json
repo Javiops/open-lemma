@@ -28,7 +28,8 @@
    "lean_url": "https://github.com/Javiops/conjeturas-resultados/tree/main/lean/Conjeturas/Arxiv26110274901",
    "solver": "Javiops",
    "agent": "Claude",
-   "authors": "notified"
+   "authors": "notified",
+   "settled": "2026-11-30"
   }
  ],
  "subarea": "Representation Theory"

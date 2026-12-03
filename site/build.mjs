@@ -69,6 +69,7 @@ const queue = [];
     if (!meta) { if (audit && q.status === 'open') queue.push(q); continue; }
     const full = meta.accepted || (audit && audit.formal === 'double' && audit.novelty === 'clear');
     Object.assign(q, { status: full ? (meta.authors === 'confirmed' ? 'confirmed' : 'verified') : 'review', kind: meta.kind, outcome: meta.summary, solver: meta.solver, agent: meta.agent, authors: meta.authors || 'pending', lean_url, module: m, merged_at: mergedAt[m] || null });
+    for (const f of ['name', 'verdict', 'headline', 'blurb', 'result_url']) if (meta[f]) q[f] = meta[f];
     if (meta.accepted) { q.formal = 'double'; q.novelty = 'clear'; }
   }
   // A result's tier: stated in the catalog for results that came in without Lean, derived otherwise.
@@ -163,6 +164,13 @@ const catalog = {
   papers: papers.map((p) => ({
     k: p.key, t: p.title.length > 120 ? p.title.slice(0, 117).replace(/\s+\S*$/, '') + '…' : p.title, au: OL.authorsShort(p.authors), d: p.date, s: p.sub, f: srcFlag(p),
     p: p.problems.map((q) => [q.id.split('-').pop(), statusCode(q), flags(q), q.attribution || q.label && p.source !== 'arxiv' && q.label || 0]),
+  })),
+  // Every settled result with what the home page shows about it (name, verdict, news line, links, date). A result needs
+  // no code change to appear: these fields come from its catalog entry or its problem.json.
+  results: allProblems.filter(settled).map((q) => ({
+    id: q.id, n: q.name || '', v: q.verdict || q.outcome || '', h: q.headline || '', b: q.blurb || '',
+    u: q.result_url || q.lean_url || '', l: q.lean_url || '', s: q.solver || '', a: q.agent || '', au: q.authors || 'pending',
+    d: q.settled || (q.merged_at || '').slice(0, 10) || q.paper.date, k: q.kind || '',
   })),
 };
 // The map: only the sampled papers, with their positions and their index in the full catalog.
