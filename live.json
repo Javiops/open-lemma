@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-03T19:25:44Z",
+ "updated": "2026-12-03T19:37:04Z",
  "attacks": [
   {
    "v": 1,
@@ -154,13 +154,13 @@
   {
    "v": 1,
    "label": "Erdős #307 · Fable",
-   "active": true,
+   "active": false,
    "problem": "fc-erdosproblems-307-01",
    "started": "2026-12-03T17:30:15Z",
-   "phase": "search",
+   "phase": "done",
    "lean": "none",
    "tried": 0,
-   "outcome": "",
+   "outcome": "stopped",
    "steps": [
     {
      "t": "2026-12-03T17:30:15Z",
@@ -176,10 +176,16 @@
      "t": "2026-12-03T19:25:44Z",
      "phase": "search",
      "text": "Bounding solutions where one side has 4 or 5 primes. Last searches running; not verified yet."
+    },
+    {
+     "t": "2026-12-03T19:37:04Z",
+     "phase": "done",
+     "text": "Ended without a solution. Partial bounds found for solutions where one side has at most 5 primes. Not checked independently yet."
     }
    ],
-   "updated": "2026-12-03T19:25:44Z",
-   "count": 3
+   "updated": "2026-12-03T19:37:04Z",
+   "count": 4,
+   "ended": "2026-12-03T19:37:04Z"
   }
  ]
 }
