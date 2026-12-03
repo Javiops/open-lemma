@@ -368,3 +368,19 @@ pre.guide { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); bo
 .seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-2); border-radius: 10px; margin: 0 0 18px; }
 .seg button { font: 500 13px var(--sans, inherit); padding: 6px 12px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
 .seg button.is-on { background: var(--ink); color: #fff; }
+
+/* sponsors page */
+.sp-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 32px 0; }
+.sp-nums div { background: var(--surface); border-radius: 16px; padding: 20px; }
+.sp-nums b { display: block; font-size: 32px; line-height: 1.1; letter-spacing: -.03em; }
+.sp-nums span { color: var(--muted); font-size: 14px; }
+.sp-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 28px; }
+.sp-tiers article { border: 1px solid var(--line, #e6e6e8); border-radius: 16px; padding: 22px; }
+.sp-tiers article.is-main { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; }
+.sp-tiers b { font-size: 34px; line-height: 1; letter-spacing: -.03em; color: var(--red); }
+.sp-tiers h3 { margin: 14px 0 6px; font-size: 18px; }
+.sp-tiers p { margin: 0; color: var(--muted); font-size: 15px; }
+.backers-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; }
+.backers-row a, .backers-row span { color: inherit; text-decoration: none; font-weight: 600; font-size: 20px; }
+.backers-row img { height: 32px; width: auto; max-width: 160px; display: block; }
+@media (max-width: 720px) { .sp-nums, .sp-tiers { grid-template-columns: minmax(0, 1fr); } }
