@@ -53,6 +53,9 @@ const queue = [];
   const byId = new Map(papers.flatMap((p) => p.problems.map((q) => [q.id, q])));
   const ld = path.join(ROOT, 'lean', 'Problems');
   const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
+  // Problems settled by someone else (solved-elsewhere.json): shown with their links and never offered as open.
+  const ew = read(path.join(ROOT, 'solved-elsewhere.json'));
+  for (const e of (ew && ew.problems) || []) for (const id of e.ids) { const q = byId.get(id); if (q && q.status === 'open') Object.assign(q, { status: 'elsewhere', elsewhere: { note: e.note, links: e.links || [], checked: e.checked || null } }); }
   // When each solution was merged, from the history of the repository (empty in a shallow checkout).
   const mergedAt = {};
   try {
@@ -83,7 +86,7 @@ const queue = [];
 const allProblems = papers.flatMap((p) => p.problems.map((q) => ({ ...q, paper: p })));
 const settled = (q) => q.status === 'verified' || q.status === 'confirmed';
 const nSolved = allProblems.filter(settled).length;
-const nOpen = allProblems.length - nSolved;
+const nOpen = allProblems.filter((q) => !settled(q) && q.status !== 'elsewhere').length;
 const latest = papers.filter((p) => p.source === 'arxiv').map((p) => p.date).sort().pop() || '';
 const nArxiv = papers.filter((p) => p.source === 'arxiv').length;
 const nFc = allProblems.filter((q) => q.lean).length;

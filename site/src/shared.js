@@ -50,11 +50,12 @@
     else if (p.status === 'confirmed') b.push(['ok', 'Confirmed by authors', 'Lean-verified and confirmed by the authors of the paper.']);
     else if (p.status === 'review') b.push(['open', '🟡 Lean proof, cross-check pending', 'A Lean proof compiles. The second formalization of the statement or the prior-work search is not finished.']);
     else if (p.status === 'candidate') b.push(['open', p.tier === 'script' ? '🟢 Counterexample confirmed by script' : '⬜ Checked by agents only', p.tier === 'script' ? 'An independent script with exact arithmetic confirms the counterexample. No Lean proof yet.' : 'Reviewed by agents. Not checked by Lean or by an independent script.']);
+    else if (p.status === 'elsewhere') b.push(['quiet', 'Solved elsewhere', 'Settled by someone else. The links are below.']);
     else b.push(['open', 'Open', 'No verified solution on record here.']);
     if (p.formal === 'double') b.push(['quiet', 'Formalized twice', 'Two independent Lean formalizations of the statement, proved equivalent.']);
     else if (p.formal === 'single') b.push(['quiet', 'Lean statement', 'A Lean statement exists, written once. Not yet cross-checked by a second formalization.']);
     else b.push(['warn', 'Informal statement only', 'Transcribed from the paper by an agent. Not yet formalized in Lean. Check it against the paper.']);
-    if (p.novelty !== 'clear') b.push(['warn', 'Novelty unchecked', 'No prior-work search has been completed. It may already be solved somewhere.']);
+    if (p.status === 'elsewhere') { /* the note below says who settled it */ } else if (p.novelty !== 'clear') b.push(['warn', 'Novelty unchecked', 'No prior-work search has been completed. It may already be solved somewhere.']);
     else b.push(['quiet', 'Prior-work search clean', 'A search of arXiv, Semantic Scholar, OpenAlex, Zenodo and GitHub found no earlier resolution.']);
     if (!p.self_contained) b.push(['quiet', 'Needs the paper', 'The statement relies on definitions from the paper.']);
     if (p.well_known) b.push(['quiet', 'Well known', 'A named or widely studied problem. Expect it to be hard.']);
@@ -70,10 +71,11 @@
     if (claimed) {
       h += `<div class="outcome"><strong>${esc(p.outcome || 'Settled')}</strong><span>by ${esc(p.solver || 'unknown')}${p.agent ? ' with ' + esc(p.agent) : ''}, authors ${p.authors === 'confirmed' ? 'confirmed' : p.authors === 'notified' ? 'notified, awaiting reply' : 'not yet notified'}</span><span class="links">${p.result_url ? `<a href="${esc(p.result_url)}">Write-up</a>` : ''}${p.lean_url ? `<a href="${esc(p.lean_url)}">Lean files</a>` : ''}</span></div>`;
     }
+    if (p.status === 'elsewhere' && p.elsewhere) h += `<div class="outcome"><strong>Solved elsewhere</strong><span>${esc(p.elsewhere.note)}</span><span class="links">${(p.elsewhere.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</span></div>`;
     h += `<div class="statement">${statementHtml(p.statement)}</div>`;
     if (p.lean) h += `<div class="lean"><div class="lean-head"><span>Lean 4 statement</span>${p.lean_url ? `<a href="${esc(p.lean_url)}" target="_blank" rel="noopener">formal-conjectures ↗</a>` : ''}</div><pre>${esc(p.lean)}</pre></div>`;
     if (p.source_tex) h += `<details class="source"><summary>As written in the paper (LaTeX source${p.label ? ', ' + esc(p.label) : ''})</summary><pre>${esc(p.source_tex)}</pre></details>`;
-    if (!claimed) h += `<div class="take"><button type="button" class="btn" data-connect="${esc(p.id)}">Solve with your agent</button></div>`;
+    if (!claimed && p.status !== 'elsewhere') h += `<div class="take"><button type="button" class="btn" data-connect="${esc(p.id)}">Solve with your agent</button></div>`;
     return h + '</article>';
   }
 

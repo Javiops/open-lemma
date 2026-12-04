@@ -40,7 +40,7 @@ Lean 4. Live at https://closedmath.com.
 }
 ```
 
-`status` is `open`, `candidate`, `review`, `verified` or `confirmed`. `formal` is `none`, `single` or `double`. `novelty` is `unchecked` or `clear`.
+`status` is `open`, `candidate`, `review`, `verified` or `confirmed`. Problems that someone else has settled go in `solved-elsewhere.json` at the root (ids, a short note, links). The build then shows them as solved elsewhere and stops offering them as open. The file sits outside `catalog/`, so re-imports do not overwrite it. `formal` is `none`, `single` or `double`. `novelty` is `unchecked` or `clear`.
 To add papers, add files under `catalog/papers/` and push: the site rebuilds on its own.
 
 ## Build the site locally
