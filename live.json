@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-04T03:18:36Z",
+ "updated": "2026-12-04T03:19:52Z",
  "attacks": [
   {
    "label": "Ramsey of C_n^k · Fable",
@@ -66,20 +66,27 @@
   {
    "label": "Cut vertices · Fable",
    "problem": "2612.00029-02",
-   "active": true,
-   "phase": "search",
+   "active": false,
+   "phase": "done",
    "lean": "none",
    "tried": 0,
    "started": "2026-12-04T03:00:28Z",
-   "updated": "2026-12-04T03:00:28Z",
+   "updated": "2026-12-04T03:19:52Z",
    "steps": [
     {
      "t": "2026-12-04T03:00:28Z",
      "phase": "search",
      "text": "Searching all small graphs by number of cut vertices for a graph with fewer connected induced subgraphs than the conjectured minimum, and trying a proof."
+    },
+    {
+     "t": "2026-12-04T03:19:52Z",
+     "phase": "done",
+     "text": "No counterexample. The conjecture holds for all graphs with at most 18 vertices (exact search; the paper had 12). The second conjecture of the paper was already proved in Lean by another group. Not settled."
     }
    ],
-   "count": 1
+   "count": 2,
+   "outcome": "stopped",
+   "ended": "2026-12-04T03:19:52Z"
   },
   {
    "label": "Double occurrence words · Fable",
