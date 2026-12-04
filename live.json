@@ -1,35 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "lts-opg-domination-in-cubic-graphs",
- "started": "2026-12-04T18:01:37Z",
- "phase": "done",
+ "active": true,
+ "problem": "2512.24832-01",
+ "started": "2026-12-04T18:44:58Z",
+ "phase": "read",
  "lean": "none",
- "tried": 1,
- "outcome": "stopped",
+ "tried": 0,
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-04T18:01:37Z",
+   "t": "2026-12-04T18:44:58Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-04T18:01:43Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-04T18:43:16Z",
-   "phase": "done",
-   "text": "No result in this attempt"
-  },
-  {
-   "t": "2026-12-04T18:43:21Z",
-   "phase": "done",
-   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-04T18:43:21Z",
- "count": 3,
- "ended": "2026-12-04T18:43:21Z"
+ "updated": "2026-12-04T18:44:58Z"
 }
