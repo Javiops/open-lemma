@@ -3,8 +3,8 @@
  "active": true,
  "problem": "2512.24832-04",
  "started": "2026-12-04T10:11:11Z",
- "phase": "formalize",
- "lean": "compiling",
+ "phase": "lean",
+ "lean": "error",
  "tried": 1,
  "outcome": null,
  "steps": [
@@ -32,8 +32,13 @@
    "t": "2026-12-04T10:54:33Z",
    "phase": "formalize",
    "text": "Formalizing the statement twice, independently, and proving the result in Lean"
+  },
+  {
+   "t": "2026-12-04T13:26:08Z",
+   "phase": "lean",
+   "text": "Lean proof not finished in this attempt"
   }
  ],
- "updated": "2026-12-04T10:54:33Z",
- "count": 5
+ "updated": "2026-12-04T13:26:08Z",
+ "count": 6
 }
