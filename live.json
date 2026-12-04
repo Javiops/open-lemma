@@ -3,16 +3,22 @@
  "active": true,
  "problem": "2512.24832-04",
  "started": "2026-12-04T06:13:12Z",
- "phase": "read",
+ "phase": "search",
  "lean": "none",
- "tried": 0,
+ "tried": 1,
  "outcome": null,
  "steps": [
   {
    "t": "2026-12-04T06:13:12Z",
    "phase": "read",
    "text": "Attack started"
+  },
+  {
+   "t": "2026-12-04T06:13:15Z",
+   "phase": "search",
+   "text": "Attacking in both directions: looking for a counterexample and for a proof"
   }
  ],
- "updated": "2026-12-04T06:13:12Z"
+ "updated": "2026-12-04T06:13:15Z",
+ "count": 2
 }
