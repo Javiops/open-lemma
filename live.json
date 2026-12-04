@@ -1,24 +1,49 @@
 {
  "v": 2,
- "updated": "2026-12-04T03:17:36Z",
+ "updated": "2026-12-04T03:18:36Z",
  "attacks": [
   {
-   "label": "Target Ramsey · Fable",
-   "problem": "2612.02508-01",
+   "label": "Ramsey of C_n^k · Fable",
+   "problem": "2612.03131-01",
    "active": true,
    "phase": "search",
    "lean": "none",
    "tried": 0,
+   "started": "2026-12-04T03:18:36Z",
+   "updated": "2026-12-04T03:18:36Z",
+   "steps": [
+    {
+     "t": "2026-12-04T03:18:36Z",
+     "phase": "search",
+     "text": "Looking for a 2-colouring of K_17 with no one-colour 8-cycle with 5 pendant edges; this would answer the paper's question for n = 8 (paper from 3 Dec)."
+    }
+   ],
+   "count": 1
+  },
+  {
+   "label": "Target Ramsey · Fable",
+   "problem": "2612.02508-01",
+   "active": false,
+   "phase": "done",
+   "lean": "none",
+   "tried": 0,
    "started": "2026-12-04T03:17:36Z",
-   "updated": "2026-12-04T03:17:36Z",
+   "updated": "2026-12-04T03:18:36Z",
    "steps": [
     {
      "t": "2026-12-04T03:17:36Z",
      "phase": "search",
      "text": "Looking for a 6-edge graph on 6 or more vertices whose target Ramsey number is larger than its Ramsey number (paper from 3 Dec)."
+    },
+    {
+     "t": "2026-12-04T03:18:36Z",
+     "phase": "search",
+     "text": "Prior work: already answered on Zenodo on 3 Dec by I. Mogensen (record 24796050): no such graph exists. Attack stopped."
     }
    ],
-   "count": 1
+   "count": 2,
+   "outcome": "stopped",
+   "ended": "2026-12-04T03:18:36Z"
   },
   {
    "label": "Rose window graphs · Fable",
