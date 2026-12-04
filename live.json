@@ -3,7 +3,7 @@
  "active": true,
  "problem": "lts-opg-domination-in-cubic-graphs",
  "started": "2026-12-04T18:01:37Z",
- "phase": "search",
+ "phase": "done",
  "lean": "none",
  "tried": 1,
  "outcome": null,
@@ -17,8 +17,13 @@
    "t": "2026-12-04T18:01:43Z",
    "phase": "search",
    "text": "Attacking in both directions: looking for a counterexample and for a proof"
+  },
+  {
+   "t": "2026-12-04T18:43:16Z",
+   "phase": "done",
+   "text": "No result in this attempt"
   }
  ],
- "updated": "2026-12-04T18:01:43Z",
- "count": 2
+ "updated": "2026-12-04T18:43:16Z",
+ "count": 3
 }
