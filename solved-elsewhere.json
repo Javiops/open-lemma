@@ -1,0 +1,14 @@
+{
+ "_about": "Problems in the catalog that someone else has settled. The build shows them as solved elsewhere, with these links, and stops offering them as open. Kept outside catalog/ so that re-imports do not overwrite it.",
+ "problems": [
+  {
+   "ids": ["2605.02731-01", "fc-arxiv-2605-02731-deancycles-01", "fc-arxiv-2605-02731-deancycles-02"],
+   "checked": "2026-12-03",
+   "note": "The case k = 5, the last open case, was settled in 2026 by others. A Lean 4 proof was published on GitHub in July 2026; its README says it was written with GPT-5.6, and its CI passes. A separate computer-assisted proof by E. Botsford was published on Zenodo in August 2026. Neither proof is refereed yet. We did not rebuild the Lean proof ourselves.",
+   "links": [
+    { "label": "Lean proof (pkchv/dean-conjecture)", "url": "https://github.com/pkchv/dean-conjecture" },
+    { "label": "Proof by E. Botsford (Zenodo)", "url": "https://zenodo.org/records/22182448" }
+   ]
+  }
+ ]
+}
