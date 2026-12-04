@@ -1,60 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "2603.21538-04",
- "started": "2026-12-04T05:03:28Z",
- "phase": "done",
- "lean": "error",
- "tried": 2,
- "outcome": "stopped",
+ "active": true,
+ "problem": "lts-erdos1044-erdos-1044-variants-fixed-degree",
+ "started": "2026-12-04T05:39:22Z",
+ "phase": "read",
+ "lean": "none",
+ "tried": 0,
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-04T05:03:28Z",
+   "t": "2026-12-04T05:39:22Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-04T05:03:32Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-04T05:03:35Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-04T05:35:29Z",
-   "phase": "check",
-   "text": "Counterexample confirmed by an independent exact computation"
-  },
-  {
-   "t": "2026-12-04T05:38:56Z",
-   "phase": "formalize",
-   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
-  },
-  {
-   "t": "2026-12-04T05:39:01Z",
-   "phase": "lean",
-   "text": "Lean proof not finished in this attempt"
-  },
-  {
-   "t": "2026-12-04T05:39:05Z",
-   "phase": "formalize",
-   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
-  },
-  {
-   "t": "2026-12-04T05:39:10Z",
-   "phase": "lean",
-   "text": "Lean proof not finished in this attempt"
-  },
-  {
-   "t": "2026-12-04T05:39:13Z",
-   "phase": "done",
-   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-04T05:39:13Z",
- "count": 8,
- "ended": "2026-12-04T05:39:13Z"
+ "updated": "2026-12-04T05:39:22Z"
 }
