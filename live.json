@@ -1,7 +1,43 @@
 {
  "v": 2,
- "updated": "2026-12-04T03:01:31Z",
+ "updated": "2026-12-04T03:17:36Z",
  "attacks": [
+  {
+   "label": "Target Ramsey · Fable",
+   "problem": "2612.02508-01",
+   "active": true,
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "started": "2026-12-04T03:17:36Z",
+   "updated": "2026-12-04T03:17:36Z",
+   "steps": [
+    {
+     "t": "2026-12-04T03:17:36Z",
+     "phase": "search",
+     "text": "Looking for a 6-edge graph on 6 or more vertices whose target Ramsey number is larger than its Ramsey number (paper from 3 Dec)."
+    }
+   ],
+   "count": 1
+  },
+  {
+   "label": "Rose window graphs · Fable",
+   "problem": "2612.00348-01",
+   "active": true,
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "started": "2026-12-04T03:17:36Z",
+   "updated": "2026-12-04T03:17:36Z",
+   "steps": [
+    {
+     "t": "2026-12-04T03:17:36Z",
+     "phase": "search",
+     "text": "Looking for distance magic labelings of the open Rose window graphs of family (iii), or a proof that none exist (paper from 2 Dec)."
+    }
+   ],
+   "count": 1
+  },
   {
    "label": "Cut vertices · Fable",
    "problem": "2612.00029-02",
