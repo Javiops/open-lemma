@@ -1,12 +1,12 @@
 {
  "v": 1,
- "active": true,
+ "active": false,
  "problem": "lts-opg-domination-in-cubic-graphs",
  "started": "2026-12-04T18:01:37Z",
  "phase": "done",
  "lean": "none",
  "tried": 1,
- "outcome": null,
+ "outcome": "stopped",
  "steps": [
   {
    "t": "2026-12-04T18:01:37Z",
@@ -22,8 +22,14 @@
    "t": "2026-12-04T18:43:16Z",
    "phase": "done",
    "text": "No result in this attempt"
+  },
+  {
+   "t": "2026-12-04T18:43:21Z",
+   "phase": "done",
+   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-04T18:43:16Z",
- "count": 3
+ "updated": "2026-12-04T18:43:21Z",
+ "count": 3,
+ "ended": "2026-12-04T18:43:21Z"
 }
