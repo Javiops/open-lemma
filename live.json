@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-04T03:00:28Z",
+ "updated": "2026-12-04T03:01:31Z",
  "attacks": [
   {
    "label": "Cut vertices · Fable",
@@ -23,20 +23,27 @@
   {
    "label": "Double occurrence words · Fable",
    "problem": "2612.00880-01",
-   "active": true,
-   "phase": "search",
+   "active": false,
+   "phase": "done",
    "lean": "none",
    "tried": 0,
    "started": "2026-12-04T03:00:28Z",
-   "updated": "2026-12-04T03:00:28Z",
+   "updated": "2026-12-04T03:01:31Z",
    "steps": [
     {
      "t": "2026-12-04T03:00:28Z",
      "phase": "search",
      "text": "Trying to prove the conjectured count of words with pattern index 2, checked against a brute force for small sizes."
+    },
+    {
+     "t": "2026-12-04T03:01:31Z",
+     "phase": "search",
+     "text": "Prior work: already proved and checked in Lean by two other AI groups on 2 Dec 2026 (userfypp/loose-ends, the-omega-institute/trureturing). Attack stopped."
     }
    ],
-   "count": 1
+   "count": 2,
+   "outcome": "stopped",
+   "ended": "2026-12-04T03:01:31Z"
   },
   {
    "label": "Dean k=5 · Fable",
