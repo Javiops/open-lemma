@@ -1,12 +1,12 @@
 {
  "v": 1,
- "active": true,
+ "active": false,
  "problem": "lts-opg-coloring-the-union-of-degenerate-graphs",
  "started": "2026-12-04T14:54:42Z",
  "phase": "done",
  "lean": "none",
  "tried": 1,
- "outcome": null,
+ "outcome": "stopped",
  "steps": [
   {
    "t": "2026-12-04T14:54:42Z",
@@ -22,8 +22,14 @@
    "t": "2026-12-04T15:45:45Z",
    "phase": "done",
    "text": "No result in this attempt"
+  },
+  {
+   "t": "2026-12-04T15:45:48Z",
+   "phase": "done",
+   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-04T15:45:45Z",
- "count": 3
+ "updated": "2026-12-04T15:45:48Z",
+ "count": 3,
+ "ended": "2026-12-04T15:45:48Z"
 }
