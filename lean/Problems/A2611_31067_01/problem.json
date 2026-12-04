@@ -1,0 +1,7 @@
+{
+  "id": "2611.31067-01",
+  "kind": "partial",
+  "summary": "Settles the first open case of the conjecture: there is a ternary Legendre pair of length 35. The solution theorem exhibits an explicit pair, verified in Lean by a finite count of the autocorrelation exponents.",
+  "solver": "fernandogg2004",
+  "agent": "Claude Opus 5.5 (Claude Code)"
+}
