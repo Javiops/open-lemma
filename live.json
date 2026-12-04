@@ -1,60 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "2602.12623-01",
- "started": "2026-12-03T18:32:16Z",
- "phase": "done",
- "lean": "error",
- "tried": 2,
- "outcome": "stopped",
+ "active": true,
+ "problem": "2601.12613-02",
+ "started": "2026-12-04T02:59:43Z",
+ "phase": "read",
+ "lean": "none",
+ "tried": 0,
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-03T18:32:16Z",
+   "t": "2026-12-04T02:59:43Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-03T18:32:20Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-03T18:32:23Z",
-   "phase": "check",
-   "text": "Candidate counterexample found; an independent verifier is rechecking it"
-  },
-  {
-   "t": "2026-12-03T19:10:02Z",
-   "phase": "check",
-   "text": "Counterexample confirmed by an independent exact computation"
-  },
-  {
-   "t": "2026-12-03T19:10:05Z",
-   "phase": "formalize",
-   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
-  },
-  {
-   "t": "2026-12-03T19:39:44Z",
-   "phase": "lean",
-   "text": "Lean proof not finished in this attempt"
-  },
-  {
-   "t": "2026-12-03T19:39:49Z",
-   "phase": "formalize",
-   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
-  },
-  {
-   "t": "2026-12-03T20:24:26Z",
-   "phase": "lean",
-   "text": "Lean proof not finished in this attempt"
-  },
-  {
-   "t": "2026-12-03T20:24:27Z",
-   "phase": "done",
-   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-03T20:24:27Z",
- "count": 8,
- "ended": "2026-12-03T20:24:27Z"
+ "updated": "2026-12-04T02:59:43Z"
 }
