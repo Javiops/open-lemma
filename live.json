@@ -1,16 +1,16 @@
 {
  "v": 2,
- "updated": "2026-12-04T11:01:56Z",
+ "updated": "2026-12-04T11:54:32Z",
  "attacks": [
   {
    "label": "Ramsey of C_n^k · Fable",
    "problem": "2612.03131-01",
-   "active": true,
-   "phase": "search",
+   "active": false,
+   "phase": "done",
    "lean": "none",
    "tried": 0,
    "started": "2026-12-04T03:18:36Z",
-   "updated": "2026-12-04T11:01:56Z",
+   "updated": "2026-12-04T11:54:32Z",
    "steps": [
     {
      "t": "2026-12-04T03:18:36Z",
@@ -21,9 +21,16 @@
      "t": "2026-12-04T11:01:56Z",
      "phase": "search",
      "text": "The Mac restarted overnight and the search was interrupted. Resumed now; prior work re-checked, still nothing published on this question."
+    },
+    {
+     "t": "2026-12-04T11:54:32Z",
+     "phase": "done",
+     "text": "Partial result: R(C_8^5) = 17 and R(C_8^7) = 21, the values the paper asks about, by a SAT search confirmed with a second solver. No Lean proof, so not settled here."
     }
    ],
-   "count": 2
+   "count": 3,
+   "outcome": "stopped",
+   "ended": "2026-12-04T11:54:32Z"
   },
   {
    "label": "Target Ramsey · Fable",
