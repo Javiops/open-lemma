@@ -1,35 +1,18 @@
 {
  "v": 1,
- "active": false,
- "problem": "lts-opg-equality-in-a-matroidal-circumference-bound",
- "started": "2026-12-04T15:45:58Z",
- "phase": "done",
+ "active": true,
+ "problem": "lts-opg-domination-in-cubic-graphs",
+ "started": "2026-12-04T18:01:37Z",
+ "phase": "read",
  "lean": "none",
- "tried": 1,
- "outcome": "stopped",
+ "tried": 0,
+ "outcome": null,
  "steps": [
   {
-   "t": "2026-12-04T15:45:58Z",
+   "t": "2026-12-04T18:01:37Z",
    "phase": "read",
    "text": "Attack started"
-  },
-  {
-   "t": "2026-12-04T15:46:01Z",
-   "phase": "search",
-   "text": "Attacking in both directions: looking for a counterexample and for a proof"
-  },
-  {
-   "t": "2026-12-04T18:01:05Z",
-   "phase": "done",
-   "text": "No result in this attempt"
-  },
-  {
-   "t": "2026-12-04T18:01:11Z",
-   "phase": "done",
-   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-04T18:01:11Z",
- "count": 3,
- "ended": "2026-12-04T18:01:11Z"
+ "updated": "2026-12-04T18:01:37Z"
 }
