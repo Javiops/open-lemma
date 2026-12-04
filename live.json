@@ -3,9 +3,9 @@
  "active": true,
  "problem": "2602.12623-01",
  "started": "2026-12-04T04:04:48Z",
- "phase": "search",
- "lean": "none",
- "tried": 0,
+ "phase": "formalize",
+ "lean": "compiling",
+ "tried": 1,
  "outcome": null,
  "steps": [
   {
@@ -17,8 +17,13 @@
    "t": "2026-12-04T04:04:52Z",
    "phase": "search",
    "text": "Attacking in both directions: looking for a counterexample and for a proof"
+  },
+  {
+   "t": "2026-12-04T04:08:44Z",
+   "phase": "formalize",
+   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
   }
  ],
- "updated": "2026-12-04T04:04:52Z",
- "count": 2
+ "updated": "2026-12-04T04:08:44Z",
+ "count": 3
 }
