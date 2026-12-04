@@ -1,7 +1,43 @@
 {
  "v": 2,
- "updated": "2026-12-03T20:11:47Z",
+ "updated": "2026-12-04T03:00:28Z",
  "attacks": [
+  {
+   "label": "Cut vertices · Fable",
+   "problem": "2612.00029-02",
+   "active": true,
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "started": "2026-12-04T03:00:28Z",
+   "updated": "2026-12-04T03:00:28Z",
+   "steps": [
+    {
+     "t": "2026-12-04T03:00:28Z",
+     "phase": "search",
+     "text": "Searching all small graphs by number of cut vertices for a graph with fewer connected induced subgraphs than the conjectured minimum, and trying a proof."
+    }
+   ],
+   "count": 1
+  },
+  {
+   "label": "Double occurrence words · Fable",
+   "problem": "2612.00880-01",
+   "active": true,
+   "phase": "search",
+   "lean": "none",
+   "tried": 0,
+   "started": "2026-12-04T03:00:28Z",
+   "updated": "2026-12-04T03:00:28Z",
+   "steps": [
+    {
+     "t": "2026-12-04T03:00:28Z",
+     "phase": "search",
+     "text": "Trying to prove the conjectured count of words with pattern index 2, checked against a brute force for small sizes."
+    }
+   ],
+   "count": 1
+  },
   {
    "label": "Dean k=5 · Fable",
    "problem": "2605.02731-01",
