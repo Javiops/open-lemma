@@ -3,16 +3,22 @@
  "active": true,
  "problem": "lts-opg-equality-in-a-matroidal-circumference-bound",
  "started": "2026-12-04T15:45:58Z",
- "phase": "read",
+ "phase": "search",
  "lean": "none",
- "tried": 0,
+ "tried": 1,
  "outcome": null,
  "steps": [
   {
    "t": "2026-12-04T15:45:58Z",
    "phase": "read",
    "text": "Attack started"
+  },
+  {
+   "t": "2026-12-04T15:46:01Z",
+   "phase": "search",
+   "text": "Attacking in both directions: looking for a counterexample and for a proof"
   }
  ],
- "updated": "2026-12-04T15:45:58Z"
+ "updated": "2026-12-04T15:46:01Z",
+ "count": 2
 }
