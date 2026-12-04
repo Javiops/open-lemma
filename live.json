@@ -3,16 +3,22 @@
  "active": true,
  "problem": "lts-erdos1044-erdos-1044-variants-fixed-degree",
  "started": "2026-12-04T06:08:52Z",
- "phase": "read",
+ "phase": "search",
  "lean": "none",
- "tried": 0,
+ "tried": 1,
  "outcome": null,
  "steps": [
   {
    "t": "2026-12-04T06:08:52Z",
    "phase": "read",
    "text": "Attack started"
+  },
+  {
+   "t": "2026-12-04T06:08:55Z",
+   "phase": "search",
+   "text": "Attacking in both directions: looking for a counterexample and for a proof"
   }
  ],
- "updated": "2026-12-04T06:08:52Z"
+ "updated": "2026-12-04T06:08:55Z",
+ "count": 2
 }
