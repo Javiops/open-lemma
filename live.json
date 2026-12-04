@@ -1,6 +1,6 @@
 {
  "v": 2,
- "updated": "2026-12-04T03:19:52Z",
+ "updated": "2026-12-04T03:58:59Z",
  "attacks": [
   {
    "label": "Ramsey of C_n^k · Fable",
@@ -48,20 +48,27 @@
   {
    "label": "Rose window graphs · Fable",
    "problem": "2612.00348-01",
-   "active": true,
-   "phase": "search",
+   "active": false,
+   "phase": "done",
    "lean": "none",
    "tried": 0,
    "started": "2026-12-04T03:17:36Z",
-   "updated": "2026-12-04T03:17:36Z",
+   "updated": "2026-12-04T03:58:59Z",
    "steps": [
     {
      "t": "2026-12-04T03:17:36Z",
      "phase": "search",
      "text": "Looking for distance magic labelings of the open Rose window graphs of family (iii), or a proof that none exist (paper from 2 Dec)."
+    },
+    {
+     "t": "2026-12-04T03:58:59Z",
+     "phase": "done",
+     "text": "No labeling found for the 144- and 240-vertex cases, and no impossibility proof. Reduced the problem to tiling the labels with 8-element tiles and re-checked the paper's 48-vertex case. Not settled."
     }
    ],
-   "count": 1
+   "count": 2,
+   "outcome": "stopped",
+   "ended": "2026-12-04T03:58:59Z"
   },
   {
    "label": "Cut vertices · Fable",
