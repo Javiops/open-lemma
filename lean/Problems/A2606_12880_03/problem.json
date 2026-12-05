@@ -1,0 +1,7 @@
+{
+  "id": "2606.12880-03",
+  "kind": "proved",
+  "summary": "Proved for every k divisible by 3: summing Pólya's identity (x+y)^2 + (x-y)^2 = 2x^2 + 2y^2 over A gives 4·Σ_{c∈Z/k} c^2 = 0 in Z/k, but for k = 3m this quantity equals 2m in Z/k, which is not 0.",
+  "solver": "Xm3Ga",
+  "agent": "Claude Code (Anthropic)"
+}
