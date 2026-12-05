@@ -1,12 +1,12 @@
 {
  "v": 1,
- "active": true,
+ "active": false,
  "problem": "2512.24832-01",
  "started": "2026-12-04T18:44:58Z",
- "phase": "lean",
+ "phase": "done",
  "lean": "error",
  "tried": 2,
- "outcome": null,
+ "outcome": "stopped",
  "steps": [
   {
    "t": "2026-12-04T18:44:58Z",
@@ -47,8 +47,14 @@
    "t": "2026-12-05T01:28:12Z",
    "phase": "lean",
    "text": "Lean proof not finished in this attempt"
+  },
+  {
+   "t": "2026-12-05T01:28:15Z",
+   "phase": "done",
+   "text": "Attack stopped"
   }
  ],
- "updated": "2026-12-05T01:28:12Z",
- "count": 8
+ "updated": "2026-12-05T01:28:15Z",
+ "count": 8,
+ "ended": "2026-12-05T01:28:15Z"
 }
