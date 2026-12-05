@@ -3,9 +3,9 @@
  "active": true,
  "problem": "2512.24832-01",
  "started": "2026-12-04T18:44:58Z",
- "phase": "lean",
- "lean": "error",
- "tried": 1,
+ "phase": "formalize",
+ "lean": "compiling",
+ "tried": 2,
  "outcome": null,
  "steps": [
   {
@@ -37,8 +37,13 @@
    "t": "2026-12-05T00:38:33Z",
    "phase": "lean",
    "text": "Lean proof not finished in this attempt"
+  },
+  {
+   "t": "2026-12-05T00:38:37Z",
+   "phase": "formalize",
+   "text": "Formalizing the statement twice, independently, and proving the result in Lean"
   }
  ],
- "updated": "2026-12-05T00:38:33Z",
- "count": 6
+ "updated": "2026-12-05T00:38:37Z",
+ "count": 7
 }
