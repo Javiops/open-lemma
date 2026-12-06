@@ -13,7 +13,7 @@ const api = new URL('/v1/contributions', local ? location.origin : window.OL_CFG
 const params = new URLSearchParams(location.search);
 const session = await import('./account-session.js').catch(() => null);
 if (session?.getSessionToken()) {
-  for (const [field, group] of [['token', 'posting-account'], ['review-token', 'review-account']]) {
+  for (const [field, group] of [['review-token', 'review-account']]) {
     $(field).value = session.getSessionToken();
     $(group).open = false;
     $(group).querySelector('summary').textContent = 'Publishing as ' + session.getSessionHandle();
@@ -55,6 +55,7 @@ async function request(url, options = {}) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     const err = new Error(result.error || 'The service returned HTTP ' + response.status + '.');
+    err.status = response.status;
     err.details = Array.isArray(result.details) ? result.details : [];
     err.recordId = result.id;
     throw err;
@@ -66,7 +67,7 @@ function readManifest() {
   return {
     schemaVersion: 1, kind: $('kind').value, title: $('title').value.trim(), summary: $('summary').value.trim(),
     source: { url: $('source-url').value.trim(), quote: $('quote').value.trim() },
-    target: $('target').value.trim(),
+    target: $('target').dataset.selected ?? $('target').value.trim(),
     ...($('kind').value === 'problem' && $('problem-origin').value === 'original' ? {origin:'original'} : {}),
     files: [...$('file-editors').children].map((row) => ({
       name: row.querySelector('input').value.trim(), content: row.querySelector('textarea').value,
@@ -92,162 +93,257 @@ function evidence(manifest, linkTarget = false) {
 }
 
 function preview() {
-  $('preview').innerHTML = evidence(readManifest());
-}
-
-function configureType() {
-  const kind = $('kind').value;
-  $('origin-row').hidden = kind !== 'problem';
-  $('target').labels[0].textContent = kind === 'problem' ? 'Parent problem ID (optional)' : 'Target problem or contribution ID';
-  $('target').required = kind !== 'problem';
-  $('summary-label').textContent = summaryLabels[kind];
-  const formalCheck = kind === 'proof' || kind === 'refutation';
-  $('target-hint').textContent = formalCheck ? 'Use the ID of an existing catalog problem with a canonical Lean statement.' : '';
-  const required = sourceKinds.includes(kind) && !(kind === 'problem' && $('problem-origin').value === 'original');
-  $('source-url').required = $('quote').required = required;
-  $('source-url').labels[0].textContent = required ? 'Source URL' : 'Source URL (optional)';
-  $('quote').labels[0].textContent = required ? 'Passage from the source' : 'Passage from the source (optional)';
-  $('file-hint').textContent = fileNames[kind] ? 'Include ' + fileNames[kind] + ' for this contribution.' :
-    formalKinds.includes(kind) ? 'Include the Lean declaration for this contribution.' : 'Attach Lean code if it supports your contribution.';
-  const policy = getValidationPolicy(kind);
-  $('policy-link').href = '../validation/#' + kind;
-  $('policy-evidence').replaceChildren(...policy.requiredEvidence.map(value => {
-    const li = document.createElement('li'); li.textContent = value; return li;
-  }));
-  $('policy-checker').textContent = policy.axes.formal.checker === 'available'
-    ? 'A supported check requires a published canonical statement and a trusted CI receipt. Fidelity and novelty remain separate.'
-    : 'This class is published as an attributed declaration. Its formal checker is not available.';
-  preview();
-}
-
-function addFile(name, content) {
-  if ($('file-editors').children.length >= 16) throw new Error('You can add up to 16 Lean files.');
-  const row = document.createElement('div');
-  row.className = 'file-editor';
-  row.innerHTML = '<label>File name<input spellcheck="false" required></label><label>Lean source<textarea rows="5" spellcheck="false" required></textarea></label><button type="button" class="text-btn">Remove file</button>';
-  row.querySelector('input').value = name;
-  row.querySelector('textarea').value = content;
-  row.querySelector('button').onclick = () => { row.remove(); preview(); };
-  $('file-editors').append(row);
-  return row;
+  if ($('draft-preview').open) $('preview').innerHTML = evidence(readManifest(), true);
 }
 
 function showError(el, error) {
-  const messages = [error.message, ...(error.details || [])];
-  el.innerHTML = messages.map((message) => '<p>' + esc(message) + '</p>').join('');
-  if (error.recordId) el.innerHTML += '<p><a href="' + detailHref(error.recordId) + '">Open the saved submission</a></p>';
+  el.replaceChildren();
+  [error.message, ...(error.details || [])].forEach(message => {
+    const p = document.createElement('span'); p.textContent = message; el.append(p, document.createElement('br'));
+  });
+  if (error.recordId) {
+    const link = document.createElement('a'); link.href = detailHref(error.recordId); link.textContent = 'Open the saved submission'; el.append(link);
+  }
 }
 
 async function compose() {
   $('compose').hidden = false;
+  document.querySelector('.contrib').classList.add('is-composing');
   $('compose-link').setAttribute('aria-current', 'page');
-  for (const kind of CONTRIBUTION_KINDS) $('kind').add(new Option(typeLabels[kind], kind));
-  if (CONTRIBUTION_KINDS.includes(params.get('kind'))) $('kind').value = params.get('kind');
-  $('problem-origin').value = 'original';
-  if (params.get('target')) {
-    if (!CONTRIBUTION_KINDS.includes(params.get('kind'))) $('kind').value = 'attempt';
-    $('target').value = params.get('target').slice(0, 128);
+  const form=$('contrib-form'), kindField=$('kind'), targetField=$('target');
+  const signedIn=()=>Boolean(session?.getSessionToken());
+  const kinds = [
+    ['Questions and explanations',['problem','attempt','prior_work','comment']],
+    ['Formal work',['formalization','proof','refutation','lemma','partial','definition','equivalence','edge']],
+    ['Review and participation',['review','challenge','vote']],
+  ];
+  for (const [label,items] of kinds) {
+    const group=document.createElement('optgroup');group.label=label;
+    for(const k of items) group.append(new Option(typeLabels[k],k));kindField.append(group);
   }
-  if (params.get('revise')) {
+  const routeTarget=params.get('target') || '';
+  const revise=params.get('revise') || '';
+  let context={kind:CONTRIBUTION_KINDS.includes(params.get('kind'))?params.get('kind'):routeTarget?'attempt':'problem',target:routeTarget,revise};
+  let activeNode=null, busy=false, loadingFiles=false, choosingReplacement=false, queryGeneration=0;
+  const draftKey=()=> 'closedmath-publish-v1/'+JSON.stringify([context.kind,context.target,context.revise]);
+  function save() {
     try {
-      $('submit-feedback').textContent = 'Loading the previous submission…';
-      const previous = await request(api.href + '/' + encodeURIComponent(params.get('revise')));
-      const draft = previous.manifest;
-      if (validateManifest(draft).length) throw new Error('The previous submission could not be loaded.');
-      $('kind').value = draft.kind;
-      $('problem-origin').value = draft.origin || 'source';
-      $('title').value = draft.title;
-      $('summary').value = draft.summary;
-      $('target').value = draft.target;
-      $('source-url').value = draft.source.url;
-      $('quote').value = draft.source.quote;
-      for (const file of draft.files) addFile(file.name, file.content);
-      $('submit-feedback').textContent = '';
-    } catch (error) { showError($('submit-feedback'), error); }
+      const m=readManifest();if(m.kind==='problem')m.origin=$('problem-origin').value;sessionStorage.setItem(draftKey(),JSON.stringify(m));
+      $('draft-state').textContent='Draft saved in this tab.';return true;
+    } catch { $('draft-state').textContent='This browser could not save the draft. Keep this page open.';return false; }
   }
-  let draftKind = $('kind').value;
-  const draftKey = () => 'closedmath-publish-v1/' + JSON.stringify([draftKind, params.get('target') || '', params.get('revise') || '']);
-  function saveDraft() {
-    try { sessionStorage.setItem(draftKey(), JSON.stringify(readManifest())); return true; }
-    catch { $('submit-feedback').textContent = 'This browser could not save the draft. Keep this page open.'; return false; }
-  }
-  function restoreDraft() {
-    let saved;
-    try { saved = JSON.parse(sessionStorage.getItem(draftKey())); } catch { return; }
-    if (!saved) return;
-    $('title').value = saved.title; $('summary').value = saved.summary; $('target').value = saved.target;
-    $('source-url').value = saved.source.url; $('quote').value = saved.source.quote; $('problem-origin').value = saved.origin || 'source';
-    $('file-editors').replaceChildren(); for (const f of saved.files) addFile(f.name,f.content);
-    $('submit-feedback').textContent = 'Draft restored in this tab.';
-  }
+  function draft() { try {return JSON.parse(sessionStorage.getItem(draftKey()))}catch{return null;} }
   function accountHref() {
-    const here = new URL(location.href); here.searchParams.set('kind', $('kind').value); here.hash='publish';
-    const link = new URL('../account/', location.href); link.searchParams.set('returnTo', here.pathname+here.search+here.hash); return link.href;
+    const url=new URL('../account/',location.href);
+    url.searchParams.set('returnTo',location.pathname+location.search+'#publish');return url.href;
+  }
+  function syncUrl() {
+    const url=new URL(location.href);url.searchParams.set('kind',context.kind);
+    if(!context.revise)url.searchParams.delete('revise');
+    if(context.target)url.searchParams.set('target',context.target);else url.searchParams.delete('target');
+    history.replaceState(null,'',url);
   }
   function auth() {
-    const loggedIn = Boolean($('token').value.trim());
-    $('submit').textContent = loggedIn ? 'Publish contribution' : 'Sign in to publish';
-    $('submit').formNoValidate = !loggedIn;
-    $('token-note').querySelector('a').href = accountHref();
-  }
-  $('token-note').querySelector('a').onclick = e => { if (!saveDraft()) e.preventDefault(); };
-  restoreDraft(); auth();
-  if (location.hash === '#publish') requestAnimationFrame(() => $('submit').focus());
-  configureType();
-  $('kind').onchange = () => { draftKind = $('kind').value; restoreDraft(); configureType(); auth(); };
-  $('problem-origin').onchange = configureType;
-  $('contrib-form').addEventListener('input', (e) => {
-    if (e.target !== $('token') && e.target !== $('kind')) { saveDraft(); preview(); }
-    auth();
-    $('submit-feedback').replaceChildren();
-  });
-  $('file-editors').addEventListener('click', () => saveDraft());
-  $('add-file').onclick = () => {
-    try {
-      $('file-error').replaceChildren();
-      addFile(fileNames[$('kind').value] || '', '').querySelector('textarea').focus();
-      preview();
-    } catch (error) { showError($('file-error'), error); }
-  };
-  $('upload-files').onchange = async (e) => {
-    const input = e.target;
-    const files = Array.from(input.files);
-    try {
-      $('file-error').replaceChildren();
-      if (files.length + $('file-editors').children.length > 16) throw new Error('You can add up to 16 Lean files.');
-      if (files.reduce((sum, file) => sum + file.size, 0) > MAX_MANIFEST_BYTES) throw new Error('The attached files exceed the submission size limit.');
-      if (files.some((file) => !file.name.endsWith('.lean'))) throw new Error('Choose files with a .lean extension.');
-      const contents = await Promise.all(files.map((file) => file.text()));
-      files.forEach((file, i) => addFile(file.name, contents[i])); saveDraft();
-      preview();
-    } catch (error) { showError($('file-error'), error); }
-    finally { input.value = ''; }
-  };
-  $('submit').disabled = false;
-  $('contrib-form').onsubmit = async (e) => {
-    e.preventDefault();
-    if ($('submit').disabled) return;
-    if (!$('token').value.trim()) { if (saveDraft()) location.assign(accountHref()); return; }
-    const manifest = readManifest();
-    const errors = validateManifest(manifest);
-    if (errors.length) {
-      showError($('submit-feedback'), {message: 'Check the following fields.', details: errors});
-      return;
+    const section=$('publication-account');
+    section.replaceChildren();
+    if(signedIn()) {
+      section.append('Publishing publicly as ');
+      const a=document.createElement('a');a.href=accountHref();a.textContent='@'+session.getSessionHandle();section.append(a);
+    } else section.textContent='Your account will be credited on the public record.';
+    for(const a of document.querySelectorAll('a.nav-account, #publication-account a')){
+      a.href=accountHref();a.onclick=e=>{if(!save())e.preventDefault();};
     }
-    $('submit').disabled = true;
-    $('submit-feedback').textContent = 'Sending contribution…';
+    const kind=kindField.value;
+    $('submit').textContent=signedIn()?kind==='problem'?(context.target?'Publish branch':'Publish question'):'Publish '+typeLabels[kind].toLowerCase():'Sign in to publish';
+    $('submit').formNoValidate=!signedIn();
+    $('submit').disabled=busy||loadingFiles;
+  }
+  function configure() {
+    const kind=kindField.value, problem=kind==='problem', branch=problem&&Boolean(context.target);
+    const heading=problem?(branch?'Open a branch':'Open a question'):'Publish '+(/^[aeiou]/i.test(typeLabels[kind])?'an ':'a ')+typeLabels[kind].toLowerCase();
+    $('page-title').textContent=heading;document.title=heading+' · ClosedMath';
+    $('page-intro').textContent=problem?(branch?'Ask a narrower question linked to the parent.':'State the question you want people to work on.'):'Share your work and the evidence that supports it.';
+    $('writing-heading').textContent=problem?'The question':'Your contribution';
+    $('summary-label').textContent=summaryLabels[kind];
+    $('title').placeholder=problem?'Give the question a short, descriptive title':'Name the result or approach';
+    $('summary').placeholder=problem?'What would you like to prove, disprove or understand?':'Write the claim, its assumptions and what you found.';
+    $('origin-row').hidden=!problem;
+    const required=sourceKinds.includes(kind)&&!(problem&&$('problem-origin').value==='original');
+    $('source-url').required=$('quote').required=required;
+    $('source-heading').textContent=required?'Source passage':'Add a source (optional)';
+    if(required)$('source-section').open=true;
+    const needsFile=Boolean(fileNames[kind])||formalKinds.includes(kind);
+    $('file-heading').textContent=needsFile?'Lean files':'Attach Lean files (optional)';
+    if(needsFile)$('file-section').open=true;
+    $('file-hint').textContent=(fileNames[kind]?'Include '+fileNames[kind]+'. ':needsFile?'Include at least one Lean declaration. ':'')+'Upload or paste up to 16 files, with a combined submission limit of 256 KiB.';
+    $('target-row').hidden=problem&&!context.target&&!routeTarget;
+    $('target-label').textContent=problem?'Parent problem ID':'Problem or contribution ID';
+    targetField.required=false;
+    $('target-hint').textContent=['proof','refutation'].includes(kind)?'A formal check requires a catalog problem with a canonical Lean statement.':'Search the catalog and community questions, or paste the ID of an existing contribution.';
+    $('target-caption').textContent=branch?'Branch of':'Attached to';
+    const policy=getValidationPolicy(kind);
+    $('policy-evidence').replaceChildren(...policy.requiredEvidence.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
+    $('policy-checker').textContent=policy.axes.formal.checker==='available'?'A formal check needs a supported statement and a trusted checker receipt.':'This contribution is published as an attributed declaration.';
+    $('policy-link').href='../validation/#'+kind;preview();auth();
+  }
+  function addFile(name,content) {
+    const row=document.createElement('div');row.className='file-editor';
+    row.innerHTML='<label>File name<input spellcheck="false" required></label><label>Lean source<textarea rows="5" spellcheck="false" required></textarea></label><button type="button" class="text-btn">Remove file</button>';
+    row.querySelector('input').value=name;row.querySelector('textarea').value=content;
+    row.querySelector('button').onclick=()=>{row.remove();save();preview();$('add-file').focus();};
+    $('file-editors').append(row);return row;
+  }
+  function fill(m) {
+    kindField.value=context.kind;targetField.value=context.target;targetField.dataset.selected=context.target;
+    $('title').value=m?.title || '';$('summary').value=m?.summary || '';
+    $('source-url').value=m?.source?.url || '';$('quote').value=m?.source?.quote || '';
+    $('problem-origin').value=m?.origin || (m?.source?.url?'source':'original');
+    $('file-editors').replaceChildren();for(const f of m?.files || [])addFile(f.name,f.content);
+    $('file-section').open=Boolean(m?.files?.length);$('source-section').open=Boolean(m?.source?.url);
+    $('draft-preview').open=false;$('file-error').replaceChildren();$('submit-feedback').replaceChildren();
+    $('draft-state').textContent=m?'Draft restored in this tab.':'';
+  }
+  async function resolveTarget() {
+    const id=context.target,version=++queryGeneration;activeNode=null;choosingReplacement=false;$('cancel-target').hidden=true;
+    $('target-options').replaceChildren();$('target-search').value='';
+    $('target-selected').hidden=true;$('target-entry').hidden=false;$('target-feedback').textContent='';
+    if(!id)return;
+    $('target-feedback').textContent='Loading the linked record…';
     try {
-      const result = await request(api, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + $('token').value.trim() },
-        body: JSON.stringify(manifest),
-      });
-      if (!result.id) throw new Error('The service did not return a submission ID.');
-      try { sessionStorage.removeItem(draftKey()); } catch {}
-      $('token').value = '';
-      location.assign(manifest.kind === 'problem' ? '../problems/?id=' + encodeURIComponent(result.id) : detailHref(result.id));
-    } catch (error) {
-      showError($('submit-feedback'), error);
-      $('submit').disabled = false;
+      const base=new URL('/v1/',api),hash=/^[a-f0-9]{64}$/.test(id);
+      const record=await request(new URL((hash?'contributions/':'problems/')+encodeURIComponent(id),base));
+      if(version!==queryGeneration)return;
+      const isProblem=!hash||record.kind==='problem';
+      activeNode={title:record.title||id,summary:record.manifest?.summary||record.summary||'',source:record.manifest?.source||record.source||{},
+        href:(isProblem?'../problems/?id=':'?id=')+encodeURIComponent(id)};
+      const link=$('target-link');link.textContent=activeNode.title;link.href=activeNode.href;link.title=id;
+      $('target-selected').hidden=false;$('target-entry').hidden=true;$('target-feedback').textContent='';
+      if(kindField.value==='formalization'&&!$('source-url').value&&!$('quote').value){
+        const src=activeNode.source;$('source-url').value=src.url||new URL(activeNode.href,location.href).href;
+        $('quote').value=src.quote||activeNode.summary;preview();
+      }
+    } catch(e) {if(version===queryGeneration)$('target-feedback').textContent='Could not read this target. Check the ID or retry when the service is available.';}
+  }
+  let m=draft();
+  if(revise&&!m){
+    try {const prev=await request(api.href+'/'+encodeURIComponent(revise));m=prev.manifest;context={kind:m.kind,target:m.target,revise};m=draft()||m;}
+    catch(e){showError($('submit-feedback'),e);}
+  }
+  fill(m);configure();resolveTarget();
+  if(location.hash==='#publish'){history.replaceState(null,'',location.pathname+location.search);requestAnimationFrame(()=>{$('submit').focus();});}
+  kindField.onchange=()=>{
+    context={...context,kind:kindField.value,target:context.target};
+    if(context.revise)context.revise='';
+    syncUrl();fill(draft());configure();resolveTarget();
+  };
+  $('draft-preview').ontoggle=preview;
+  window.addEventListener('pageshow',auth);
+  $('problem-origin').onchange=()=>{configure();save();};
+  function chooseTarget(id){
+    const oldTarget=context.target;
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(id)) {
+      $('target-feedback').textContent='Enter a valid ID or select a search result.';return;
+    }
+    const original=draftKey();save();
+    context={...context,target:id};targetField.value=id;targetField.dataset.selected=id;syncUrl();
+    const previous=draft();if(draftKey()!==original&&(previous||oldTarget))fill(previous);
+    save();configure();
+    resolveTarget().then(()=>{if(activeNode){$('manual-target').open=false;$('title').focus();}});
+  }
+  $('use-target').onclick=()=>chooseTarget(targetField.value.trim());
+  targetField.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();chooseTarget(targetField.value.trim());}};
+  $('cancel-target').onclick=()=>{choosingReplacement=false;$('cancel-target').hidden=true;$('target-selected').hidden=false;$('target-entry').hidden=true;targetField.value=context.target;$('change-target').focus();};
+  $('change-target').onclick=()=>{choosingReplacement=true;$('cancel-target').hidden=false;$('target-entry').hidden=false;$('target-selected').hidden=true;$('target-search').focus();};
+  let index, ticket=0, timer;
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+  const problemOnly=()=>['problem','proof','refutation','vote'].includes(kindField.value);
+  const search=$('target-search'),options=$('target-options');
+  async function searchTargets(query,generation) {
+    const terms=normalize(query).split(/\s+/).filter(Boolean);
+    if(!index)index=request(new URL('../api/problems.json',location.href)).then(v=>v.problems.map(q=>({id:q.id,title:q.title,key:normalize(q.id+' '+q.title)}))).catch(e=>{index=null;throw e;});
+    const catalog=index.then(rows=>rows.filter(r=>terms.every(t=>r.key.includes(t))).slice(0,8));
+    const filters=new URLSearchParams({q:query,limit:'7'}); if(problemOnly())filters.set('kind','problem');
+    const remote=request(api.href+'?'+filters).then(page=>page.items);
+    const exact=/^[a-f0-9]{64}$/.test(query)? request(api.href+'/'+query).then(r=>problemOnly()&&r.kind!=='problem'?[]:[r]).catch(()=>[]) : Promise.resolve([]);
+    const [staticRows,communityRows,exactRows]=await Promise.allSettled([catalog,remote,exact]);
+    if(generation!==ticket||search.value.trim()!==query)return;
+    const rows=[...(exactRows.value||[]),...(communityRows.value||[]),...(staticRows.value||[])];
+    const unique=[...new Map(rows.map(r=>[r.id,r])).values()].slice(0,10);
+    options.replaceChildren(...unique.map(row=>{
+      const button=document.createElement('button');button.type='button';
+      const label=document.createElement('strong');label.textContent=row.title;
+      const small=document.createElement('small');small.textContent=(row.kind?typeLabels[row.kind]+' · ':'')+row.id;
+      button.append(label,small);button.onclick=()=>{ticket++;chooseTarget(row.id);};return button;
+    }));
+    $('target-feedback').textContent=unique.length?'Select a result to attach your work.':staticRows.status==='rejected'||communityRows.status==='rejected'?'Search is temporarily incomplete. Retry or use an exact ID.':'No matching records. Try another title or an exact ID.';
+  }
+  search.oninput=()=>{
+    clearTimeout(timer);const q=search.value.trim(),generation=++ticket;options.replaceChildren();
+    $('target-feedback').textContent=q.length<2?'Enter at least two characters.':'Searching…';
+    if(q.length>=2)timer=setTimeout(()=>searchTargets(q,generation),180);
+  };
+  search.onkeydown=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();options.firstElementChild?.focus();}
+    if(e.key==='Enter'){e.preventDefault();options.firstElementChild?.click();}
+    if(e.key==='Escape'){ticket++;options.replaceChildren();}
+  };
+  options.onkeydown=e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling)?.focus();}
+    if(e.key==='Escape'){ticket++;options.replaceChildren();search.focus();}
+  };
+  form.addEventListener('input',e=>{
+    if(e.target===kindField||e.target===targetField||e.target===search)return;
+    save();preview();$('submit-feedback').replaceChildren();
+  });
+  $('add-file').onclick=()=>{
+    if($('file-editors').children.length>=16){showError($('file-error'),Error('You can add up to 16 Lean files.'));return;}
+    const names=readManifest().files.map(f=>f.name),suggested=fileNames[kindField.value];
+    const row=addFile(suggested&&!names.includes(suggested)?suggested:'','');
+    row.querySelector(row.querySelector('input').value?'textarea':'input').focus();save();preview();
+  };
+  $('upload-files').onchange=async e=>{
+    const uploadDraft=draftKey();
+    const input=e.target,files=[...input.files];if(!files.length)return;
+    loadingFiles=true;auth();$('file-error').replaceChildren();
+    try {
+      const present=readManifest().files, names=new Set(present.map(f=>f.name.toLowerCase()));
+      if(files.length+present.length>16)throw Error('You can add up to 16 Lean files.');
+      if(files.reduce((n,f)=>n+f.size,0)>MAX_MANIFEST_BYTES)throw Error('The files exceed 256 KiB.');
+      for(const f of files){
+        if(!/^[A-Za-z][A-Za-z0-9_]{0,63}\.lean$/.test(f.name))throw Error('Use a Lean module filename such as Statement.lean.');
+        if(names.has(f.name.toLowerCase()))throw Error('A file named '+f.name+' is already attached.');names.add(f.name.toLowerCase());
+      }
+      const decoded=await Promise.all(files.map(async f=>({name:f.name,content:new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())})));
+      if(new TextEncoder().encode(JSON.stringify({...readManifest(),files:[...present,...decoded]})).length>MAX_MANIFEST_BYTES)throw Error('The full submission exceeds 256 KiB.');
+      if(uploadDraft!==draftKey())return;
+      for(const f of decoded)addFile(f.name,f.content);save();preview();
+    } catch(err){showError($('file-error'),err);}
+    finally{input.value='';loadingFiles=false;auth();}
+  };
+  form.addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true;},true);
+  form.onsubmit=async e=>{
+    e.preventDefault();if(busy||loadingFiles)return;
+    if(choosingReplacement){$('target-feedback').textContent='Select a replacement or keep the current target.';search.focus();return;}
+    if(!signedIn()){if(save())location.assign(accountHref());return;}
+    const manifest=readManifest(),errors=validateManifest(manifest);
+    if(manifest.kind!=='problem'&&!manifest.target){$('target-entry').hidden=false;$('target-feedback').textContent='Choose what this contribution applies to.';search.focus();return;}
+    if(errors.length){
+      if((fileNames[manifest.kind]&&!manifest.files.some(f=>f.name===fileNames[manifest.kind]))||(formalKinds.includes(manifest.kind)&&!manifest.files.length)){
+        $('file-section').open=true;showError($('file-error'),Error(fileNames[manifest.kind]?'Attach or paste a file named '+fileNames[manifest.kind]+'.':'Attach or paste at least one Lean declaration.'));
+        $('add-file').focus();return;
+      }
+      showError($('submit-feedback'),{message:'Review your submission.',details:errors});$('submit-feedback').focus();return;
+    }
+    busy=true;auth();$('submit-feedback').textContent='Publishing…';
+    try {
+      const result=await request(api,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.getSessionToken()},body:JSON.stringify(manifest)});
+      if(!result.id)throw Error('The service did not return a submission ID.');
+      try{sessionStorage.removeItem(draftKey());}catch{}
+      location.replace(detailHref(result.id)+'&published=1');
+    }catch(error){
+      if(error.status===401){session.forgetSession();save();showError($('submit-feedback'),Error('Your session expired. Sign in again to publish this draft.'));}
+      else showError($('submit-feedback'),error);
+      busy=false;auth();$('submit-feedback').focus();
     }
   };
 }
@@ -347,6 +443,20 @@ function detail(id) {
     try {
       const record = await request(api.href + '/' + encodeURIComponent(id));
       if (!record.manifest || record.id !== id) throw new Error('The submission could not be read.');
+      if(params.get('published')==='1'&&!$('published-confirmation').hasChildNodes()){
+        const box=$('published-confirmation');box.hidden=false;
+        const h=document.createElement('h2');h.textContent=record.kind==='problem'?(record.target?'Branch published':'Question published'):'Contribution published';
+        const by=document.createElement('p');by.textContent='Public submission by @'+record.author+' · '+(statusLabels[record.status]||record.status);
+        const links=document.createElement('div');links.className='file-actions';
+        const add=(name,href)=>{const a=document.createElement('a');a.textContent=name;a.href=href;links.append(a);};
+        const root=record.problemId || (record.kind==='problem'?record.id:null);
+        if(root)add('Open the question','../problems/?id='+encodeURIComponent(root));
+        if(record.kind==='problem'){
+          add('Add a formalization','?kind=formalization&target='+record.id);
+          add('Open a branch','?kind=problem&target='+record.id);
+        }
+        add('Permanent receipt',detailHref(record.id));box.append(h,by,links);
+      }
       const trust = describeTrust(record);
       const axes = [['Formal result', trust.proof], ['Statement fidelity', trust.fidelity], ['Novelty', trust.novelty], ['Agent opinions', trust.opinions]];
       const reviewable = reviewableKinds.includes(record.kind);

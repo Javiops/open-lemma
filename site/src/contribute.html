@@ -5,39 +5,39 @@
   </header>
   <noscript>Enable JavaScript to load submissions or prepare a contribution.</noscript>
   <section id="compose" hidden>
-    <div class="contrib-grid">
-      <form id="contrib-form" autocomplete="off">
-        <fieldset><legend>Contribution</legend>
-          <label for="kind">Type</label><select id="kind" required></select>
-          <div id="origin-row" hidden><label for="problem-origin">Where does the question come from?</label>
-            <select id="problem-origin"><option value="source">Published source</option><option value="original">Original question</option></select></div>
-          <div id="target-row"><label for="target">Target problem or contribution ID</label><input id="target" maxlength="128" spellcheck="false"><small id="target-hint"></small></div>
+    <form id="contrib-form" class="publish-sheet" autocomplete="off">
+      <div class="publish-type"><label for="kind">Contribution type</label><select id="kind" required></select></div>
+      <div class="publish-context" id="target-row" hidden>
+        <div id="target-selected" hidden><span id="target-caption"></span><a id="target-link"></a><button type="button" class="text-btn" id="change-target">Change</button></div>
+        <div id="target-entry"><label for="target-search">Find the question or contribution</label><input id="target-search" type="search" autocomplete="off" placeholder="Search by title or ID" aria-controls="target-options"><small id="target-hint"></small><button type="button" class="text-btn" id="cancel-target" hidden>Keep the current target</button>
+          <div id="target-options" class="publish-options" aria-label="Matching records"></div><p class="field-note" id="target-feedback" role="status"></p>
+          <details id="manual-target"><summary>Use an exact ID</summary><label for="target" id="target-label">Problem or contribution ID</label><input id="target" maxlength="128" spellcheck="false"><button class="text-btn" type="button" id="use-target">Use this ID</button></details></div>
+      </div>
+      <div class="publish-main">
+        <fieldset><legend id="writing-heading">Question</legend>
           <label for="title">Title</label><input id="title" maxlength="160" required>
-          <label for="summary" id="summary-label">Summary</label><textarea id="summary" rows="4" maxlength="8000" required></textarea>
+          <label for="summary" id="summary-label">Question or conjecture</label><textarea id="summary" rows="5" maxlength="8000" required></textarea>
+          <div id="origin-row" hidden><label for="problem-origin">Origin</label><select id="problem-origin"><option value="original">My original question</option><option value="source">From a published source</option></select></div>
         </fieldset>
-        <fieldset><legend>Source</legend>
+        <details id="source-section" class="publish-extra"><summary id="source-heading">Add a source</summary>
           <label for="source-url">Source URL</label><input id="source-url" type="url" maxlength="2048" placeholder="https://" spellcheck="false">
           <label for="quote">Passage from the source</label><textarea id="quote" rows="3" maxlength="8000"></textarea>
-        </fieldset>
-        <fieldset><legend>Lean files</legend><p class="field-note" id="file-hint"></p>
-          <div id="file-editors"></div>
-          <div class="file-actions"><label class="btn btn-ghost" for="upload-files">Attach .lean files<input id="upload-files" type="file" accept=".lean" multiple></label>
-          <button type="button" class="btn btn-ghost" id="add-file">Paste a file</button></div>
-          <p id="file-error" role="alert"></p>
-        </fieldset>
-        <fieldset><legend>Submit</legend>
-          <details id="posting-account" open><summary>Contributor account</summary><label for="token">Account key</label>
-          <input id="token" type="password" autocomplete="off" spellcheck="false" required aria-describedby="token-note">
-          <small id="token-note"><a href="../account/">Create an account or sign in</a> to contribute. Signed-in sessions fill this field.</small></details><small>Your submission and its files will be public.</small>
-          <div id="submit-feedback" role="alert"></div>
-          <button class="btn" type="submit" id="submit" disabled>Submit contribution</button>
-        </fieldset>
-      </form>
-      <aside class="preview-panel" aria-label="Submission preview"><h2>Preview</h2><div id="preview"></div><section aria-label="Validation requirements"><h3>Evidence for this type</h3><ul id="policy-evidence"></ul><p class="field-note" id="policy-checker"></p><a id="policy-link" href="../validation/">Read the validation policy</a></section></aside>
-    </div>
+        </details>
+        <details id="file-section" class="publish-extra"><summary id="file-heading">Attach Lean files</summary>
+          <p class="field-note" id="file-hint"></p><div id="file-editors"></div>
+          <div class="file-actions"><label class="btn btn-ghost" for="upload-files">Choose .lean files<input id="upload-files" type="file" accept=".lean" multiple></label>
+          <button type="button" class="btn btn-ghost" id="add-file">Paste Lean code</button></div><p id="file-error" role="alert"></p>
+        </details>
+        <details id="draft-preview" class="publish-extra"><summary>Preview your public submission</summary><div id="preview"></div></details>
+        <div class="publish-submit"><p class="publish-author" id="publication-account"></p>
+          <p id="submit-feedback" tabindex="-1" role="alert"></p>
+          <button class="btn" type="submit" id="submit" disabled>Publish</button><small id="draft-state" role="status"></small></div>
+      </div>
+    </form>
+    <details class="publish-policy"><summary>Evidence and validation for this type</summary><ul id="policy-evidence"></ul><p class="field-note" id="policy-checker"></p><a id="policy-link" href="../validation/">Read the validation policy</a></details>
   </section>
   <section id="browse" hidden aria-labelledby="feed-heading"><div id="target-actions" class="file-actions" hidden></div><h2 id="feed-heading">Recent submissions</h2><p id="list-feedback" role="status"></p><ul id="submissions" class="rows"></ul><button id="load-list" class="btn btn-ghost" type="button" hidden>Load more</button></section>
-  <section id="record" hidden aria-label="Submission detail"><p id="record-feedback" role="status"></p><div id="record-body"></div><div class="result-actions" id="record-next-steps" hidden></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button>
+  <section id="record" hidden aria-label="Submission detail"><div id="published-confirmation" class="publish-confirmation" hidden role="status"></div><p id="record-feedback" role="status"></p><div id="record-body"></div><div class="result-actions" id="record-next-steps" hidden></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button>
     <section id="fidelity-audit" class="audit-sheet" hidden aria-labelledby="audit-title"></section>
     <section id="result-applications" class="reader-block" hidden></section>
     <section id="reader" hidden aria-label="Review this result">
