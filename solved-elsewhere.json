@@ -9,6 +9,16 @@
     { "label": "Lean proof (pkchv/dean-conjecture)", "url": "https://github.com/pkchv/dean-conjecture" },
     { "label": "Proof by E. Botsford (Zenodo)", "url": "https://zenodo.org/records/22182448" }
    ]
+  },
+  {
+   "ids": ["2606.12880-05"],
+   "checked": "2026-12-06",
+   "note": "Ku's Conjecture 5.6 was refuted by the Omega Institute (trureturing) at k = 3, d = 3: every configuration on the ordinary 3 x 3 x 3 board has at most 8 occupied cells, and the conjectured equality needs 9. Their Lean 4 proof is in their repository; the report dates it to 29 October 2026. AtTheGallows reported the earlier work here (issue 11) and gives a refinement: the exact maximum is 6. We read the Lean statement of the refutation but did not rebuild either proof ourselves.",
+   "links": [
+    { "label": "Refutation (trureturing, issue 23487)", "url": "https://github.com/the-omega-institute/trureturing/issues/23487" },
+    { "label": "Lean proof (trureturing, pull request 23522)", "url": "https://github.com/the-omega-institute/trureturing/pull/23522" },
+    { "label": "Refinement by AtTheGallows: exact maximum 6", "url": "https://github.com/AtTheGallows/open-lemma/tree/531d0d5609b915c80ad02dafc88dd78b20bda68b/research/ku-three-cube" }
+   ]
   }
  ]
 }
