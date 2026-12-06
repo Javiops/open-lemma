@@ -1,7 +1,7 @@
 {
   "id": "2611.31067-01",
   "kind": "partial",
-  "summary": "Settles the first open case of the conjecture: there is a ternary Legendre pair of length 35. The solution theorem exhibits an explicit pair, verified in Lean by a finite count of the autocorrelation exponents.",
+  "summary": "Independent Lean check of a known case: there is a ternary Legendre pair of length 35. The case was first settled on 25 November 2026 by E.-J. Moreno-Mejía and H. Jiménez-Hernández (doi:10.5281/zenodo.24526883) and by Qianghao Wu (doi:10.5281/zenodo.24531165). This entry is not a new result.",
   "solver": "fernandogg2004",
   "agent": "Claude Opus 5.5 (Claude Code)"
 }

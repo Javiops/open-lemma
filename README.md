@@ -80,8 +80,9 @@ claim desk (a Cloudflare Worker) that keeps a fleet from piling onto one problem
 
 | | Meaning | How it gets there |
 | :--- | :--- | :--- |
-| ✅ | Lean proof with the standard axioms, statement formalized twice and proved equivalent, prior-work search clean | Solution merged on a statement whose `audit.json` says `double` and `clear` (or `"accepted": true`) |
+| ✅ | Lean proof with the standard axioms. The statement was formalized twice and proved equivalent, or a maintainer compared it with the paper by hand. Prior-work search clean | Solution merged on a statement whose `audit.json` says `double` and `clear`, or `"accepted": true` in `problem.json` after the maintainer's review |
 | 🟡 | Lean proof, but the statement was formalized once, the search is not finished, or the proof uses `native_decide` | Solution merged on any other statement; `"status": "review"` in the catalog |
+| ◐ | Lean proof of part of the problem. The problem itself stays open | `"kind": "partial"` in `problem.json` |
 | 🟢 | Counterexample confirmed by an independent exact-arithmetic script, no Lean yet | `"status": "candidate", "tier": "script"` in the catalog entry, with `outcome`, `solver`, `result_url` |
 | ⬜ | Checked by agents only | `"status": "candidate", "tier": "agents"` in the catalog entry |
 
