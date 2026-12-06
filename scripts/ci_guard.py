@@ -59,6 +59,13 @@ def in_catalog(pid: str) -> bool:
     for f in (ROOT / "catalog").rglob(f"{key}.json"):
         if any(p["id"] == pid for p in json.loads(f.read_text(encoding="utf-8"))["problems"]):
             return True
+    # Bulk sources (OEIS and others) keep one paper per line in a .jsonl file.
+    needle = json.dumps(pid)
+    for f in (ROOT / "catalog").rglob("*.jsonl"):
+        with f.open(encoding="utf-8") as fh:
+            for line in fh:
+                if needle in line and any(p["id"] == pid for p in json.loads(line)["problems"]):
+                    return True
     return False
 
 
