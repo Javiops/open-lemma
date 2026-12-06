@@ -17,7 +17,11 @@
 //
 // A lease lasts 20 minutes and is renewed by a heartbeat. The desk only coordinates: it decides nothing
 // about credit. A result counts when its pull request passes CI, whoever held the lease.
+import { Accounts, accountRoute } from "./accounts.mjs";
 import { DurableObject } from "cloudflare:workers";
+import { libraryRoute } from "./library.mjs";
+import { Matching, StaticDiscovery, matchingRoute } from "./matching.mjs";
+import { catalogProblem } from "./community.mjs";
 import { Contributions, contributionRoute } from "./contributions.mjs";
 
 const LEASE_MS = 20 * 60 * 1000;
@@ -32,16 +36,60 @@ export class Desk extends DurableObject {
   queue = { at: 0, ids: new Map() };
 
   #contributions;
+  #accounts;
+  #matches;
+  get #discovery() {
+    this.#submissions; // Ensure the contribution/graph schema exists for old and fresh desks.
+    return this.#matches ??= new Matching(this.ctx.storage, new StaticDiscovery(this.env.SITE));
+  }
+  async refreshMatches() {
+    const m = this.#discovery;
+    await m.refresh();
+    if (m.backlog() && await this.ctx.storage.getAlarm() === null) {
+      await this.ctx.storage.setAlarm(Date.now() + (m.catalogReady ? 1000 : 30000));
+    }
+  }
+  async alarm() { await this.refreshMatches(); }
+  async matchList(id, before, limit) { await this.refreshMatches(); return this.#discovery.list(id, before, limit); }
+  async matchInventory(role, before, limit) { await this.refreshMatches(); return this.#discovery.inventory(role, before, limit); }
+  async matchEntity(id) { await this.refreshMatches(); return this.#discovery.entity(id); }
+  async matchDetail(id) { await this.refreshMatches(); return this.#discovery.get(id); }
+  async proposeMatch(value, author) { await this.refreshMatches(); return this.#discovery.propose(value, author); }
+  async attestMatch(id, value) { await this.refreshMatches(); return this.#discovery.attest(id, value); }
+  get #members() { return this.#accounts ??= new Accounts(this.ctx.storage); }
+  accountOwner(hash) { return this.#members.owner(hash); }
+  registerAccount(handle, hash, bucket, now) {
+    this.#submissions; // The historical author index also reserves existing handles.
+    return this.#members.create(handle, hash, bucket, now);
+  }
+  rotateAccount(previous, next) { return this.#members.rotate(previous, next); }
+
 
   get #submissions() {
-    return this.#contributions ??= new Contributions(this.ctx.storage);
+    return this.#contributions ??= new Contributions(this.ctx.storage, id => catalogProblem(id, this.env.SITE));
   }
 
   getContribution(id) { return this.#submissions.get(id); }
-  listContributions(before, limit, author, target, kinds) {
-    return this.#submissions.list(before, limit, author, target, kinds);
+  listContributions(before, limit, author, target, kinds, q, problemId) {
+    return this.#submissions.list(before, limit, author, target, kinds, q, problemId);
   }
-  submitContribution(id, manifest, author, key) { return this.#submissions.submit(id, manifest, author, key); }
+  listCommunityGraph(before, limit) { return this.#submissions.community.graph(before, limit); }
+  listCommunityWork(before, limit) { return this.#submissions.community.work(before, limit); }
+  findCommunityNode(id) { return this.#submissions.community.find(id); }
+  async getProblemHub(id, author) {
+    const c = this.#submissions.community, node = await c.find(id);
+    return !node || node.unavailable ? node : c.detail(node, author);
+  }
+  async changeProblem(id, action, author, value) {
+    const result = await this.#submissions.community.change(id, action, author, value);
+    if (action === "relations" && result.code === 201) this.ctx.waitUntil(this.refreshMatches());
+    return result;
+  }
+  async submitContribution(id, manifest, author, key) {
+    const result = await this.#submissions.submit(id, manifest, author, key);
+    if (result.record) this.ctx.waitUntil(this.refreshMatches());
+    return result;
+  }
   claimContributionDispatch(id, now) { return this.#submissions.claimDispatch(id, now); }
   finishContributionDispatch(id, lease, sent) { return this.#submissions.finishDispatch(id, lease, sent); }
   validateContribution(id, result) { return this.#submissions.validate(id, result); }
@@ -196,7 +244,17 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     const path = new URL(request.url).pathname.replace(/\/+$/, ""), desk = env.DESK.getByName("main");
     try {
-      if (path === "/v1/contributions" || path.startsWith("/v1/contributions/")) {
+      if (path === "/v1/accounts" || path.startsWith("/v1/accounts/")) {
+        const response = await accountRoute(request, env, desk, path, json);
+        response.headers.set("Cache-Control", "no-store");
+        return response;
+      }
+      if (path === "/v1/library" || path.startsWith("/v1/library/")) return await libraryRoute(request, env.SITE, path, json);
+      if (path === "/v1/matches" || path.startsWith("/v1/matches/") || path === "/v1/match-entities" || path.startsWith("/v1/match-entities/")) {
+        return await matchingRoute(request, env, desk, path, json);
+      }
+      if (path === "/v1/contributions" || path.startsWith("/v1/contributions/") ||
+          path.startsWith("/v1/problems/") || path === "/v1/work" || path === "/v1/graph") {
         return await contributionRoute(request, env, desk, path, json);
       }
       if (request.method === "GET" && (path === "/status" || path === "")) return json(await desk.status(env.PUBLIC_QUEUE === "true"));

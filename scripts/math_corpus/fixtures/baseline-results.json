@@ -1,0 +1,139 @@
+{
+  "algorithm": "cosine TF-IDF, raw term counts, smoothed IDF fit on candidate statements, k=5, opaque-ID tie break; fixed before scoring; no tuning",
+  "inputs": "retrieval-inputs.json",
+  "candidateCount": 21,
+  "perQuery": [
+    {
+      "id": "152e6791565e291fd3cb",
+      "split": "development",
+      "knownPairs": 1,
+      "recovered": 0,
+      "ranking": [
+        "3f62b39f74b3265bf7c2",
+        "64842fed7aab4a25d419",
+        "7f7294f54040c3c953cf",
+        "ee2518d92f0beb7332d9",
+        "2de16a95617d7577c5f6"
+      ]
+    },
+    {
+      "id": "2de16a95617d7577c5f6",
+      "split": "development",
+      "knownPairs": 2,
+      "recovered": 2,
+      "ranking": [
+        "cac37dc88a87d52e295a",
+        "e727dafc0e5b508027df",
+        "ee2518d92f0beb7332d9",
+        "8d1f52125b14ce92b48a",
+        "3e9be9385f00906b489c"
+      ]
+    },
+    {
+      "id": "3f62b39f74b3265bf7c2",
+      "split": "development",
+      "knownPairs": 1,
+      "recovered": 1,
+      "ranking": [
+        "64842fed7aab4a25d419",
+        "152e6791565e291fd3cb",
+        "7f7294f54040c3c953cf",
+        "ee2518d92f0beb7332d9",
+        "2de16a95617d7577c5f6"
+      ]
+    },
+    {
+      "id": "7515cb9c5937bf8f7cf7",
+      "split": "development",
+      "knownPairs": 2,
+      "recovered": 1,
+      "ranking": [
+        "e26d24e539163f89fd99",
+        "832fd3a582771057c33d",
+        "7de87b541edcb3b6f96a",
+        "eed848addef18848ce2b",
+        "de72530fe5a0bed96621"
+      ]
+    },
+    {
+      "id": "7de87b541edcb3b6f96a",
+      "split": "heldout",
+      "knownPairs": 1,
+      "recovered": 1,
+      "ranking": [
+        "832fd3a582771057c33d",
+        "7515cb9c5937bf8f7cf7",
+        "e26d24e539163f89fd99",
+        "eed848addef18848ce2b",
+        "ee2518d92f0beb7332d9"
+      ]
+    },
+    {
+      "id": "7f7294f54040c3c953cf",
+      "split": "heldout",
+      "knownPairs": 1,
+      "recovered": 0,
+      "ranking": [
+        "3f62b39f74b3265bf7c2",
+        "64842fed7aab4a25d419",
+        "152e6791565e291fd3cb",
+        "ee2518d92f0beb7332d9",
+        "cac37dc88a87d52e295a"
+      ]
+    },
+    {
+      "id": "cac37dc88a87d52e295a",
+      "split": "heldout",
+      "knownPairs": 2,
+      "recovered": 1,
+      "ranking": [
+        "2de16a95617d7577c5f6",
+        "e727dafc0e5b508027df",
+        "ee2518d92f0beb7332d9",
+        "8d1f52125b14ce92b48a",
+        "3e9be9385f00906b489c"
+      ]
+    },
+    {
+      "id": "e727dafc0e5b508027df",
+      "split": "heldout",
+      "knownPairs": 2,
+      "recovered": 1,
+      "ranking": [
+        "2de16a95617d7577c5f6",
+        "cac37dc88a87d52e295a",
+        "ee2518d92f0beb7332d9",
+        "8d1f52125b14ce92b48a",
+        "3e9be9385f00906b489c"
+      ]
+    }
+  ],
+  "splits": {
+    "development": {
+      "queries": 4,
+      "knownPairs": 6,
+      "recovered": 4,
+      "microRecallAt5": 0.6666666666666666,
+      "hitQueries": 3,
+      "queryHitFractionAt5": 0.75,
+      "uniformRandomExpectedRecallAt5": 0.25
+    },
+    "heldout": {
+      "queries": 4,
+      "knownPairs": 6,
+      "recovered": 3,
+      "microRecallAt5": 0.5,
+      "hitQueries": 3,
+      "queryHitFractionAt5": 0.75,
+      "uniformRandomExpectedRecallAt5": 0.25
+    }
+  },
+  "limits": [
+    "Small single-module sample, no generalization estimate.",
+    "Proof choices bias observed edges; generated auxiliaries and external targets are excluded from this retrieval universe.",
+    "The source corpus is public and the corpus JSON contains labels: use only retrieval-inputs.json as model input; heldout is a local protocol, not a secrecy guarantee.",
+    "Do not optimize hyperparameters on heldout; freeze them using development only.",
+    "Recall@k measures recovery of observed edges, not mathematical usefulness or negative precision."
+  ],
+  "elapsedSeconds": 0.0014764579245820642
+}

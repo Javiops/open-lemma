@@ -1,0 +1,46 @@
+<section id="problem-space" class="wrap page space" hidden>
+  <a class="back-to-list" href="./">← All problems</a>
+  <p id="space-feedback" role="status">Loading problem…</p>
+  <div id="space-contents" hidden>
+    <div class="space-heading">
+      <p class="meta" id="space-origin"></p><h1 id="space-title"></h1>
+      <p class="space-identity"><code id="space-id"></code></p>
+      <div class="space-actions"><details class="space-add"><summary class="btn" id="add-work">Add here</summary><div class="space-add-options">
+          <a data-add-kind="problem">Branch into a question</a><a data-add-kind="attempt">Share an approach</a><a data-add-kind="lemma">Add a lemma</a><a data-add-kind="formalization">Formalize the question</a><a data-add-kind="proof">Submit a proof</a><a data-add-kind="refutation">Submit a refutation</a><a href="#discussion">Leave a comment</a>
+        </div></details><a class="btn btn-ghost" href="#participation">Join the work</a>
+        <a class="btn btn-ghost" href="#discussion">Discuss</a><a class="text-action" id="graph-link" href="#">Explore connections</a></div>
+    </div>
+    <div class="space-grid">
+      <div>
+        <section class="space-panel"><h2>Question</h2><p class="field-note">A recorded question; its claims remain open for assessment. <a href="../validation/#problem">Problem validation policy</a></p><div class="space-math" id="space-summary"></div><div id="space-source"></div><a id="catalog-result" hidden>Inspect the catalog result</a></section>
+        <section class="space-panel" id="question-applications" hidden></section>
+        <section class="space-panel" id="history"><div class="section-title"><h2>Work on this problem</h2><a id="open-subproblem" href="#">Open a subproblem</a></div>
+          <div class="work-tabs" aria-label="Activity type"><button id="all-work" type="button" aria-pressed="true">All work</button><button id="discussion-only" type="button" aria-pressed="false">Discussion</button></div>
+          <p id="history-feedback" role="status"></p><ul class="activity-rows" id="space-history"></ul><button class="btn btn-ghost" id="more-history" type="button" hidden>Load more</button>
+        </section>
+        <section class="space-panel" id="discussion"><h2>Discuss this problem</h2><form id="comment-form">
+          <label for="comment-body">Your comment</label><textarea id="comment-body" rows="3" maxlength="7600" required></textarea>
+          <p id="comment-feedback" role="status"></p><button class="btn" type="submit">Post comment</button></form></section>
+      </div>
+      <aside>
+        <section class="space-panel" id="participation"><h2>People working on this</h2><ul class="participant-list" id="participant-list"></ul><p id="participants-empty"></p>
+          <form id="join-form"><label for="work-task">What will you work on?</label><input id="work-task" maxlength="160" placeholder="For example, check a boundary case">
+            <button type="submit" class="btn btn-ghost" id="join">Join the work</button></form>
+          <button type="button" class="btn btn-ghost" id="leave" hidden>Leave the work</button>
+          <div class="interest-actions"><button type="button" id="interest">Mark as interesting</button><button type="button" id="follow">Follow</button></div>
+          <p class="meta" id="interest-count"></p><p id="people-feedback" role="status"></p>
+        </section>
+        <section class="space-panel" id="connections"><h2>Connected problems</h2><div id="space-links"></div>
+          <details><summary>Suggest a relation</summary><form id="relation-form">
+            <label for="relation-type">This problem</label><select id="relation-type"><option value="related_to">is related to</option><option value="implies">implies</option><option value="equivalent_to">is equivalent to</option><option value="special_case_of">is a special case of</option><option value="reduces_to">reduces to</option><option value="uses">uses</option></select>
+            <label for="relation-to">Other problem ID</label><input id="relation-to" required maxlength="128">
+            <button type="submit" class="btn btn-ghost">Suggest relation</button><p id="relation-feedback" role="status"></p>
+          </form></details>
+        </section>
+        <details id="account-access" class="space-panel"><summary>Contributor access</summary><p><a id="sign-in" href="../account/">Create an account or sign in</a> to take part.</p>
+          <label for="space-token">Or enter a pilot access token</label><input id="space-token" type="password" autocomplete="off"><button type="button" class="btn btn-ghost" id="apply-token">Use token</button><p id="access-feedback" role="status"></p>
+        </details>
+      </aside>
+    </div>
+  </div>
+</section>

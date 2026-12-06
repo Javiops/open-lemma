@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "id": "positive-proof",
+      "subject": "Nat.unpair_add_le",
+      "target": "Nat.add_le_pair",
+      "relation": "proof_reference",
+      "expected": "accept",
+      "reason": "Target occurs directly in compiled body."
+    },
+    {
+      "id": "positive-statement",
+      "subject": "Nat.unpair_add_le",
+      "target": "Nat.unpair",
+      "relation": "statement_reference",
+      "expected": "accept",
+      "reason": "Target occurs directly in elaborated type."
+    },
+    {
+      "id": "separate-channels",
+      "subject": "Nat.unpair_add_le",
+      "target": "Nat.add_le_pair",
+      "relation": "statement_reference",
+      "expected": "reject_this_relation",
+      "reason": "Observed in valueRefs, absent from typeRefs."
+    },
+    {
+      "id": "reverse-not-observed",
+      "subject": "Nat.add_le_pair",
+      "target": "Nat.unpair_add_le",
+      "relation": "proof_reference",
+      "expected": "reject_this_relation",
+      "reason": "Reverse direct occurrence absent; no claim about logical relevance."
+    },
+    {
+      "id": "transitive-not-direct",
+      "subject": "Nat.left_le_pair",
+      "target": "Nat.unpair_lt",
+      "relation": "proof_reference",
+      "expected": "reject_this_relation",
+      "reason": "Two-hop route via Nat.unpair_left_le exists; target absent from direct body references."
+    },
+    {
+      "id": "similar-not-direct",
+      "subject": "Nat.pair_lt_pair_left",
+      "target": "Nat.pair_lt_pair_right",
+      "relation": "proof_reference",
+      "expected": "reject_this_relation",
+      "reason": "Similar monotonicity statements do not establish this direct proof edge."
+    },
+    {
+      "id": "import-not-declaration",
+      "subject": "Mathlib.Data.Nat.Pairing",
+      "target": "Mathlib.Data.Nat.Sqrt",
+      "relation": "module_import",
+      "expected": "accept_as_module_metadata_only",
+      "reason": "Recorded direct module import does not certify every declaration uses every declaration of Sqrt."
+    },
+    {
+      "id": "implication-not-certified",
+      "subject": "Nat.unpair_add_le",
+      "target": "Nat.add_le_pair",
+      "relation": "logical_implication_certificate",
+      "expected": "insufficient_evidence",
+      "reason": "Reference occurrence is not a checked implication declaration."
+    },
+    {
+      "id": "necessity-not-certified",
+      "subject": "Nat.unpair_add_le",
+      "target": "Nat.add_le_pair",
+      "relation": "indispensable_dependency",
+      "expected": "insufficient_evidence",
+      "reason": "Alternate proofs may exist."
+    },
+    {
+      "id": "bridge-not-certified",
+      "subject": "Nat.pairEquiv",
+      "target": "another-library:natural-number-pairing",
+      "relation": "cross_library_equivalence",
+      "expected": "insufficient_evidence",
+      "reason": "Requires exact endpoints and checked translation/equivalence evidence; none supplied."
+    },
+    {
+      "id": "application-not-certified",
+      "subject": "Nat.pair_lt_pair_left",
+      "target": "question:unspecified",
+      "relation": "application_to_question",
+      "expected": "insufficient_evidence",
+      "reason": "Requires versioned question, explicit substitution, hypotheses and resulting checked conclusion."
+    },
+    {
+      "id": "human-citation-not-certified",
+      "subject": "Nat.pair",
+      "target": "paper:unspecified",
+      "relation": "human_citation",
+      "expected": "insufficient_evidence",
+      "reason": "No cited primary passage or bibliography endpoint has been supplied."
+    }
+  ],
+  "negativeScope": "Negative decisions concern the requested relation/evidence, not a proof of mathematical non-applicability."
+}

@@ -77,7 +77,7 @@
     if (p.source_tex) h += `<details class="source"><summary>As written in the paper (LaTeX source${p.label ? ', ' + esc(p.label) : ''})</summary><pre>${esc(p.source_tex)}</pre></details>`;
     if (!claimed && p.status !== 'elsewhere') h += `<div class="take"><button type="button" class="btn" data-connect="${esc(p.id)}">Solve with your agent</button></div>`;
     const base = opts.root ?? (typeof window === 'undefined' ? '../../' : window.OL_ROOT || '');
-    h += `<div class="take"><a class="btn btn-ghost" href="${base}contribute/?target=${encodeURIComponent(p.id)}">Contribute to this problem</a> <a class="btn btn-ghost" href="${base}contribute/?view=recent&amp;target=${encodeURIComponent(p.id)}">Contribution history</a></div>`;
+    h += `<div class="take"><a class="btn btn-ghost" href="${base}contribute/?target=${encodeURIComponent(p.id)}">Contribute to this problem</a> <a class="btn btn-ghost" href="${base}problems/?id=${encodeURIComponent(p.id)}">Problem workspace</a></div>`;
     return h + '</article>';
   }
 

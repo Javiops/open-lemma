@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "closedmath.math-corpus-verification.v1",
+  "revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+  "leanVersion": "Lean (version 4.37.0-rc1, arm64-apple-darwin24.6.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)",
+  "sampleSha256": "93349df0100cf61984b1124cc05eb93ce5d097364ebb1b9d7c9bb3f89b274c38",
+  "matchingRefsSha256": "34bc03a767ca50600f516a350061f92fefc6bd6a4d46469ee8227d12960d347c",
+  "matchingRefsParity": {
+    "passed": 39,
+    "names": [
+      "Nat.add_le_pair",
+      "Nat.left_le_pair",
+      "Nat.max_sq_add_min_le_pair",
+      "Nat.pair",
+      "Nat.pair.eq_1",
+      "Nat.pairEquiv",
+      "Nat.pairEquiv._proof_1",
+      "Nat.pairEquiv.match_1",
+      "Nat.pairEquiv_apply",
+      "Nat.pairEquiv_symm_apply",
+      "Nat.pair_eq_of_unpair_eq",
+      "Nat.pair_eq_pair",
+      "Nat.pair_eq_pair._simp_1",
+      "Nat.pair_lt_max_add_one_sq",
+      "Nat.pair_lt_pair_left",
+      "Nat.pair_lt_pair_right",
+      "Nat.pair_unpair",
+      "Nat.right_le_pair",
+      "Nat.surjective_unpair",
+      "Nat.unpair",
+      "Nat.unpair.eq_1",
+      "Nat.unpair_add_le",
+      "Nat.unpair_left_le",
+      "Nat.unpair_lt",
+      "Nat.unpair_pair",
+      "Nat.unpair_right_le",
+      "Nat.unpair_zero",
+      "Set.iInter_unpair",
+      "Set.iUnion_unpair",
+      "Set.iUnion_unpair_prod",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.add_le_pair._proof_1_2",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.pair_lt_max_add_one_sq._proof_1_3",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.pair_lt_max_add_one_sq._proof_1_4",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.pair_lt_max_add_one_sq._simp_1_2",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.unpair_left_le.match_1_1",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.unpair_lt._simp_1_2",
+      "_private.Mathlib.Data.Nat.Pairing.0.Nat.unpair_lt._simp_1_3",
+      "iInf_unpair",
+      "iSup_unpair"
+    ]
+  },
+  "sourceRebuild": {
+    "exitCode": 0,
+    "log": "",
+    "sourceSha256": "2c332226ddaef8b73b33637a7879ce232bef56eaf115024d9af25cd733bb8e8e",
+    "rebuiltOleanSha256": "af10f04b15af37cabfb0ac993040edb47096c1300de2e5a249f68d1e18dff1f1",
+    "semanticRowsEqual": 39
+  },
+  "controlledCases": {
+    "passed": 5,
+    "checks": [
+      "axiom null",
+      "sort body available with empty refs",
+      "numeral elaboration retains OfNat constants",
+      "type-only True",
+      "value-only ReferenceCases.base"
+    ]
+  },
+  "applicationCases": {
+    "passed": 2,
+    "sourceSha256": "a3d5001aefeeb038e0cdd4c94a4668417a99dbf34b834af74c052a0e4f1b4f06",
+    "log": "",
+    "checks": [
+      "strict monotonicity applied with explicit hypothesis",
+      "formal negation of the claimed strict conclusion under weakened nonstrict hypothesis"
+    ]
+  },
+  "directForbiddenConstantsAbsent": [
+    "sorryAx",
+    "Lean.ofReduceBool",
+    "Lean.trustCompiler"
+  ],
+  "limits": [
+    "Imports are trusted compiled dependencies; source rebuild checks this module against them, not all mathlib from source.",
+    "Absence of direct forbidden constants is not a transitive axiom audit.",
+    "Parity with MatchingRefs validates batching and separation, not an independent implementation of Lean constant folding."
+  ]
+}

@@ -1,0 +1,20 @@
+.kg-head,.kg-modes,.kg-legend,#kg-search div,#kg-path,#kg-pager,#kg-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kg-head {justify-content:space-between}.kg-head .lede {margin:.7rem 0 0}.kg-modes {margin:25px 0 18px;border-bottom:1px solid var(--line-2)}
+.kg-modes button,.kg-modes a {background:none;border:0;border-bottom:3px solid transparent;padding:8px 3px;color:var(--soft);font:inherit;cursor:pointer}
+.kg-modes [aria-current=true] {border-color:var(--red);color:var(--ink);font-weight:600}
+#kg-search label {display:block;font-weight:600;font-size:.86rem}#kg-query {width:min(430px,72vw);font:inherit;border:1px solid var(--line-2);border-radius:8px;padding:8px 12px}
+#kg-feedback {min-height:1.55em;color:var(--soft);font-size:.9rem}.kg-work {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr);gap:18px}
+.kg-plot,.kg-near {border:1px solid var(--line-2);border-radius:16px;min-width:0}.kg-plot {background:var(--surface);align-self:start;overflow:hidden}
+#kg-path,.kg-legend,.kg-near {padding:16px}.kg-legend {font-size:.76rem;color:var(--soft);border-top:1px solid var(--line)}
+#kg-path a,.kg-foot a,.kg-near a {text-decoration:underline;text-underline-offset:3px}.kg-near h2{font-size:1.45rem;overflow-wrap:anywhere}
+#kg-context {color:var(--soft);font-size:.9rem}#kg-list {padding:0;list-style:none}#kg-list li{border-top:1px solid var(--line);padding:.5rem 0;overflow-wrap:anywhere}
+#kg-list small {display:block;color:var(--muted);font:11px var(--mono)}#kg-pager button{border:1px solid var(--line-2);padding:4px 8px;background:white;border-radius:4px;cursor:pointer}
+#kg-drawing svg {width:100%;display:block}#kg-drawing a:hover rect,#kg-drawing a:focus rect{stroke:var(--red);stroke-width:3}
+#kg-actions a {font-size:.86rem}.kg-foot {margin-top:22px}
+@media(max-width:780px){.kg-work {grid-template-columns:minmax(0,1fr)}.kg-near{padding:14px}.kg-legend{font-size:.7rem}#kg-search div{gap:4px}#kg-query{max-width:65vw}}
+
+#kg-edges{padding:0 18px 16px;list-style:none;font-size:.8rem;overflow-wrap:anywhere}#kg-edges li+li{margin-top:8px}#kg-edges small{display:block;color:var(--soft)}
+
+#kg-context{overflow-wrap:anywhere}#kg-search .btn{flex:none}.knowledge .kg-plot{min-width:0}
+
+#kg-evidence{font-size:.83rem;margin-top:12px;overflow-wrap:anywhere}#kg-evidence pre{white-space:pre-wrap;font:11px var(--mono);max-height:300px;overflow:auto}

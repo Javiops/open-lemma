@@ -1,5 +1,7 @@
+import { applicationHref, isApplicationResult, loadMatchEntity, mountApplications } from './application-links.js';
 import { CONTRIBUTION_KINDS, MAX_MANIFEST_BYTES, validateManifest } from './contributions.mjs';
 import { describeEdition, describeTrust } from './trust.mjs';
+import { getValidationPolicy } from './validation-policy.mjs';
 import { mountReader, renderSource, reviewableKinds } from './review-result.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,6 +9,14 @@ const esc = window.OL.esc;
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const api = new URL('/v1/contributions', local ? location.origin : window.OL_CFG.api || location.origin);
 const params = new URLSearchParams(location.search);
+const session = await import('./account-session.js').catch(() => null);
+if (session?.getSessionToken()) {
+  for (const [field, group] of [['token', 'posting-account'], ['review-token', 'review-account']]) {
+    $(field).value = session.getSessionToken();
+    $(group).open = false;
+    $(group).querySelector('summary').textContent = 'Publishing as ' + session.getSessionHandle();
+  }
+}
 const typeLabels = {
   problem: 'Open problem', prior_work: 'Prior work', attempt: 'Research attempt',
   formalization: 'Formalization', equivalence: 'Equivalence', proof: 'Proof',
@@ -54,7 +64,8 @@ function readManifest() {
   return {
     schemaVersion: 1, kind: $('kind').value, title: $('title').value.trim(), summary: $('summary').value.trim(),
     source: { url: $('source-url').value.trim(), quote: $('quote').value.trim() },
-    target: $('kind').value === 'problem' ? '' : $('target').value.trim(),
+    target: $('target').value.trim(),
+    ...($('kind').value === 'problem' && $('problem-origin').value === 'original' ? {origin:'original'} : {}),
     files: [...$('file-editors').children].map((row) => ({
       name: row.querySelector('input').value.trim(), content: row.querySelector('textarea').value,
     })),
@@ -84,17 +95,26 @@ function preview() {
 
 function configureType() {
   const kind = $('kind').value;
-  $('target-row').hidden = kind === 'problem';
+  $('origin-row').hidden = kind !== 'problem';
+  $('target').labels[0].textContent = kind === 'problem' ? 'Parent problem ID (optional)' : 'Target problem or contribution ID';
   $('target').required = kind !== 'problem';
   $('summary-label').textContent = summaryLabels[kind];
   const formalCheck = kind === 'proof' || kind === 'refutation';
   $('target-hint').textContent = formalCheck ? 'Use the ID of an existing catalog problem with a canonical Lean statement.' : '';
-  const required = sourceKinds.includes(kind);
+  const required = sourceKinds.includes(kind) && !(kind === 'problem' && $('problem-origin').value === 'original');
   $('source-url').required = $('quote').required = required;
   $('source-url').labels[0].textContent = required ? 'Source URL' : 'Source URL (optional)';
   $('quote').labels[0].textContent = required ? 'Passage from the source' : 'Passage from the source (optional)';
   $('file-hint').textContent = fileNames[kind] ? 'Include ' + fileNames[kind] + ' for this contribution.' :
     formalKinds.includes(kind) ? 'Include the Lean declaration for this contribution.' : 'Attach Lean code if it supports your contribution.';
+  const policy = getValidationPolicy(kind);
+  $('policy-link').href = '../validation/#' + kind;
+  $('policy-evidence').replaceChildren(...policy.requiredEvidence.map(value => {
+    const li = document.createElement('li'); li.textContent = value; return li;
+  }));
+  $('policy-checker').textContent = policy.axes.formal.checker === 'available'
+    ? 'A supported check requires a published canonical statement and a trusted CI receipt. Fidelity and novelty remain separate.'
+    : 'This class is published as an attributed declaration. Its formal checker is not available.';
   preview();
 }
 
@@ -120,8 +140,10 @@ async function compose() {
   $('compose').hidden = false;
   $('compose-link').setAttribute('aria-current', 'page');
   for (const kind of CONTRIBUTION_KINDS) $('kind').add(new Option(typeLabels[kind], kind));
+  if (CONTRIBUTION_KINDS.includes(params.get('kind'))) $('kind').value = params.get('kind');
+  if (params.get('kind') === 'problem') $('problem-origin').value = 'original';
   if (params.get('target')) {
-    $('kind').value = 'attempt';
+    if (!CONTRIBUTION_KINDS.includes(params.get('kind'))) $('kind').value = 'attempt';
     $('target').value = params.get('target').slice(0, 128);
   }
   if (params.get('revise')) {
@@ -131,6 +153,7 @@ async function compose() {
       const draft = previous.manifest;
       if (validateManifest(draft).length) throw new Error('The previous submission could not be loaded.');
       $('kind').value = draft.kind;
+      $('problem-origin').value = draft.origin || 'source';
       $('title').value = draft.title;
       $('summary').value = draft.summary;
       $('target').value = draft.target;
@@ -142,6 +165,7 @@ async function compose() {
   }
   configureType();
   $('kind').onchange = configureType;
+  $('problem-origin').onchange = configureType;
   $('contrib-form').addEventListener('input', (e) => {
     if (e.target !== $('token')) preview();
     $('submit-feedback').replaceChildren();
@@ -186,7 +210,7 @@ async function compose() {
       });
       if (!result.id) throw new Error('The service did not return a submission ID.');
       $('token').value = '';
-      location.assign(detailHref(result.id));
+      location.assign(manifest.kind === 'problem' ? '../problems/?id=' + encodeURIComponent(result.id) : detailHref(result.id));
     } catch (error) {
       showError($('submit-feedback'), error);
       $('submit').disabled = false;
@@ -280,6 +304,7 @@ function detail(id) {
   $('record').hidden = false;
   let timer;
   let readerInitialized = false;
+  let applicationsInitialized = false;
   async function load() {
     clearTimeout(timer);
     $('refresh-record').disabled = true;
@@ -296,7 +321,11 @@ function detail(id) {
         axes.map(([axis, value]) => '<dt>' + axis + '</dt><dd>' + esc(value) + '</dd>').join('') +
         '</dl>' + (record.message ? '<div class="source"><h3>Checker report</h3><pre>' + esc(record.message) + '</pre></div>' : '') +
         (record.status === 'failed' ? '<p class="revise-link"><a href="?revise=' + encodeURIComponent(record.id) + '">Edit and resubmit</a></p>' : '') + '</aside>';
-      if (reviewable || reviewReceipt) {
+      if (isApplicationResult(record.kind) && !applicationsInitialized) {
+        applicationsInitialized = true;
+        mountApplications($('result-applications'), {id, side:'result'});
+      }
+      if (reviewable || reviewReceipt || isApplicationResult(record.kind)) {
         $('page-title').textContent = record.title;
         $('page-intro').textContent = typeLabels[record.kind];
         document.title = record.title + ' · Closed Math';
@@ -326,6 +355,14 @@ function detail(id) {
         $('record-body').innerHTML = '<div class="contrib-grid"><article class="record-evidence">' + evidence(record.manifest, true) + credit +
           (record.kind === 'problem' ? '<p class="revise-link"><a href="' + feedHref('target', record.id) + '">Work on this problem</a></p>' : '') + '</article>' + status + '</div>';
       }
+      const rootId = record.kind === 'problem' ? record.id : record.problemId;
+      const next = $('record-next-steps');
+      next.hidden = false;
+      next.innerHTML = (rootId ? '<a href="../problems/?id=' + encodeURIComponent(rootId) + '">Open problem workspace</a>' : '') +
+        (isApplicationResult(record.kind) ? '<a href="../knowledge/?id=' + encodeURIComponent(record.id) + '">Explore connections</a>' : '') +
+        '<a href="../validation/#' + encodeURIComponent(record.kind) + '">Validation policy for this type</a>' +
+        '<a href="?kind=comment&amp;target=' + encodeURIComponent(record.id) + '">Reply to this contribution</a>' +
+        '<a href="?kind=attempt&amp;target=' + encodeURIComponent(record.id) + '">Build on this contribution</a>';
       $('record-feedback').textContent = '';
       if (record.status === 'pending') timer = setTimeout(load, 5000);
     } catch (error) { showError($('record-feedback'), error); }
@@ -337,6 +374,44 @@ function detail(id) {
   load();
 }
 
+async function catalogResult(id) {
+  $('record').hidden = false;
+  $('refresh-record').hidden = true;
+  $('record-feedback').textContent = 'Loading catalog result…';
+  try {
+    const entity = await loadMatchEntity(id);
+    if (entity.id !== id || entity.origin !== 'catalog' || !isApplicationResult(entity.kind)) throw new Error('Unknown catalog result.');
+    const key = entity.problemId.replace(/-\d+$/, '');
+    const paper = await request('../api/papers/' + encodeURIComponent(key) + '.json');
+    const entry = paper.problems.find(q => q.id === entity.problemId);
+    if (!entry) throw new Error('The catalog record is unavailable.');
+    $('page-title').textContent = entry.headline || entity.title;
+    document.title = $('page-title').textContent + ' · Closed Math';
+    $('page-intro').textContent = 'Catalog result · ' + (typeLabels[entity.kind] || entity.kind);
+    const article = document.createElement('article');
+    article.className = 'record-evidence';
+    const outcome = document.createElement('p');
+    outcome.textContent = entry.outcome || entry.blurb || entity.summary;
+    article.append(outcome);
+    const links = document.createElement('p');
+    links.className = 'result-actions';
+    for (const [label, raw] of [['Read result', entry.result_url], ['Inspect Lean artifact', entry.lean_url], ['Read source paper', paper.url]]) {
+      const url = raw && URL.canParse(raw) ? new URL(raw) : null;
+      if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) continue;
+      const anchor = document.createElement('a'); anchor.href = url.href; anchor.textContent = label;
+      links.append(anchor);
+    }
+    const original = document.createElement('a');
+    original.href = applicationHref(entity, 'problem'); original.textContent = 'Original problem';
+    const graph = document.createElement('a'); graph.href = '../knowledge/?id=' + encodeURIComponent(id); graph.textContent = 'Explore connections';
+    links.append(original, graph); article.append(links);
+    $('record-body').replaceChildren(article);
+    $('record-feedback').textContent = '';
+    mountApplications($('result-applications'), {id, side:'result'});
+  } catch (error) { showError($('record-feedback'), error); }
+}
+
 if (params.has('id')) detail(params.get('id'));
+else if (params.has('catalogResult')) catalogResult(params.get('catalogResult'));
 else if (['recent', 'review'].includes(params.get('view'))) browse();
 else compose();

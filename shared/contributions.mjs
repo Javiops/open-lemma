@@ -37,21 +37,25 @@ function checkText(value, label, limit, required, errors) {
 // Input is a parsed JSON document. An empty error array certifies only its structure.
 export function validateManifest(manifest) {
   const errors = [];
-  if (!checkObject(manifest, ['schemaVersion', 'kind', 'title', 'summary', 'source', 'target', 'files'], 'manifest', errors)) return errors;
+  if (!checkObject(manifest, ['schemaVersion', 'kind', 'title', 'summary', 'source', 'target', 'files', 'origin'], 'manifest', errors)) return errors;
   if (manifest.schemaVersion !== 1) errors.push('schemaVersion must be 1.');
   const kind = manifest.kind;
+  if (Object.hasOwn(manifest, 'origin') && (kind !== 'problem' || !['source', 'original'].includes(manifest.origin))) {
+    errors.push('origin is only valid for a problem and must be "source" or "original".');
+  }
   if (!CONTRIBUTION_KINDS.includes(kind)) errors.push('Unknown contribution kind.');
   checkText(manifest.title, 'title', 160, true, errors);
   checkText(manifest.summary, 'summary', 8000, true, errors);
   checkText(manifest.target, 'target', 128, kind !== 'problem', errors);
   if (typeof manifest.target === 'string' && manifest.target && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(manifest.target)) {
-    errors.push('target must be a problem ID.');
+    errors.push('target must be a problem or contribution ID.');
   }
 
   if (checkObject(manifest.source, ['url', 'quote'], 'source', errors)) {
     const { url, quote } = manifest.source;
-    checkText(url, 'source.url', 2048, sourceRequired.has(kind), errors);
-    checkText(quote, 'source.quote', 8000, sourceRequired.has(kind), errors);
+    const needsCitation = sourceRequired.has(kind) && !(kind === 'problem' && manifest.origin === 'original');
+    checkText(url, 'source.url', 2048, needsCitation, errors);
+    checkText(quote, 'source.quote', 8000, needsCitation, errors);
     if (typeof url === 'string' && url.length) {
       try {
         const parsed = new URL(url);

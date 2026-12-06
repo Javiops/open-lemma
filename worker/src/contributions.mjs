@@ -2,16 +2,18 @@
 // only the trusted CI callback can set the formal validation outcome.
 import { CONTRIBUTION_KINDS, validateManifest, MAX_MANIFEST_BYTES } from "../../shared/contributions.mjs";
 
+import { Community, NODE_ID, RELATION_TYPES } from "./community.mjs";
+
 const ROOT = "/v1/contributions";
 const SUPPORTED_CHECKS = new Set(["proof", "refutation"]);
-const PUBLIC_COLUMNS = 'id, author, kind, title, target, status, createdAt, dispatchState, runId, message';
+const PUBLIC_COLUMNS = "id, author, kind, title, target, problemId, json_extract(manifest,'$.summary') AS summary, status, createdAt, dispatchState, runId, message";
 // Reposting an unchanged submission can recover a lost dispatch or callback.
 const DISPATCH_LEASE = 60 * 1000;
 const CALLBACK_LEASE = 60 * 60 * 1000;
 const PER_AUTHOR_PER_DAY = 100;
 
 export class Contributions {
-  constructor(storage) {
+  constructor(storage, lookup) {
     this.storage = storage;
     this.sql = storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS contributions (
@@ -29,6 +31,7 @@ export class Contributions {
       author TEXT NOT NULL, key TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(author, key)
     )`);
     this.sql.exec("CREATE INDEX IF NOT EXISTS submission_keys_by_record ON submission_keys(id)");
+    this.community = new Community(storage, lookup);
   }
 
   get(id) {
@@ -37,7 +40,7 @@ export class Contributions {
     return { ...row, manifest: JSON.parse(row.manifest) };
   }
 
-  list(before, limit, author = null, target = null, kinds = []) {
+  list(before, limit, author = null, target = null, kinds = [], q = "", problemId = null) {
     const conditions = ["seq < ?"];
     const values = [before];
     if (author !== null) {
@@ -47,6 +50,14 @@ export class Contributions {
     if (target !== null) {
       conditions.push("target = ?");
       values.push(target);
+    }
+    if (q) {
+      conditions.push("(instr(lower(title),lower(?))>0 OR instr(lower(json_extract(manifest,'$.summary')),lower(?))>0)");
+      values.push(q, q);
+    }
+    if (problemId) {
+      conditions.push("problemId=?");
+      values.push(problemId);
     }
     if (kinds.length) {
       conditions.push(`kind IN (${kinds.map(() => "?").join(",")})`);
@@ -61,7 +72,18 @@ export class Contributions {
     };
   }
 
-  submit(id, manifest, author, key) {
+  async submit(id, manifest, author, key) {
+    // Resolve only fresh IDs: a pre-migration submission remains replayable
+    // even when its old target was never a real node or a source goes offline.
+    let reference = null;
+    if (manifest.target && !this.get(id)) {
+      try { reference = await this.community.reference(manifest.target); }
+      catch { return { code: 503, error: "Cannot resolve the catalog right now. Retry this submission." }; }
+      if (!reference || !reference.problemId) return { code: 422, error: "Target problem or contribution does not exist" };
+      if (["problem", "proof", "refutation", "vote"].includes(manifest.kind) && !reference.isProblem) {
+        return { code: 422, error: "This contribution requires a problem as its target" };
+      }
+    }
     return this.storage.transactionSync(() => {
       if (key) {
         const [used] = this.sql.exec("SELECT id FROM submission_keys WHERE author=? AND key=?", author, key);
@@ -78,10 +100,14 @@ export class Contributions {
         const [quota] = this.sql.exec("SELECT COUNT(*) AS used FROM contributions WHERE author=? AND createdAt>?", author, cutoff);
         if (quota.used >= PER_AUTHOR_PER_DAY) return { code: 429, error: "Daily submission limit reached" };
         const { kind, title, target } = manifest;
+        if (kind === "vote" && this.community.hasVote(reference.problemId, author)) {
+          return { code: 409, error: "This account already voted for this problem" };
+        }
         const queued = SUPPORTED_CHECKS.has(kind);
         this.sql.exec(`INSERT INTO contributions (id, author, kind, title, target, manifest, createdAt, status, dispatchState)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, author, kind, title, target,
           JSON.stringify(manifest), now.toISOString(), queued ? "pending" : "declared", queued ? "waiting" : null);
+        this.community.record(id, manifest, author, reference, now.toISOString());
       }
       if (key) {
         this.sql.exec("INSERT OR IGNORE INTO submission_keys(author, key, id) VALUES (?, ?, ?)", author, key, id);
@@ -124,17 +150,30 @@ function sameToken(candidate, actual) {
   return diff === 0;
 }
 
-function bearer(request) {
+export function bearer(request) {
   return request.headers.get("authorization")?.match(/^Bearer ([^\s]+)$/i)?.[1];
 }
 
-function authorFor(request, env) {
-  let accounts;
-  try { accounts = JSON.parse(env.CONTRIBUTION_TOKENS); } catch { return null; }
-  if (!accounts || Array.isArray(accounts) || typeof accounts !== "object") return null;
+export function configuredAccounts(env) {
+  try {
+    const accounts = JSON.parse(env.CONTRIBUTION_TOKENS || '{}');
+    if (accounts && typeof accounts === 'object' && !Array.isArray(accounts)) return accounts;
+  } catch { /* Self-service accounts also work without pilot credentials. */ }
+  return {};
+}
+
+export async function hashText(text) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function authorFor(request, env, desk) {
   const token = bearer(request);
-  return Object.entries(accounts).find(([author, secret]) =>
-    /^[\w.@-]{1,80}$/.test(author) && sameToken(token, secret))?.[0];
+  if (!token) return null;
+  const legacy = Object.entries(configuredAccounts(env)).find(([author, secret]) =>
+    /^[\w.@-]{1,80}$/.test(author) && sameToken(token, secret));
+  if (legacy) return legacy[0];
+  return /^cm_[a-f0-9]{64}$/.test(token) ? desk.accountOwner(await hashText(token)) : null;
 }
 
 function ordered(value) {
@@ -149,7 +188,7 @@ async function contributionId(author, manifest) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function jsonBody(request, max) {
+export async function jsonBody(request, max) {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return { code: 415, error: "Expected application/json" };
   }
@@ -202,23 +241,64 @@ async function dispatch(desk, env, id, send) {
 }
 
 export async function contributionRoute(request, env, desk, path, json, send = fetch) {
-  if (path === ROOT && request.method === "GET") {
+  const hub = /^\/v1\/problems\/([A-Za-z0-9._-]+)(?:\/(activity|vote|follow|participation|relations))?$/.exec(path);
+  const collection = path === ROOT || path === "/v1/work" || path === "/v1/graph" || hub?.[2] === "activity";
+  if (collection && request.method === "GET") {
     const params = new URL(request.url).searchParams;
     const before = Number(params.get("before") ?? Number.MAX_SAFE_INTEGER);
     const limit = Number(params.get("limit") ?? 20);
     if (!Number.isSafeInteger(before) || before < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
       return json({ error: "Invalid pagination" }, 400);
     }
+    if (path === "/v1/work") return json(await desk.listCommunityWork(before, limit));
+    if (path === "/v1/graph") return json(await desk.listCommunityGraph(before, limit));
     const author = params.get("author");
     const target = params.get("target");
     if (author !== null && !/^[\w.@-]{1,80}$/.test(author)) return json({ error: "Invalid author filter" }, 400);
     if (target !== null && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(target)) return json({ error: "Invalid target filter" }, 400);
     const kinds = [...new Set(params.getAll("kind"))];
     if (kinds.some(kind => !CONTRIBUTION_KINDS.includes(kind))) return json({ error: "Invalid contribution kind filter" }, 400);
-    return json(await desk.listContributions(before, limit, author, target, kinds));
+    const q = (params.get("q") || "").trim();
+    if (q.length > 200) return json({ error: "Search is limited to 200 characters" }, 400);
+    let problemId = null;
+    if (hub) {
+      if (!NODE_ID.test(hub[1])) return json({ error: "Invalid problem ID" }, 400);
+      const node = await desk.findCommunityNode(hub[1]);
+      if (node?.unavailable) return json({ error: "Catalog temporarily unavailable" }, 503);
+      if (!node) return json({ error: "Problem not found" }, 404);
+      problemId = node.id;
+    }
+    return json(await desk.listContributions(before, limit, author, target, kinds, q, problemId));
+  }
+  if (hub && NODE_ID.test(hub[1])) {
+    const [, id, action] = hub;
+    const author = await authorFor(request, env, desk);
+    if (request.method === "GET" && !action) {
+      const node = await desk.getProblemHub(id, author || null);
+      if (node?.unavailable) return json({ error: "Catalog temporarily unavailable" }, 503);
+      return node ? json(node) : json({ error: "Problem not found" }, 404);
+    }
+    if (request.method !== "POST" || !["vote", "follow", "participation", "relations"].includes(action)) {
+      return json({ error: "Unknown problem action" }, 404);
+    }
+    if (!author) return json({ error: "A contributor token is required" }, 401);
+    const parsed = await jsonBody(request, 4096);
+    if (parsed.error) return json({ error: parsed.error }, parsed.code);
+    const value = parsed.value;
+    if (!value || Array.isArray(value) || typeof value !== "object") return json({ error: "Expected an object" }, 422);
+    if (action === "relations") {
+      if (!RELATION_TYPES.includes(value.type) || typeof value.to !== "string" || !NODE_ID.test(value.to)) {
+        return json({ error: "Invalid relation type or destination" }, 422);
+      }
+    } else if (typeof value.active !== "boolean" ||
+        (value.task !== undefined && (action !== "participation" || typeof value.task !== "string" || value.task.length > 240))) {
+      return json({ error: "Expected active and an optional participation task (up to 240 characters)" }, 422);
+    }
+    const result = await desk.changeProblem(id, action, author, value);
+    return json(result.error ? { error: result.error } : result.record, result.code);
   }
   if (path === ROOT && request.method === "POST") {
-    const author = authorFor(request, env);
+    const author = await authorFor(request, env, desk);
     if (!author) return json({ error: "A contributor token is required" }, 401);
     const key = request.headers.get("Idempotency-Key");
     if (key !== null && !/^[!-~]{1,128}$/.test(key)) return json({ error: "Invalid idempotency key" }, 400);

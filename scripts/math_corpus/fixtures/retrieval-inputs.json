@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "closedmath.retrieval-inputs.v1",
+  "revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+  "task": "rank observed direct proof references within source-ranged theorems of this module; exclude query itself",
+  "candidateUniverse": [
+    {
+      "id": "152e6791565e291fd3cb",
+      "statement": "∀ {α : Type u_1} [inst : CompleteLattice α] (f : Nat → Nat → α),\n  Eq (iSup fun n => f (Nat.unpair n).fst (Nat.unpair n).snd) (iSup fun i => iSup fun j => f i j)"
+    },
+    {
+      "id": "1fdd1d5eb29a7b30b671",
+      "statement": "Eq (Nat.unpair 0) 0"
+    },
+    {
+      "id": "2de16a95617d7577c5f6",
+      "statement": "∀ (n : Nat), instLENat.le (instHAdd.hAdd (Nat.unpair n).fst (Nat.unpair n).snd) n"
+    },
+    {
+      "id": "35f4cf04201b9495f6a3",
+      "statement": "Function.Surjective Nat.unpair"
+    },
+    {
+      "id": "3e9be9385f00906b489c",
+      "statement": "∀ (m n : Nat), instLENat.le (instHAdd.hAdd m n) (Nat.pair m n)"
+    },
+    {
+      "id": "3f62b39f74b3265bf7c2",
+      "statement": "∀ {α : Type u_1} (f : Nat → Nat → Set α),\n  Eq (Set.iUnion fun n => f (Nat.unpair n).fst (Nat.unpair n).snd) (Set.iUnion fun i => Set.iUnion fun j => f i j)"
+    },
+    {
+      "id": "463ea95be72ca4227437",
+      "statement": "∀ (m n : Nat), instLENat.le (instHAdd.hAdd (instHPow.hPow (Nat.instMax.max m n) 2) (instMinNat.min m n)) (Nat.pair m n)"
+    },
+    {
+      "id": "64842fed7aab4a25d419",
+      "statement": "∀ {α : Type u_1} (f : Nat → Nat → Set α),\n  Eq (Set.iInter fun n => f (Nat.unpair n).fst (Nat.unpair n).snd) (Set.iInter fun i => Set.iInter fun j => f i j)"
+    },
+    {
+      "id": "7515cb9c5937bf8f7cf7",
+      "statement": "∀ (a b : Nat), instLENat.le a (Nat.pair a b)"
+    },
+    {
+      "id": "7de87b541edcb3b6f96a",
+      "statement": "∀ {n a b : Nat}, Eq (Nat.unpair n) { fst := a, snd := b } → Eq (Nat.pair a b) n"
+    },
+    {
+      "id": "7f7294f54040c3c953cf",
+      "statement": "∀ {α : Type u_1} {β : Type u_2} {s : Nat → Set α} {t : Nat → Set β},\n  Eq (Set.iUnion fun n => Set.instSProd.sprod (s (Nat.unpair n).fst) (t (Nat.unpair n).snd))\n    (Set.instSProd.sprod (Set.iUnion fun n => s n) (Set.iUnion fun n => t n))"
+    },
+    {
+      "id": "832fd3a582771057c33d",
+      "statement": "∀ (a b : Nat), Eq (Nat.unpair (Nat.pair a b)) { fst := a, snd := b }"
+    },
+    {
+      "id": "8d1f52125b14ce92b48a",
+      "statement": "∀ {n : Nat}, instLENat.le 1 n → instLTNat.lt (Nat.unpair n).fst n"
+    },
+    {
+      "id": "a0872d14df35d1380adc",
+      "statement": "∀ {a₁ a₂ : Nat} (b : Nat), instLTNat.lt a₁ a₂ → instLTNat.lt (Nat.pair a₁ b) (Nat.pair a₂ b)"
+    },
+    {
+      "id": "cac37dc88a87d52e295a",
+      "statement": "∀ (n : Nat), instLENat.le (Nat.unpair n).snd n"
+    },
+    {
+      "id": "de72530fe5a0bed96621",
+      "statement": "∀ (a : Nat) {b₁ b₂ : Nat}, instLTNat.lt b₁ b₂ → instLTNat.lt (Nat.pair a b₁) (Nat.pair a b₂)"
+    },
+    {
+      "id": "e26d24e539163f89fd99",
+      "statement": "∀ (a b : Nat), instLENat.le b (Nat.pair a b)"
+    },
+    {
+      "id": "e727dafc0e5b508027df",
+      "statement": "∀ (n : Nat), instLENat.le (Nat.unpair n).fst n"
+    },
+    {
+      "id": "ee2518d92f0beb7332d9",
+      "statement": "∀ (n : Nat), Eq (Nat.pair (Nat.unpair n).fst (Nat.unpair n).snd) n"
+    },
+    {
+      "id": "eed848addef18848ce2b",
+      "statement": "∀ {a b c d : Nat}, Iff (Eq (Nat.pair a b) (Nat.pair c d)) (And (Eq a c) (Eq b d))"
+    },
+    {
+      "id": "fc8cd2f06e39405a8247",
+      "statement": "∀ (m n : Nat), instLTNat.lt (Nat.pair m n) (instHPow.hPow (instHAdd.hAdd (Nat.instMax.max m n) 1) 2)"
+    }
+  ],
+  "queries": [
+    {
+      "id": "152e6791565e291fd3cb",
+      "split": "development"
+    },
+    {
+      "id": "2de16a95617d7577c5f6",
+      "split": "development"
+    },
+    {
+      "id": "3f62b39f74b3265bf7c2",
+      "split": "development"
+    },
+    {
+      "id": "7515cb9c5937bf8f7cf7",
+      "split": "development"
+    },
+    {
+      "id": "7de87b541edcb3b6f96a",
+      "split": "heldout"
+    },
+    {
+      "id": "7f7294f54040c3c953cf",
+      "split": "heldout"
+    },
+    {
+      "id": "cac37dc88a87d52e295a",
+      "split": "heldout"
+    },
+    {
+      "id": "e727dafc0e5b508027df",
+      "split": "heldout"
+    }
+  ],
+  "prohibitedFeatures": [
+    "theorem names/IDs before hashing",
+    "proof bodies",
+    "typeRefs/valueRefs",
+    "source line or source order",
+    "graph neighbors",
+    "heldout labels for tuning"
+  ]
+}

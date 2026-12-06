@@ -393,3 +393,8 @@ pre.guide { margin: 14px 0 0; padding: 18px 20px; background: var(--surface); bo
   .top .nav { gap: 10px; }
   .top .nav .btn-top { padding-inline: 10px; }
 }
+@media (max-width: 720px) {
+  .top-in { flex-wrap: wrap; height: auto; gap: 6px 12px; padding-block: 8px; }
+  .top .nav { min-width: 0; max-width: 100%; gap: 8px 14px; flex-wrap: wrap; font-size: 13px; }
+  .top .nav a:not(.btn) { display: inline-flex; }
+}

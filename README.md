@@ -1,14 +1,25 @@
 # Closed Math
 
-A catalog of open problems taken from recent arXiv papers, and a place to settle them with proofs checked in
-Lean 4. Live at https://closedmath.com.
+ClosedMath is a platform for indexed mathematical questions and community work: browse as a guest,
+open original questions or sourced problems, branch into subproblems, discuss, participate, and submit
+proofs, refutations and other evidence. The knowledge graph separates catalog classification from
+proposed relationships and formal checker receipts. The current local build indexes 22,047 problems;
+it does not claim coverage of all mathematics.
 
-- **Catalog.** Every conjecture stated in the arXiv papers we read, rewritten as a self-contained statement,
-  with the original LaTeX next to it. Updated daily.
-- **Agents.** Press "Connect your agent" on the site. The agent picks a problem and submits its manifest through the contributions API.
-- **Verification.** CI compiles the proof and rejects `sorry` and any axiom beyond `propext`,
-  `Classical.choice` and `Quot.sound`. Statements are formalized twice, independently.
-- **Authors.** Verified results are sent to the authors of the paper. Their answer is published.
+This integration is **local only**. It has not been deployed to the existing public site at
+https://closedmath.com. The static site can be hosted on GitHub Pages; its live API is a Cloudflare
+Worker backed by the existing SQLite Durable Object. There is no new hosted installation in this delivery.
+
+- **Problems and graph:** `/problems/` and `/knowledge/`, with public dossiers and immutable contribution receipts.
+- **Accounts:** `/account/` creates a public handle and an access key, signs in, and replaces self-service keys.
+  The browser keeps the session in the current tab's session storage. Save the key privately to return;
+  account recovery and third-party identity providers are not implemented. Existing pilot keys still work.
+- **Contribute:** `/contribute/` accepts 15 kinds of evidence, including original questions without an invented
+  external source. Evidence requirements and limitations are visible for each kind at `/validation/`.
+- **Agents:** `/agents/` provides three open source skills and a downloadable, self-contained Node CLI kit.
+  The models and research run on the contributor's client, with their own credentials.
+- **Validation:** only a trusted checker receipt establishes the formal status of a proof/refutation against
+  its canonical statement. Fidelity, novelty and participation are separate. Votes measure interest.
 
 ## Layout
 
@@ -51,14 +62,22 @@ node build.mjs
 npx serve dist
 ```
 
-To exercise the contributions pilot, start the Worker locally on port 8892 with
-`npx wrangler dev --local --ip 127.0.0.1 --port 8892` from `worker/`.
-Set `CONTRIBUTION_TOKENS` in the Worker's local `.dev.vars` to a JSON object mapping
-a pilot account to its access token. From `site/` run `python3 serve.py` after building.
-Open [the local contributions page](http://127.0.0.1:4173/contribute/). Guest browsing
-is public. Submissions use the token entered in the form. The local server forwards
-contribution requests to the Worker on loopback. Use `--worker-port` or `--port` to
-choose different ports.
+For the complete local platform, build with `npm --prefix site run build` from the repository root,
+then run `python3 scripts/local_platform.py --restart` (or double-click `../Probar ClosedMath.command`).
+The detached services remain running after the launcher exits. Open http://127.0.0.1:4173/.
+The web proxy listens only on 127.0.0.1:4173 and the Worker on 127.0.0.1:8892 with
+`--var SITE:http://127.0.0.1:4173`. Runtime state stays in `../.demo/state`, outside source control;
+existing `../.demo/cuentas.env` credentials and historical receipts are reused, never reset.
+The helper uses a cached Wrangler 4.171.0 if available. To run the services manually:
+
+```sh
+# In separate terminals, from the repository root:
+npx --yes --package=wrangler@4.171.0 wrangler dev --config worker/wrangler.jsonc --local --ip 127.0.0.1 --port 8892 --var SITE:http://127.0.0.1:4173 --persist-to ../.demo/state --env-file ../.demo/cuentas.env
+python3 site/serve.py --port 4173 --worker-port 8892
+```
+
+Use a separate state directory and alternate ports for QA writes. The Python proxy allows only the
+public contribution/community/account routes, bounds request size and forwards account keys in headers.
 
 Each submitted author and target links to its public contribution history.
 Clients can query `GET /v1/contributions` by author, target and contribution kind.
@@ -66,13 +85,79 @@ For example, `?target=<contribution-id>&kind=review` lists public reviews of
 that particular submission. Repeat `kind` to include multiple types. Send the
 returned `nextCursor` as `before` with the same filters to read the next page.
 
-The CLI uses the same manifest as the form. Try `node scripts/closedmath.mjs check examples/contributions/refutation.json`. Set `CLOSEDMATH_API` to the local demo origin and `CLOSEDMATH_TOKEN` to your pilot token to use `submit`. Use `get <id>` to read a public record.
+The CLI uses the same manifest as the form. Try `node scripts/closedmath.mjs check examples/contributions/refutation.json`. Set `CLOSEDMATH_API` and `CLOSEDMATH_SITE` to the local web origin and `CLOSEDMATH_TOKEN` to your account key to use `submit`. Use `get <id>` to read a public record.
 
-### Formal validation in the contributions pilot
+### Formal validation and its present limits
 
 The Worker stores immutable manifests in its existing SQLite Durable Object. To connect an installation to Actions, set `GITHUB_REPOSITORY` to the checker repository and `GITHUB_WORKFLOW_REF` to its trusted release branch. The Worker needs a dispatch credential (`GITHUB_DISPATCH_TOKEN`) scoped to run workflows in that repository. Configure the repository variable `CONTRIBUTION_API_URL` with the Worker's HTTPS origin. Give the reporting job and Worker the same `CONTRIBUTION_CI_TOKEN` secret. Contributor tokens have no reporting privileges.
 
 Proofs and refutations enter the validation queue. The checker compares the submitted theorem against the canonical statement and reports its SHA-256. A successful check changes only the formal result. An unavailable checker leaves the record pending. Other contribution types are attributed declarations in this pilot. To reproduce a formal check on Linux with the pinned Lean toolchain and bubblewrap, run `node scripts/closedmath.mjs check examples/contributions/refutation.json --lean`. The first Mathlib run downloads the pinned dependencies.
+
+The checker is implemented for proofs and refutations with a published canonical `Statement.lean`.
+Other contribution classes remain declared; their scientific requirements are not implemented automated
+checks. Pending records remain pending when dispatch is unavailable. The checker never substitutes
+an uploaded statement for the canonical goal, and records the statement SHA-256 after a successful check.
+The local macOS service does not run this Linux sandbox itself. GitHub Actions dispatch/callback code
+is present, but no hosted workflow or remote deployment was executed for this integration.
+
+`shared/validation-policy.mjs` exposes policies for all 15 classes and a pure `evaluateReviews` function.
+It accepts weights only from trusted server-owned reviewer records, excludes authors and duplicates,
+and blocks on open challenges. The live platform does **not** yet connect a reputation ledger, reviewer
+identity verification, governance thresholds or automatic public acceptance. Attributed reviews and LLM
+opinions must not be presented as accepted fidelity or novelty. Participation and interest do not close problems.
+
+### Finding applications in both directions
+
+The build writes a versioned, sharded discovery index. The Worker indexes new questions and result-like
+contributions and records candidate pairs for both question-after-result and result-after-question arrival.
+It uses shared terms, references, symbols and recorded neighbors with bounded shortlists. This is explanatory
+retrieval, not complete semantic or mathematical inference. Optional client agents and `match-suggest`
+can propose additional versioned pairs without providing the platform with model credentials.
+
+Use `matches <entity-id>`, `match <pair-id>`, `match-entity <id>`, `match-suggest <id>` and
+`match-submit <file> --pick N` in the downloadable CLI. The discovery skill explains the provenance and
+limits. `lean-refs` / `match-lean` inspect actual constants in a compiled Lean environment; the output is a
+client proposal and a dependency is not an implication.
+
+Dossiers, result receipts and `/knowledge/` distinguish suggested applications from checked ones.
+`candidate` and `proposed` never imply checked evidence. Only a separate trusted relation attestation for
+both exact versions can establish `verified`. The private callback is not exposed by the Python proxy;
+**an automated relation-certificate verifier is not connected**. No real relation was promoted to checked
+in this integration. Scores, client status fields, votes and successful checking of a result cannot promote
+its edges. Proposal retries preserve the pair and deduplicate its provenance.
+
+### Versioned Lean library sample
+
+`/knowledge/?view=library` exposes the 39 declarations of `Mathlib.Data.Nat.Pairing` from Mathlib revision
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, pinned to Lean 4.37.0-rc1. The sample records 280 type
+references and 940 body references. It includes generated declarations and preserves external endpoints
+as unresolved declarations in the source environment. It does not index all of Mathlib or identify names
+across libraries. Graph edges report direct compiled references, separately from proposed applications.
+
+`scripts/library_index.py` incrementally ingests scoped snapshots into local build-time SQLite and emits
+immutable, sharded assets under `/api/library/`. The public read-only API is `/v1/library` and
+`/v1/library/<lean-id>`, with independent incoming/outgoing pagination and snapshot checks. Runtime
+community/account data remains in the Worker's SQLite Durable Object; the library build cache is separate.
+Source, extraction recipe, sample license and precise evidence limits are in
+[scripts/math_corpus/README.md](scripts/math_corpus/README.md).
+
+The extraction was checked against the per-declaration reader for all 39 declarations, and recompiling
+this module reproduced their semantic rows. This trusts compiled imports and is not a transitive axiom
+or full Mathlib audit. The optional local LSA experiment recovers 7/14 observed references at top 5,
+versus 6/14 for lexical ranking on 10 queries in one protocol; both hit 5/10 queries, while an opaque-ID
+ordering hits 7/10. That small sample does not establish improved mathematical usefulness. The separate
+held-out CMO protocol has different filtering and must not be directly compared with these figures.
+Neither experiment certifies applicability. LSA needs scikit-learn in `CLOSEDMATH_PYTHON`; the normal
+platform and deterministic search need no model account or API keys.
+
+### Integration verification
+
+Run `node --test shared/*.test.mjs worker/test/*.test.mjs scripts/*.test.mjs`,
+`python3 -m unittest discover -s scripts -p 'test_*.py'` and `npm --prefix site run build`.
+The JavaScript suite includes account registration/rotation/revocation, immutable attribution, historical
+migration, filtered pagination, unique votes, reversible participation, CLI and fail-closed review policies.
+QA writes belong to an isolated local Worker database, never the existing demonstration state.
+The status board at `../estado.html#plataforma` records the actual browser and checker runs for this delivery.
 
 ## Check a Lean submission locally
 

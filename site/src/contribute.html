@@ -9,6 +9,8 @@
       <form id="contrib-form" autocomplete="off">
         <fieldset><legend>Contribution</legend>
           <label for="kind">Type</label><select id="kind" required></select>
+          <div id="origin-row" hidden><label for="problem-origin">Where does the question come from?</label>
+            <select id="problem-origin"><option value="source">Published source</option><option value="original">Original question</option></select></div>
           <div id="target-row"><label for="target">Target problem or contribution ID</label><input id="target" maxlength="128" spellcheck="false"><small id="target-hint"></small></div>
           <label for="title">Title</label><input id="title" maxlength="160" required>
           <label for="summary" id="summary-label">Summary</label><textarea id="summary" rows="4" maxlength="8000" required></textarea>
@@ -24,18 +26,19 @@
           <p id="file-error" role="alert"></p>
         </fieldset>
         <fieldset><legend>Submit</legend>
-          <label for="token">ClosedMath pilot access token</label>
+          <details id="posting-account" open><summary>Contributor account</summary><label for="token">Account key</label>
           <input id="token" type="password" autocomplete="off" spellcheck="false" required aria-describedby="token-note">
-          <small id="token-note">Use the token issued for your ClosedMath account. Your submission and its files will be public.</small>
+          <small id="token-note"><a href="../account/">Create an account or sign in</a> to contribute. Signed-in sessions fill this field.</small></details><small>Your submission and its files will be public.</small>
           <div id="submit-feedback" role="alert"></div>
           <button class="btn" type="submit" id="submit" disabled>Submit contribution</button>
         </fieldset>
       </form>
-      <aside class="preview-panel" aria-label="Submission preview"><h2>Preview</h2><div id="preview"></div></aside>
+      <aside class="preview-panel" aria-label="Submission preview"><h2>Preview</h2><div id="preview"></div><section aria-label="Validation requirements"><h3>Evidence for this type</h3><ul id="policy-evidence"></ul><p class="field-note" id="policy-checker"></p><a id="policy-link" href="../validation/">Read the validation policy</a></section></aside>
     </div>
   </section>
   <section id="browse" hidden aria-labelledby="feed-heading"><div id="target-actions" class="file-actions" hidden></div><h2 id="feed-heading">Recent submissions</h2><p id="list-feedback" role="status"></p><ul id="submissions" class="rows"></ul><button id="load-list" class="btn btn-ghost" type="button" hidden>Load more</button></section>
-  <section id="record" hidden aria-label="Submission detail"><p id="record-feedback" role="status"></p><div id="record-body"></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button>
+  <section id="record" hidden aria-label="Submission detail"><p id="record-feedback" role="status"></p><div id="record-body"></div><div class="result-actions" id="record-next-steps" hidden></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button>
+    <section id="result-applications" class="reader-block" hidden></section>
     <section id="reader" hidden aria-label="Review this result">
       <div class="compare-grid">
         <article class="compare-panel"><h2>Source passage</h2><div id="review-source"></div></article>
@@ -52,8 +55,8 @@
           <label for="review-verdict">Your assessment</label><select id="review-verdict" required>
             <option value="">Select an assessment</option><option>Supported</option><option>Discrepancy found</option><option>Inconclusive</option></select>
           <label for="review-reason">Reasoning</label><textarea id="review-reason" maxlength="7600" rows="4" required placeholder="Identify the hypothesis, line or witness that led to your assessment."></textarea>
-          <label for="review-token">ClosedMath pilot access token</label><input id="review-token" type="password" autocomplete="off" required>
-          <small>Your account and assessment will be public. Formal checking and acceptance by peers are separate decisions.</small>
+          <details id="review-account" open><summary>Reviewer account</summary><label for="review-token">Account key</label><input id="review-token" type="password" autocomplete="off" required>
+          <small><a href="../account/">Sign in</a> to publish under your account.</small></details><small>Your assessment will be public. Formal checking and acceptance by peers are separate decisions.</small>
           <p id="review-error" role="alert"></p><button id="post-review" class="btn" type="submit" disabled>Publish assessment</button>
         </form>
       </details>

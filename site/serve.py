@@ -9,7 +9,9 @@ from urllib.parse import urlsplit
 
 
 DIST = Path(__file__).resolve().parent / "dist"
-CONTRIBUTIONS = re.compile(r"/v1/contributions(?:/[a-f0-9]{64})?")
+IDENTIFIER = r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}"
+READ = re.compile(rf"/v1/(?:library(?:/lean-[a-f0-9]{{64}})?|matches(?:/[a-f0-9-]{{36}})?|match-entities(?:/[a-zA-Z0-9][a-zA-Z0-9._-]{{0,159}})?|contributions(?:/[a-f0-9]{{64}})?|problems(?:/{IDENTIFIER}(?:/activity)?)?|work|graph|accounts/me)")
+WRITE = re.compile(rf"/v1/(?:matches|contributions|accounts(?:/rotate)?|problems/{IDENTIFIER}/(?:vote|follow|participation|relations))")
 MAX_BODY = 256 * 1024
 
 
@@ -27,13 +29,12 @@ class PilotHandler(SimpleHTTPRequestHandler):
 
     def proxy(self):
         parts = urlsplit(self.path)
-        if parts.netloc or not CONTRIBUTIONS.fullmatch(parts.path):
+        routes = WRITE if self.command == "POST" else READ
+        if parts.netloc or not routes.fullmatch(parts.path):
             return self.json_error(404, "Unknown local API route")
         body = None
-        headers = {}
+        headers = {name: self.headers[name] for name in ("Authorization",) if name in self.headers}
         if self.command == "POST":
-            if parts.path != "/v1/contributions":
-                return self.json_error(405, "Post a contribution to the collection")
             try:
                 size = int(self.headers["Content-Length"])
             except (TypeError, ValueError):
@@ -41,7 +42,7 @@ class PilotHandler(SimpleHTTPRequestHandler):
             if size < 0 or size > MAX_BODY:
                 return self.json_error(413, "Submission exceeds the size limit")
             body = self.rfile.read(size)
-            for name in ("Content-Type", "Authorization", "Idempotency-Key"):
+            for name in ("Content-Type", "Idempotency-Key"):
                 if name in self.headers:
                     headers[name] = self.headers[name]
         conn = http.client.HTTPConnection("127.0.0.1", self.server.worker_port, timeout=30)
@@ -77,5 +78,5 @@ if __name__ == "__main__":
         parser.exit(1, "Build the site first with npm run build in site/.\n")
     with ThreadingHTTPServer(("127.0.0.1", args.port), PilotHandler) as server:
         server.worker_port = args.worker_port
-        print(f"ClosedMath local pilot: http://127.0.0.1:{server.server_port}/contribute/", flush=True)
+        print(f"ClosedMath local platform: http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
