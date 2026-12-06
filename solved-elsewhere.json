@@ -19,6 +19,16 @@
     { "label": "Lean proof (trureturing, pull request 23522)", "url": "https://github.com/the-omega-institute/trureturing/pull/23522" },
     { "label": "Refinement by AtTheGallows: exact maximum 6", "url": "https://github.com/AtTheGallows/open-lemma/tree/531d0d5609b915c80ad02dafc88dd78b20bda68b/research/ku-three-cube" }
    ]
+  },
+  {
+   "ids": ["2606.12880-03"],
+   "checked": "2026-12-06",
+   "note": "Ku's Conjecture 5.3 is covered by earlier work. In September 2002 K. F. Pettersen showed that a set with exactly m points on every row, column and wrapped diagonal (both directions) of the n x n torus exists only if gcd(n,6) divides m. With m = 2 this rules out every multiple of 3. AtTheGallows reported it here (issue 6) and mucoucah formalized it in Lean 4 before the proof in this repository was merged. The Lean files here are an independent check of the same square-sum argument, with a second formalization of the statement proved equivalent. Ku's paper states that Conjecture 5.3 is equivalent to its Conjecture 5.1.",
+   "links": [
+    { "label": "Pettersen, 2002 (rec.puzzles archive)", "url": "https://www.rec-puzzles.org/competition/games/chess/modular.queens.html" },
+    { "label": "Lean proof by mucoucah", "url": "https://github.com/mucoucah/verified-lemmas/blob/main/Lemmas/Ours/Ku.lean" },
+    { "label": "Independent Lean check in this repository", "url": "https://github.com/Javiops/open-lemma/tree/main/lean/Problems/A2606_12880_03" }
+   ]
   }
  ]
 }

@@ -72,6 +72,8 @@ const queue = [];
     if (audit) Object.assign(q, { formal: audit.formal, novelty: audit.novelty, module: m, lean_url });
     if (!meta) { if (audit && q.status === 'open') queue.push(q); continue; }
     const full = meta.accepted || (audit && audit.formal === 'double' && audit.novelty === 'clear');
+    // Settled earlier by someone else (solved-elsewhere.json): the Lean files here are an independent check, not a result.
+    if (q.status === 'elsewhere') { Object.assign(q, { lean_url, module: m, kind: meta.kind, solver: meta.solver, agent: meta.agent }); continue; }
     Object.assign(q, { status: meta.kind === 'partial' ? 'partial' : full ? (meta.authors === 'confirmed' ? 'confirmed' : 'verified') : 'review', kind: meta.kind, outcome: meta.summary, solver: meta.solver, agent: meta.agent, authors: meta.authors || 'pending', lean_url, module: m, merged_at: mergedAt[m] || null });
     for (const f of ['name', 'verdict', 'headline', 'blurb', 'result_url']) if (meta[f]) q[f] = meta[f];
     // "accepted": a maintainer compared the statement with the paper by hand. Only audit.json can say "double".
