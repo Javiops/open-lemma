@@ -91,6 +91,7 @@
 .is-composing .btn-ghost {background:transparent;color:var(--ink-blue);border:1px solid var(--ink-blue)}
 .publish-author {font-size:14px}.is-composing #submit {margin:10px 0 0}
 .publish-context {border-bottom:1px solid var(--rule);padding:16px 0}
+#compose [hidden] {display:none!important}
 #target-selected {display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
 #target-link {overflow-wrap:anywhere;font-weight:600}
 .is-composing .text-btn {color:var(--ink-blue);margin:0;padding:5px 0}

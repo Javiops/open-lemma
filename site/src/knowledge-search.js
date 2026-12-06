@@ -17,9 +17,11 @@ const mathAliases = new Map([
   ['forall','∀'],['exists','∃'],['le','≤'],['leq','≤'],['ge','≥'],['geq','≥'],['ne','≠'],['neq','≠'],
   ['subseteq','⊆'],['in','∈'],['cap','∩'],['cup','∪'],['sum','∑'],['prod','∏'],['to','→'],['iff','↔'],
 ]);
+function queryText(value) {
+  return normalize(value).replace(/\\([a-z]+)\b/g,(word,name)=>mathAliases.get(name) || word);
+}
 function mathText(value) {
-  return normalize(value).replace(/\\([a-z]+)\b/g,(word,name)=>mathAliases.get(name) || word)
-    .replace(/\.le\b/g,'.le ≤').replace(/\.ge\b/g,'.ge ≥').replace(/\.mem\b/g,'.mem ∈');
+  return queryText(value).replace(/\.le\b/g,'.le ≤').replace(/\.ge\b/g,'.ge ≥').replace(/\.mem\b/g,'.mem ∈');
 }
 
 function textScore(q,terms,doc) {
@@ -67,7 +69,7 @@ async function readCatalogIndex(url) {
   return json(url);
 }
 
-function loadMetadata(site) {
+export function loadCatalogSearchMetadata(site) {
   const url = new URL('data/graph-search.json',site).href;
   if (!metadataCache.has(url)) {
     const promise = readCatalogIndex(url).then(data=>{
@@ -107,10 +109,11 @@ function communityDoc(d) {
 }
 
 export async function searchKnowledge(query,{catalog,api,domain='all',cursor=null,signal,site}={}) {
-  const q = mathText(query);
+  const q = queryText(query);
   if (!q) return {items:[],cursor:null,warnings:[]};
   const terms = [...new Set(tokens(q))];
   const base = new URL(api);
+  base.pathname = base.pathname.replace(/\/?$/,'/');
   const root = site || new URL(globalThis.window?.OL_ROOT || '../',globalThis.location?.href || base);
   const enabled = name => domain==='all' || domain===name;
   const cursorKey = [q,domain,base.href,String(root)].join('\n');
@@ -128,7 +131,7 @@ export async function searchKnowledge(query,{catalog,api,domain='all',cursor=nul
   async function catalogMatches() {
     if (!enabled('catalog')) return;
     let metadata;
-    try { metadata = await loadMetadata(root); }
+    try { metadata = await loadCatalogSearchMetadata(root); }
     catch { warnings.push('Catalog statement and author search is temporarily unavailable.'); }
     for (const p of catalog?.values() || []) add(catalogDoc(p,metadata?.questions.get(p.id)));
     for (const r of metadata?.results || []) add(catalogResult(r));
@@ -171,11 +174,12 @@ export async function searchKnowledge(query,{catalog,api,domain='all',cursor=nul
   // The service filters title/summary by substring. Paging on one necessary
   // token and ranking locally also finds queries whose words occur apart.
   const longest = [...terms].sort((a,b)=>b.length-a.length)[0] || query.trim();
+  const original = (query.match(/[\p{L}\p{M}\p{N}]+/gu) || []).find(token=>normalize(token)===longest) || longest;
   const author = q.replace(/^@/,'');
   const authorLookup = /^[a-z][a-z0-9_-]{2,31}$/.test(author) ?
     pageDomain('community','contributions',{author},communityDoc,'author') : null;
   await Promise.all([catalogMatches(),pageDomain('library','library',{},libraryDoc),
-    pageDomain('community','contributions',{q:longest.slice(0,200)},communityDoc),authorLookup,exactCommunity(),exactLibrary()]);
+    pageDomain('community','contributions',{q:original.slice(0,200)},communityDoc),authorLookup,exactCommunity(),exactLibrary()]);
   const items = [...found.values()].sort((a,b)=>b.score-a.score || compare(a.title,b.title) || compare(a.id,b.id));
   const more = ['library','community','author'].some(name=>pages[name] && pages[name].before!==null);
   return {items,cursor:more ? pages : null,warnings};
