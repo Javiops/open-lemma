@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import './src/shared.js';
 import { writeDiscoveryIndex } from './discovery-index.mjs';
 import { cleanStatement } from './clean.mjs';
-import { validationPage } from './validation-page.mjs';
+import { validationGuide, validationPage } from './validation-page.mjs';
 
 const OL = globalThis.OL;
 const { esc } = OL;
@@ -196,6 +196,10 @@ const copy = (from, rel) => { const f = path.join(DIST, rel); fs.mkdirSync(path.
 const strip = (k, v) => (k === 'x' || k === 'y' || k === 'z' || k === 'sub' || k === 'onMap' || k === 'bulk' ? undefined : v);
 
 // Serve canonical mathematical evidence from the same checkout as the site.
+write('api/fidelity-environment.json', JSON.stringify({
+  toolchain: fs.readFileSync(path.join(ROOT, 'lean/lean-toolchain'), 'utf8').trim(),
+  lakeManifest: fs.readFileSync(path.join(ROOT, 'lean/lake-manifest.json'), 'utf8'),
+}));
 const sourceByModule = new Map(allProblems.filter(q => q.module).map(q => [q.module, q]));
 for (const module of fs.readdirSync(path.join(ROOT, 'lean/Problems'))) {
   const leanPath = path.join(ROOT, 'lean/Problems', module, 'Statement.lean');
@@ -215,8 +219,9 @@ for (let i = 0; i < papers.length; i += CHUNK) {
   for (const p of papers.slice(i, i + CHUNK)) o[p.key] = p;
   write(`data/chunks/${i / CHUNK}.json`, JSON.stringify(o, strip));
 }
-for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'problem-space.js', 'problem-space.css', 'account.js', 'account-session.js', 'knowledge.js', 'knowledge.css', 'application-links.js', 'application-links.css']) copy(path.join(HERE, 'src', f), `assets/${f}`);
+for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'problem-space.js', 'problem-space.css', 'account.js', 'account-session.js', 'knowledge.js', 'knowledge.css', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css']) copy(path.join(HERE, 'src', f), `assets/${f}`);
 copy(path.join(HERE, 'src/contribute.css'), 'assets/contribute.css');
+copy(path.join(ROOT,'shared/fidelity.mjs'),'assets/fidelity.mjs');
 const contributionModule = fs.readFileSync(path.join(HERE, 'src/contribute.js'), 'utf8');
 let browserModule = contributionModule;
 for (const file of ['contributions.mjs', 'trust.mjs', 'validation-policy.mjs']) {
@@ -240,7 +245,7 @@ for (const f of fs.readdirSync(path.join(K, 'fonts'))) if (f.endsWith('.woff2'))
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap';
 const DESC = 'Explore open mathematical problems, discuss the evidence and contribute results checked in Lean 4.';
 // Build stamp: changes whenever the catalog or the client code does, so browsers never keep stale data or scripts.
-const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(browserModule).update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html', 'contribute.js', 'contribute.css', 'contribute.html', 'problem-space.css', 'problem-space.js', 'problem-space.html', 'agent-hub.js', 'agent-hub.css', 'agent-hub.html', 'account.html', 'account.js', 'account-session.js', 'knowledge.html', 'knowledge.js', 'knowledge.css', 'application-links.js', 'application-links.css'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
+const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(browserModule).update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html', 'contribute.js', 'contribute.css', 'contribute.html', 'problem-space.css', 'problem-space.js', 'problem-space.html', 'agent-hub.js', 'agent-hub.css', 'agent-hub.html', 'account.html', 'account.js', 'account-session.js', 'knowledge.html', 'knowledge.js', 'knowledge.css', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
 const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', live: cfg.live || [{ branch: 'live' }], api: cfg.api || '', v: STAMP };
 const ver = (html) => (STAMP ? html.replace(/((?:src|href)="[^"]*assets\/(?!katex)[^"]+\.(?:js|css))"/g, `$1?v=${STAMP}"`) : html);
 const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0142a'/%3E%3C/svg%3E">`;
@@ -334,13 +339,14 @@ write('account/index.html', page({title: 'Your account', root: '../',
   body: fs.readFileSync(path.join(HERE, 'src/account.html'), 'utf8'), modules: ['account.js'], styles: ['contribute.css']}));
 write('knowledge/index.html', page({title: 'Knowledge graph', root: '../',
   body: fs.readFileSync(path.join(HERE, 'src/knowledge.html'), 'utf8'), modules: ['knowledge.js'], styles: ['knowledge.css','application-links.css']}));
+write('api/validation.json', JSON.stringify(validationGuide));
 write('validation/index.html', page({title: 'Validation policies', root: '../', body: validationPage(esc)}));
 
 // ---------- public contributions ----------
 write('contribute/index.html', page({
   title: 'Contributions', root: '../',
   body: fs.readFileSync(path.join(HERE, 'src/contribute.html'), 'utf8'),
-  modules: ['contribute.js'], styles: ['contribute.css','application-links.css'],
+  modules: ['contribute.js'], styles: ['contribute.css','application-links.css','fidelity-audit.css'],
   desc: 'Submit a contribution or inspect its source, Lean files and validation record.',
 }));
 
@@ -365,7 +371,7 @@ write('contribute/index.html', page({
   <section id="community-pane" hidden aria-label="Community problems"><form id="community-search" class="filters"><input type="search" aria-label="Search community problems" id="community-query" placeholder="Search community problems"><button class="btn btn-ghost">Search</button></form>
     <p id="community-status" role="status"></p><ul class="rows" id="community-list"></ul><button class="btn btn-ghost" type="button" id="more-community" hidden>Load more</button>
   </section></div>${fs.readFileSync(path.join(HERE, 'src/problem-space.html'), 'utf8')}`;
-  write('problems/index.html', page({ title: 'Problems', root: '../', body, scripts: ['catalog.js'], modules: ['problem-space.js'], styles: ['problem-space.css','application-links.css'] }));
+  write('problems/index.html', page({ title: 'Problems', root: '../', body, scripts: ['catalog.js'], modules: ['problem-space.js'], styles: ['problem-space.css','application-links.css','fidelity-audit.css'] }));
 }
 
 // ---------- leaderboard ----------
@@ -536,13 +542,13 @@ if (!PREVIEW) {
     copy(path.join(ROOT, example), example);
   }
   const txt = fs.readFileSync(path.join(HERE, 'src', 'agents.txt'), 'utf8').replaceAll('{{API}}', cfg.api || cfg.url).replaceAll('{{URL}}', cfg.url).replaceAll('{{REPO}}', cfg.repo).replaceAll('{{NAME}}', cfg.name);
-  const skills = ['closedmath-collaborate', 'closedmath-contribute', 'closedmath-discover-links'];
+  const skills = ['closedmath-collaborate', 'closedmath-contribute', 'closedmath-discover-links', 'closedmath-audit-fidelity'];
   for (const name of skills) copy(path.join(ROOT, '.agents/skills', name, 'SKILL.md'), 'agents/skills/' + name + '/SKILL.md');
   for (const file of ['agent-hub.css', 'agent-hub.js']) copy(path.join(HERE, 'src', file), 'assets/' + file);
   const download = path.join(DIST, 'agents/downloads');
   fs.mkdirSync(download, { recursive: true });
   copy(path.join(ROOT, 'AGENTS.md'), 'AGENTS.md');
-  const kitFiles = ['AGENTS.md', 'scripts/closedmath.mjs', 'scripts/matching.mjs', 'scripts/matching_lsa.py', 'scripts/MatchingRefs.lean', 'shared/contributions.mjs', 'LICENSE',
+  const kitFiles = ['AGENTS.md', 'scripts/closedmath.mjs', 'scripts/fidelity.mjs', 'shared/fidelity.mjs', 'scripts/matching.mjs', 'scripts/matching_lsa.py', 'scripts/MatchingRefs.lean', 'shared/contributions.mjs', 'LICENSE',
     'examples/contributions/problem.json', 'examples/contributions/refutation.json',
     ...skills.map(name => '.agents/skills/' + name + '/SKILL.md')];
   execFileSync('tar', ['-czf', path.join(download, 'closedmath-agent-kit.tar.gz'), ...kitFiles], {

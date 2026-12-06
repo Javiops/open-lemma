@@ -1,3 +1,4 @@
+import {mountAudit} from './fidelity-audit.js';
 const $ = id => document.getElementById(id);
 const esc = window.OL.esc;
 const mathOptions = {
@@ -69,6 +70,23 @@ export async function mountReader(record, {api, request, validateManifest, detai
     if (!source.quote && statement.source?.quote) source = {url: statement.source.url, quote: statement.source.quote};
   } else {
     $('review-statement').textContent = 'This catalog edition has no canonical Lean statement available for this target.';
+  }
+
+  if (['formalization','proof','refutation'].includes(record.kind)) {
+    const submitted = record.kind === 'formalization';
+    const file = submitted ? manifest.files.find(f=>f.name==='Statement.lean') : statement;
+    const problemId = record.problemId || manifest.target;
+    const prepareAudit = async () => {
+      let question = statement?.source?.statement;
+      if (!question && problemId) {
+        const problem = await request(new URL('/v1/problems/' + encodeURIComponent(problemId), api));
+        question = problem.summary;
+      }
+      mountAudit($('fidelity-audit'), {targetId:record.id,problemId,question,
+        lean:file?.content,source:manifest.source?.quote || statement?.source?.quote,allowDeclaration:submitted,
+        token:()=> $('review-token').value.trim()});
+    };
+    prepareAudit().catch(error=>{ const root=$('fidelity-audit'); root.hidden=false; root.textContent=error.message; });
   }
 
   $('review-evidence').innerHTML = manifest.files.length ? manifest.files.map((file, i) =>

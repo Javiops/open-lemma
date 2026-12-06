@@ -4,6 +4,16 @@ const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const api = new URL('/v1/accounts', local ? location.origin : window.OL_CFG.api || location.origin);
 function render() {
   const name = getSessionHandle();
+  const next = new URLSearchParams(location.search).get('returnTo');
+  if (next) {
+    try {
+      const url = new URL(next, location.origin);
+      if (url.origin === location.origin && ['/problems/','/contribute/'].includes(url.pathname) && url.hash === '#fidelity-audit') {
+        $('return-to-audit').href = url.href;
+        $('return-to-audit').hidden = !name;
+      }
+    } catch { /* Invalid return link. */ }
+  }
   $('visitor').hidden = Boolean(name);
   $('member').hidden = !name;
   $('signed-as').textContent = name;

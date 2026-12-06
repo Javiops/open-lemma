@@ -3,7 +3,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["AGENTS.md", "site/**", "shared/**", "scripts/library_index.py", "scripts/closedmath.mjs", "scripts/matching*", "scripts/MatchingRefs.lean", ".agents/skills/**", "scripts/math_corpus/**", "examples/contributions/**", "catalog/**", "lean/Problems/**/*.json", "site.config.json", ".github/workflows/site.yml"]
+    paths: ["AGENTS.md", "site/**", "shared/**", "scripts/library_index.py", "scripts/closedmath.mjs", "scripts/fidelity.mjs", "scripts/matching*", "scripts/MatchingRefs.lean", ".agents/skills/**", "scripts/math_corpus/**", "examples/contributions/**", "catalog/**", "lean/Problems/**/*.json", "lean/Problems/**/Statement.lean", "lean/lean-toolchain", "lean/lake-manifest.json", "site.config.json", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:

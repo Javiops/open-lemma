@@ -1,3 +1,4 @@
+import {canonicalStatement, mountAudit} from './fidelity-audit.js';
 import { applicationHref, isApplicationResult, loadMatchEntity, mountApplications } from './application-links.js';
 import { CONTRIBUTION_KINDS, MAX_MANIFEST_BYTES, validateManifest } from './contributions.mjs';
 import { describeEdition, describeTrust } from './trust.mjs';
@@ -247,6 +248,7 @@ function browse() {
   const author = params.get('author');
   const target = params.get('target');
   const reviewQueue = params.get('view') === 'review';
+  const formalizationsOnly = target && params.get('kind') === 'formalization';
   if (reviewQueue) {
     $('page-title').textContent = 'Review a result';
     $('page-intro').textContent = 'Choose a contribution to compare the statement, source and submitted evidence.';
@@ -258,7 +260,7 @@ function browse() {
     $('page-intro').textContent = author
       ? 'Public contributions by this account' + (target ? ' on ' + target : '') + '.'
       : 'Public contributions that reference this target.';
-    $('feed-heading').textContent = 'Contribution history';
+    $('feed-heading').textContent = formalizationsOnly ? 'Formalizations of this question' : 'Contribution history';
     if (target) showTargetActions(target);
   } else {
     $('browse-link').setAttribute('aria-current', 'page');
@@ -270,6 +272,7 @@ function browse() {
     const url = new URL(api);
     url.searchParams.set('limit', '20');
     if (reviewQueue) for (const kind of reviewableKinds) url.searchParams.append('kind', kind);
+    if (formalizationsOnly && !reviewQueue) url.searchParams.set('kind','formalization');
     if (author) url.searchParams.set('author', author);
     if (target) url.searchParams.set('target', target);
     if (cursor != null) url.searchParams.set('before', cursor);
@@ -408,6 +411,8 @@ async function catalogResult(id) {
     $('record-body').replaceChildren(article);
     $('record-feedback').textContent = '';
     mountApplications($('result-applications'), {id, side:'result'});
+    const statement = await canonicalStatement(entity.problemId);
+    mountAudit($('fidelity-audit'), {targetId:entity.problemId,question:entry.statement,source:entry.source_tex,lean:statement?.content});
   } catch (error) { showError($('record-feedback'), error); }
 }
 

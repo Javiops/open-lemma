@@ -19,6 +19,16 @@ class ProxyRouteTests(unittest.TestCase):
             self.assertIsNone(serve.WRITE.fullmatch(path), path)
         self.assertIsNone(serve.READ.fullmatch('/v1/problems/../accounts'))
 
+    def test_fidelity_routes_only_allow_public_reads_and_authenticated_submissions(self):
+        job = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+        for path in ('key', 'jobs/'+job, 'receipts', 'receipts/'+'b'*64):
+            self.assertTrue(serve.READ.fullmatch('/v1/fidelity/'+path))
+        for path in ('jobs', 'jobs/'+job+'/receipt'):
+            self.assertTrue(serve.WRITE.fullmatch('/v1/fidelity/'+path))
+        for path in ('key', 'receipts', 'jobs/'+job, 'jobs/'+job+'/sign'):
+            self.assertFalse(serve.WRITE.fullmatch('/v1/fidelity/'+path))
+        self.assertFalse(serve.READ.fullmatch('/v1/fidelity/private-key'))
+
     def test_proxy_forwards_auth_only_in_headers_and_never_uses_an_external_host(self):
         handler = object.__new__(serve.PilotHandler)
         handler.path = '/v1/graph?limit=1'
