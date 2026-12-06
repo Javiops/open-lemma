@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "kind": "problem",
+  "title": "Can 2k + 2 points meet every line twice?",
+  "summary": "Example intake of the toroidal line-cover conjecture. The source distinguishes a special case at k = 3. The existing catalog entry is 2606.12880-04.",
+  "source": {
+    "url": "https://arxiv.org/abs/2606.12880v1",
+    "quote": "For every $k\\in 3\\N$, there is no subset $A\\subseteq (\\Z/k\\Z)^2$ with $|A|\\leq 2k+2$ satisfying $|L\\cap A|\\geq 2$ for every axis-parallel or diagonal line $L$."
+  },
+  "target": "",
+  "files": []
+}

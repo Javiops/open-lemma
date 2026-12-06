@@ -18,17 +18,31 @@
 // A lease lasts 20 minutes and is renewed by a heartbeat. The desk only coordinates: it decides nothing
 // about credit. A result counts when its pull request passes CI, whoever held the lease.
 import { DurableObject } from "cloudflare:workers";
+import { Contributions, contributionRoute } from "./contributions.mjs";
 
 const LEASE_MS = 20 * 60 * 1000;
 const MAX_PER_LOGIN = 16;
 const RETRY = new Set(["error", "interrupted"]);
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "GET, POST, OPTIONS" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization, idempotency-key", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...CORS } });
 const clean = (s, n) => String(s || "").replace(/[^\w .@()\/+-]/g, "").slice(0, n);
 const cleanText = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
 
 export class Desk extends DurableObject {
   queue = { at: 0, ids: new Map() };
+
+  #contributions;
+
+  get #submissions() {
+    return this.#contributions ??= new Contributions(this.ctx.storage);
+  }
+
+  getContribution(id) { return this.#submissions.get(id); }
+  listContributions(before, limit, author, target) { return this.#submissions.list(before, limit, author, target); }
+  submitContribution(id, manifest, author, key) { return this.#submissions.submit(id, manifest, author, key); }
+  claimContributionDispatch(id, now) { return this.#submissions.claimDispatch(id, now); }
+  finishContributionDispatch(id, lease, sent) { return this.#submissions.finishDispatch(id, lease, sent); }
+  validateContribution(id, result) { return this.#submissions.validate(id, result); }
 
   async problems() {
     if (Date.now() - this.queue.at > 120000) {
@@ -180,6 +194,9 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     const path = new URL(request.url).pathname.replace(/\/+$/, ""), desk = env.DESK.getByName("main");
     try {
+      if (path === "/v1/contributions" || path.startsWith("/v1/contributions/")) {
+        return await contributionRoute(request, env, desk, path, json);
+      }
       if (request.method === "GET" && (path === "/status" || path === "")) return json(await desk.status(env.PUBLIC_QUEUE === "true"));
       if (path.startsWith("/queue")) {
         const denied = owner(request, env);

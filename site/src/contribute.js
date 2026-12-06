@@ -1,0 +1,302 @@
+import { CONTRIBUTION_KINDS, MAX_MANIFEST_BYTES, validateManifest } from './contributions.mjs';
+import { describeTrust } from './trust.mjs';
+
+const $ = (id) => document.getElementById(id);
+const esc = window.OL.esc;
+const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const api = new URL('/v1/contributions', local ? location.origin : window.OL_CFG.api || location.origin);
+const params = new URLSearchParams(location.search);
+const typeLabels = {
+  problem: 'Open problem', prior_work: 'Prior work', attempt: 'Research attempt',
+  formalization: 'Formalization', equivalence: 'Equivalence', proof: 'Proof',
+  refutation: 'Refutation', partial: 'Partial result', lemma: 'Lemma', edge: 'Relation',
+  definition: 'Definition', review: 'Peer review', challenge: 'Challenge',
+  comment: 'Comment', vote: 'Interest vote',
+};
+const summaryLabels = {
+  problem: 'Question or conjecture', prior_work: 'Earlier result and its relevance',
+  attempt: 'Method, inputs and outcome', formalization: 'Scope of the formal statement',
+  equivalence: 'Statements being compared', proof: 'Claim proved', refutation: 'Claim refuted and witness',
+  partial: 'Subcase and remaining question', lemma: 'Lemma and its use', edge: 'Relationship and endpoints',
+  definition: 'Meaning and dependencies', review: 'Review and reasoning', challenge: 'Discrepancy and evidence',
+  comment: 'Comment', vote: 'Reason for prioritizing this problem',
+};
+const fileNames = { formalization: 'Statement.lean', equivalence: 'Equivalence.lean', proof: 'Solution.lean', refutation: 'Solution.lean' };
+const statusLabels = {pending: 'Awaiting Lean check', declared: 'Declared', checked: 'Formal result checked', failed: 'Lean check failed'};
+const sourceKinds = ['problem', 'prior_work', 'formalization'];
+const formalKinds = ['partial', 'lemma', 'edge', 'definition'];
+const detailHref = (id) => '?id=' + encodeURIComponent(id);
+const feedHref = (filter, value) => '?view=recent&' + filter + '=' + encodeURIComponent(value);
+const authorLink = (author) => '<a href="' + feedHref('author', author) + '">' + esc(author) + '</a>';
+const targetLink = (target) => '<a href="' + feedHref('target', target) + '">' + esc(target) + '</a>';
+
+function publishedTime(timestamp) {
+  const date = new Date(timestamp);
+  if (!Number.isFinite(date.getTime())) return '';
+  const label = date.toLocaleString('en', {dateStyle: 'medium', timeStyle: 'short'});
+  return '<time datetime="' + esc(timestamp) + '">' + esc(label) + '</time>';
+}
+
+async function request(url, options = {}) {
+  const response = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error', ...options });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(result.error || 'The service returned HTTP ' + response.status + '.');
+    err.details = Array.isArray(result.details) ? result.details : [];
+    err.recordId = result.id;
+    throw err;
+  }
+  return result;
+}
+
+function readManifest() {
+  return {
+    schemaVersion: 1, kind: $('kind').value, title: $('title').value.trim(), summary: $('summary').value.trim(),
+    source: { url: $('source-url').value.trim(), quote: $('quote').value.trim() },
+    target: $('kind').value === 'problem' ? '' : $('target').value.trim(),
+    files: [...$('file-editors').children].map((row) => ({
+      name: row.querySelector('input').value.trim(), content: row.querySelector('textarea').value,
+    })),
+  };
+}
+
+function fileList(files) {
+  return files.map((file) => '<details class="source"><summary>' + esc(file.name || 'Unnamed file') +
+    '</summary><pre>' + esc(file.content) + '</pre></details>').join('');
+}
+
+function evidence(manifest, linkTarget = false) {
+  let link = '';
+  try {
+    const url = new URL(manifest.source.url);
+    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) link = '<a href="' + esc(url.href) + '" rel="noopener noreferrer" target="_blank">Open source ↗</a>';
+  } catch { /* An incomplete draft can contain a partial URL. */ }
+  return '<p class="meta">' + esc(typeLabels[manifest.kind]) + (manifest.target ? ' · ' + (linkTarget ? targetLink(manifest.target) : esc(manifest.target)) : '') +
+    '</p><h3>' + esc(manifest.title || 'Untitled contribution') + '</h3><p class="submission-summary">' +
+    esc(manifest.summary) + '</p>' + (manifest.source.quote ? '<blockquote>' + esc(manifest.source.quote) + '</blockquote>' : '') +
+    link + fileList(manifest.files);
+}
+
+function preview() {
+  $('preview').innerHTML = evidence(readManifest());
+}
+
+function configureType() {
+  const kind = $('kind').value;
+  $('target-row').hidden = kind === 'problem';
+  $('target').required = kind !== 'problem';
+  $('summary-label').textContent = summaryLabels[kind];
+  const formalCheck = kind === 'proof' || kind === 'refutation';
+  $('target-hint').textContent = formalCheck ? 'Use the ID of an existing catalog problem with a canonical Lean statement.' : '';
+  const required = sourceKinds.includes(kind);
+  $('source-url').required = $('quote').required = required;
+  $('source-url').labels[0].textContent = required ? 'Source URL' : 'Source URL (optional)';
+  $('quote').labels[0].textContent = required ? 'Passage from the source' : 'Passage from the source (optional)';
+  $('file-hint').textContent = fileNames[kind] ? 'Include ' + fileNames[kind] + ' for this contribution.' :
+    formalKinds.includes(kind) ? 'Include the Lean declaration for this contribution.' : 'Attach Lean code if it supports your contribution.';
+  preview();
+}
+
+function addFile(name, content) {
+  if ($('file-editors').children.length >= 16) throw new Error('You can add up to 16 Lean files.');
+  const row = document.createElement('div');
+  row.className = 'file-editor';
+  row.innerHTML = '<label>File name<input spellcheck="false" required></label><label>Lean source<textarea rows="5" spellcheck="false" required></textarea></label><button type="button" class="text-btn">Remove file</button>';
+  row.querySelector('input').value = name;
+  row.querySelector('textarea').value = content;
+  row.querySelector('button').onclick = () => { row.remove(); preview(); };
+  $('file-editors').append(row);
+  return row;
+}
+
+function showError(el, error) {
+  const messages = [error.message, ...(error.details || [])];
+  el.innerHTML = messages.map((message) => '<p>' + esc(message) + '</p>').join('');
+  if (error.recordId) el.innerHTML += '<p><a href="' + detailHref(error.recordId) + '">Open the saved submission</a></p>';
+}
+
+async function compose() {
+  $('compose').hidden = false;
+  $('compose-link').setAttribute('aria-current', 'page');
+  for (const kind of CONTRIBUTION_KINDS) $('kind').add(new Option(typeLabels[kind], kind));
+  if (params.get('target')) {
+    $('kind').value = 'attempt';
+    $('target').value = params.get('target').slice(0, 128);
+  }
+  if (params.get('revise')) {
+    try {
+      $('submit-feedback').textContent = 'Loading the previous submission…';
+      const previous = await request(api.href + '/' + encodeURIComponent(params.get('revise')));
+      const draft = previous.manifest;
+      if (validateManifest(draft).length) throw new Error('The previous submission could not be loaded.');
+      $('kind').value = draft.kind;
+      $('title').value = draft.title;
+      $('summary').value = draft.summary;
+      $('target').value = draft.target;
+      $('source-url').value = draft.source.url;
+      $('quote').value = draft.source.quote;
+      for (const file of draft.files) addFile(file.name, file.content);
+      $('submit-feedback').textContent = '';
+    } catch (error) { showError($('submit-feedback'), error); }
+  }
+  configureType();
+  $('kind').onchange = configureType;
+  $('contrib-form').addEventListener('input', (e) => {
+    if (e.target !== $('token')) preview();
+    $('submit-feedback').replaceChildren();
+  });
+  $('add-file').onclick = () => {
+    try {
+      $('file-error').replaceChildren();
+      addFile(fileNames[$('kind').value] || '', '').querySelector('textarea').focus();
+      preview();
+    } catch (error) { showError($('file-error'), error); }
+  };
+  $('upload-files').onchange = async (e) => {
+    const input = e.target;
+    const files = Array.from(input.files);
+    try {
+      $('file-error').replaceChildren();
+      if (files.length + $('file-editors').children.length > 16) throw new Error('You can add up to 16 Lean files.');
+      if (files.reduce((sum, file) => sum + file.size, 0) > MAX_MANIFEST_BYTES) throw new Error('The attached files exceed the submission size limit.');
+      if (files.some((file) => !file.name.endsWith('.lean'))) throw new Error('Choose files with a .lean extension.');
+      const contents = await Promise.all(files.map((file) => file.text()));
+      files.forEach((file, i) => addFile(file.name, contents[i]));
+      preview();
+    } catch (error) { showError($('file-error'), error); }
+    finally { input.value = ''; }
+  };
+  $('submit').disabled = false;
+  $('contrib-form').onsubmit = async (e) => {
+    e.preventDefault();
+    if ($('submit').disabled) return;
+    const manifest = readManifest();
+    const errors = validateManifest(manifest);
+    if (errors.length) {
+      showError($('submit-feedback'), {message: 'Check the following fields.', details: errors});
+      return;
+    }
+    $('submit').disabled = true;
+    $('submit-feedback').textContent = 'Sending contribution…';
+    try {
+      const result = await request(api, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + $('token').value.trim() },
+        body: JSON.stringify(manifest),
+      });
+      if (!result.id) throw new Error('The service did not return a submission ID.');
+      $('token').value = '';
+      location.assign(detailHref(result.id));
+    } catch (error) {
+      showError($('submit-feedback'), error);
+      $('submit').disabled = false;
+    }
+  };
+}
+
+async function showTargetActions(target) {
+  const actions = $('target-actions');
+  actions.hidden = false;
+  actions.innerHTML = '<a class="btn btn-ghost" href="?target=' + encodeURIComponent(target) + '">Contribute to this target</a>';
+  let href;
+  if (/^[a-f0-9]{64}$/.test(target)) {
+    href = detailHref(target);
+  } else {
+    // Paper pages and the map use different URLs. Resolve the real catalog record
+    // before adding a link; contributors can also reference targets outside it.
+    const match = /^([a-zA-Z0-9][a-zA-Z0-9._-]*)-(\d+)$/.exec(target);
+    if (!match) return;
+    const [, key, number] = match;
+    try {
+      const paper = await request('../api/papers/' + encodeURIComponent(key) + '.json');
+      if (!paper.problems?.some(problem => problem.id === target)) return;
+      href = window.OL_CFG.preview || paper.source === 'oeis'
+        ? '../index.html#' + encodeURIComponent(window.OL.hashId(target))
+        : '../p/' + encodeURIComponent(key) + '/#c' + number;
+    } catch { return; }
+  }
+  actions.insertAdjacentHTML('beforeend', '<a class="btn btn-ghost" href="' + href + '">Open target</a>');
+}
+
+function browse() {
+  $('browse').hidden = false;
+  const author = params.get('author');
+  const target = params.get('target');
+  if (author || target) {
+    $('page-title').textContent = author || target;
+    document.title = (author ? 'Contributor ' : 'Work on ') + $('page-title').textContent + ' · Closed Math';
+    $('page-intro').textContent = author
+      ? 'Public contributions by this account' + (target ? ' on ' + target : '') + '.'
+      : 'Public contributions that reference this target.';
+    $('feed-heading').textContent = 'Contribution history';
+    if (target) showTargetActions(target);
+  } else {
+    $('browse-link').setAttribute('aria-current', 'page');
+  }
+  let cursor = null;
+  async function load() {
+    $('load-list').disabled = true;
+    $('list-feedback').textContent = 'Loading submissions…';
+    const url = new URL(api);
+    url.searchParams.set('limit', '20');
+    if (author) url.searchParams.set('author', author);
+    if (target) url.searchParams.set('target', target);
+    if (cursor != null) url.searchParams.set('before', cursor);
+    try {
+      const result = await request(url);
+      if (!Array.isArray(result.items)) throw new Error('The contribution feed could not be read.');
+      for (const record of result.items) {
+        const li = document.createElement('li');
+        const byline = [esc(typeLabels[record.kind]), publishedTime(record.createdAt)];
+        if (!author) byline.push(authorLink(record.author));
+        if (record.target && !target) byline.push(targetLink(record.target));
+        li.innerHTML = '<div><a class="r-title" href="' + detailHref(record.id) + '">' + esc(record.title) +
+          '</a><div class="r-meta">' + byline.join(' · ') + '</div></div><span class="badge">' +
+          esc(statusLabels[record.status] || 'Unknown state') + '</span>';
+        $('submissions').append(li);
+      }
+      cursor = result.nextCursor;
+      $('list-feedback').textContent = $('submissions').children.length ? '' : 'No public submissions for this view yet.';
+      $('load-list').hidden = cursor == null;
+      $('load-list').textContent = 'Load more';
+    } catch (error) {
+      showError($('list-feedback'), error);
+      $('load-list').hidden = false;
+      $('load-list').textContent = 'Try again';
+    } finally { $('load-list').disabled = false; }
+  }
+  $('load-list').onclick = load;
+  load();
+}
+
+function detail(id) {
+  $('record').hidden = false;
+  let timer;
+  async function load() {
+    clearTimeout(timer);
+    $('refresh-record').disabled = true;
+    try {
+      const record = await request(api.href + '/' + encodeURIComponent(id));
+      if (!record.manifest || record.id !== id) throw new Error('The submission could not be read.');
+      const trust = describeTrust(record);
+      const axes = [['Formal result', trust.proof], ['Statement fidelity', trust.fidelity], ['Novelty', trust.novelty], ['Agent opinions', trust.opinions]];
+      $('record-body').innerHTML = '<div class="contrib-grid"><article class="record-evidence">' + evidence(record.manifest, true) +
+        '<p class="record-credit">Submitted by ' + authorLink(record.author) + ' · ' + publishedTime(record.createdAt) + '</p>' +
+        (record.kind === 'problem' ? '<p class="revise-link"><a href="' + feedHref('target', record.id) + '">Work on this problem</a></p>' : '') + '</article>' +
+        '<aside class="preview-panel"><h2>Validation record</h2><p class="record-status">' + esc(statusLabels[record.status] || 'Unknown state') +
+        '</p><dl>' + axes.map(([axis, value]) => '<dt>' + axis + '</dt><dd>' + esc(value) + '</dd>').join('') +
+        '</dl>' + (record.message ? '<div class="source"><h3>Checker report</h3><pre>' + esc(record.message) + '</pre></div>' : '') +
+        (record.status === 'failed' ? '<p class="revise-link"><a href="?revise=' + encodeURIComponent(record.id) + '">Edit and resubmit</a></p>' : '') + '</aside></div>';
+      $('record-feedback').textContent = '';
+      if (record.status === 'pending') timer = setTimeout(load, 5000);
+    } catch (error) { showError($('record-feedback'), error); }
+    finally { $('refresh-record').disabled = false; }
+  }
+  $('refresh-record').onclick = load;
+  window.addEventListener('pagehide', () => clearTimeout(timer), {once:true});
+  $('record-feedback').textContent = 'Loading submission…';
+  load();
+}
+
+if (params.has('id')) detail(params.get('id'));
+else if (params.get('view') === 'recent') browse();
+else compose();

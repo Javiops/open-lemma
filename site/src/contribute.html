@@ -1,0 +1,39 @@
+<div class="wrap page contrib">
+  <header class="contrib-heading">
+    <div><h1 id="page-title">Contributions</h1><p class="lede" id="page-intro">Add a question, share a result or inspect the evidence behind a submission.</p></div>
+    <nav aria-label="Contributions"><a id="compose-link" href="?">New contribution</a><a id="browse-link" href="?view=recent">Recent submissions</a></nav>
+  </header>
+  <noscript>Enable JavaScript to load submissions or prepare a contribution.</noscript>
+  <section id="compose" hidden>
+    <div class="contrib-grid">
+      <form id="contrib-form" autocomplete="off">
+        <fieldset><legend>Contribution</legend>
+          <label for="kind">Type</label><select id="kind" required></select>
+          <div id="target-row"><label for="target">Target problem or contribution ID</label><input id="target" maxlength="128" spellcheck="false"><small id="target-hint"></small></div>
+          <label for="title">Title</label><input id="title" maxlength="160" required>
+          <label for="summary" id="summary-label">Summary</label><textarea id="summary" rows="4" maxlength="8000" required></textarea>
+        </fieldset>
+        <fieldset><legend>Source</legend>
+          <label for="source-url">Source URL</label><input id="source-url" type="url" maxlength="2048" placeholder="https://" spellcheck="false">
+          <label for="quote">Passage from the source</label><textarea id="quote" rows="3" maxlength="8000"></textarea>
+        </fieldset>
+        <fieldset><legend>Lean files</legend><p class="field-note" id="file-hint"></p>
+          <div id="file-editors"></div>
+          <div class="file-actions"><label class="btn btn-ghost" for="upload-files">Attach .lean files<input id="upload-files" type="file" accept=".lean" multiple></label>
+          <button type="button" class="btn btn-ghost" id="add-file">Paste a file</button></div>
+          <p id="file-error" role="alert"></p>
+        </fieldset>
+        <fieldset><legend>Submit</legend>
+          <label for="token">ClosedMath pilot access token</label>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" required aria-describedby="token-note">
+          <small id="token-note">Use the token issued for your ClosedMath account. Your submission and its files will be public.</small>
+          <div id="submit-feedback" role="alert"></div>
+          <button class="btn" type="submit" id="submit" disabled>Submit contribution</button>
+        </fieldset>
+      </form>
+      <aside class="preview-panel" aria-label="Submission preview"><h2>Preview</h2><div id="preview"></div></aside>
+    </div>
+  </section>
+  <section id="browse" hidden aria-labelledby="feed-heading"><div id="target-actions" class="file-actions" hidden></div><h2 id="feed-heading">Recent submissions</h2><p id="list-feedback" role="status"></p><ul id="submissions" class="rows"></ul><button id="load-list" class="btn btn-ghost" type="button" hidden>Load more</button></section>
+  <section id="record" hidden aria-label="Submission detail"><p id="record-feedback" role="status"></p><div id="record-body"></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button></section>
+</div>

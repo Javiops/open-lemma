@@ -1,0 +1,47 @@
+.contrib { max-width: 1080px; }
+.contrib [hidden] { display: none; }
+.contrib-heading { border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+.contrib-heading .lede { max-width: 52ch; margin: 14px 0 24px; }
+.contrib-heading nav { display: flex; gap: 24px; }
+.contrib-heading nav a { padding: 8px 0 12px; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; }
+.contrib-heading nav a[aria-current] { color: var(--ink); border-color: var(--red); }
+.contrib-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 5vw, 64px); }
+.contrib fieldset { display: grid; gap: 0; min-width: 0; margin: 0 0 28px; padding: 0; border: 0; }
+.contrib legend, .contrib section h2 { font-size: 21px; font-weight: 600; letter-spacing: -.025em; padding: 0; margin-bottom: 10px; }
+.contrib label:not(.btn) { display: block; margin: 13px 0 5px; font-size: 14px; font-weight: 500; }
+.contrib input:not([type=file]), .contrib textarea, .contrib select { display: block; width: 100%; color: var(--ink); background: white; border: 1px solid var(--line-2); border-radius: 9px; font: inherit; font-size: 15px; padding: 10px 12px; }
+.contrib textarea { resize: vertical; }
+.contrib small, .field-note, .record-credit { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.contrib small { display: block; margin: 5px 0 0; }
+.contrib small:empty, .contrib [role=alert]:empty, .contrib [role=status]:empty { display: none; }
+.file-editor { background: var(--surface); padding: 5px 14px 14px; border-radius: 10px; margin: 10px 0; }
+.file-editor textarea { font-family: var(--mono); font-size: 13px; }
+.file-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.file-actions label { position: relative; }
+.file-actions input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.file-actions label:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
+.text-btn { padding: 0; margin-top: 10px; border: 0; background: transparent; text-decoration: underline; font-size: 13px; }
+.contrib .preview-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 3vw, 28px); overflow-wrap: anywhere; min-width: 0; }
+.contrib .preview-panel h2 { font-size: 17px; margin-bottom: 24px; }
+.contrib .preview-panel h3, .record-evidence h3 { font-size: clamp(22px, 3vw, 30px); line-height: 1.16; }
+.contrib .meta { font-family: var(--mono); font-size: 12px; margin-bottom: 7px; }
+.contrib blockquote { margin: 16px 0 8px; padding-left: 12px; border-left: 2px solid var(--line-2); color: var(--soft); white-space: pre-wrap; }
+.preview-panel a, .record-evidence a, #submit-feedback a { text-decoration: underline; text-underline-offset: 3px; }
+.submission-summary, .record-evidence { white-space: pre-wrap; overflow-wrap: anywhere; }
+.submission-summary { margin: 14px 0; color: var(--soft); }
+.contrib [role=alert] { color: var(--red-deep); padding: 10px 0; font-size: 14px; }
+.contrib button:disabled { opacity: .6; cursor: wait; }
+#submit, #refresh-record, #load-list { justify-self: start; margin-top: 16px; }
+.contrib dl { margin-bottom: 0; }
+.contrib dt { margin-top: 14px; font-weight: 600; font-size: 14px; }
+.contrib dd { margin: 3px 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
+.record-status { font-weight: 600; color: var(--ink); }
+.record-credit { margin-top: 24px; }
+@media (min-width: 741px) { #compose .preview-panel { position: sticky; top: 84px; max-height: calc(100dvh - 100px); overflow: auto; } }
+@media (max-width: 740px) { .contrib-grid { grid-template-columns: minmax(0, 1fr); } .contrib .badge { white-space: normal; } }
+.revise-link { margin-top: 16px; }
+#target-actions { margin: 0 0 24px; }
+#submissions li > div { min-width: 0; overflow-wrap: anywhere; }
+#submissions .r-meta a { text-decoration: underline; text-underline-offset: 3px; }
+#submissions .r-meta time { font: inherit; color: inherit; }
+.contrib-heading h1 { max-width: 100%; overflow-wrap: anywhere; }

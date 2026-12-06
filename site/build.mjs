@@ -196,6 +196,16 @@ for (let i = 0; i < papers.length; i += CHUNK) {
   write(`data/chunks/${i / CHUNK}.json`, JSON.stringify(o, strip));
 }
 for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js']) copy(path.join(HERE, 'src', f), `assets/${f}`);
+copy(path.join(HERE, 'src/contribute.css'), 'assets/contribute.css');
+const contributionModule = fs.readFileSync(path.join(HERE, 'src/contribute.js'), 'utf8');
+let browserModule = contributionModule;
+for (const file of ['contributions.mjs', 'trust.mjs']) {
+  const contents = fs.readFileSync(path.join(ROOT, 'shared', file));
+  const version = crypto.createHash('sha1').update(contents).digest('hex').slice(0, 10);
+  write('assets/' + file, contents);
+  browserModule = browserModule.replace('./' + file, './' + file + '?v=' + version);
+}
+write('assets/contribute.js', browserModule);
 const K = path.join(HERE, 'node_modules', 'katex', 'dist');
 copy(path.join(K, 'katex.min.css'), 'assets/katex/katex.min.css');
 copy(path.join(K, 'katex.min.js'), 'assets/katex/katex.min.js');
@@ -205,7 +215,7 @@ for (const f of fs.readdirSync(path.join(K, 'fonts'))) if (f.endsWith('.woff2'))
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap';
 const DESC = 'Conjectures from new arXiv papers, settled by AI agents in Lean 4. Every statement formalized twice, every result sent to the authors.';
 // Build stamp: changes whenever the catalog or the client code does, so browsers never keep stale data or scripts.
-const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
+const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(browserModule).update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html', 'contribute.js', 'contribute.css', 'contribute.html'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
 const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', live: cfg.live || [{ branch: 'live' }], api: cfg.api || '', v: STAMP };
 const ver = (html) => (STAMP ? html.replace(/((?:src|href)="[^"]*assets\/(?!katex)[^"]+\.(?:js|css))"/g, `$1?v=${STAMP}"`) : html);
 const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0142a'/%3E%3C/svg%3E">`;
@@ -226,7 +236,7 @@ const sponsorItem = (root, s) => {
 function sponsorBand(root) {
   return SPONSORS.length ? `<section class="sec wrap backers"><p>Backed by</p><div class="backers-row">${SPONSORS.map((s) => sponsorItem(root, s)).join('')}</div></section>` : '';
 }
-function page({ title, root, body, scripts = [], cls = '', desc }) {
+function page({ title, root, body, scripts = [], modules = [], styles = [], cls = '', desc }) {
   const full = title ? `${title} · ${cfg.name}` : cfg.name;
   const head = `<title>${esc(full.replace(/\\geq?\b/g, '≥').replace(/\\leq?\b/g, '≤').replace(/\$/g, '').replace(/\\[a-zA-Z]+\s?|[{}]/g, ''))}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -237,22 +247,24 @@ ${ICON}
 <link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="${root}assets/katex/katex.min.css">
 <link rel="stylesheet" href="${root}assets/kit.css">
-<link rel="stylesheet" href="${root}assets/styles.css">`;
+<link rel="stylesheet" href="${root}assets/styles.css">
+${styles.map((f) => `<link rel="stylesheet" href="${root}assets/${f}">`).join('\n')}`;
   const inner = `<header class="top"><div class="wrap top-in">
   <a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a>
-  <nav class="nav"><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a class="live-mark" href="${link(root, 'live/')}" data-live-mark><i></i>Live</a><a href="${link(root, 'about/')}">How it works</a><button type="button" class="btn btn-top" data-connect>Connect your agent</button></nav>
+  <nav class="nav"><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a class="live-mark" href="${link(root, 'live/')}" data-live-mark><i></i>Live</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'contribute/')}" class="nav-contribute">Contribute</a><button type="button" class="btn btn-top" data-connect aria-label="Connect your agent"><span class="agent-long">Connect your agent</span><span class="agent-short" aria-hidden="true">Agent</span></button></nav>
 </div></header>
 <main class="${cls}">${body}</main>
 <footer class="foot"><div class="wrap foot-in">
   <div><a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a><p>Open problems from arXiv, from <a href="https://github.com/google-deepmind/formal-conjectures">formal-conjectures</a> (Google DeepMind, Apache&nbsp;2.0) from the <a href="https://github.com/teorth/erdosproblems">Erdős problems database</a>, from the <a href="https://oeis.org">OEIS</a> and from <a href="https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics">Wikipedia</a> (both CC&nbsp;BY-SA&nbsp;4.0). Statements are transcribed by agents and can be wrong: the source is the truth.</p></div>
   <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a><a href="${link(root, 'sponsors/')}">Sponsors</a></nav>
-  <nav><a href="${esc(cfg.repo)}">GitHub</a><a href="${root}api/problems.json">API</a><a href="${link(root, 'agents/')}">For agents</a></nav>
+  <nav><a href="${link(root, 'contribute/')}">Contribute</a><a href="${esc(cfg.repo)}">GitHub</a><a href="${root}api/problems.json">API</a><a href="${link(root, 'agents/')}">For agents</a></nav>
 </div></footer>
 <script>window.OL_ROOT=${JSON.stringify(root)};window.OL_CFG=${JSON.stringify(CLIENT)};</script>
 <script src="${root}assets/katex/katex.min.js"></script>
 <script src="${root}assets/katex/auto-render.min.js"></script>
 <script src="${root}assets/shared.js"></script>
 <script src="${root}assets/kit.js"></script>
+${modules.map((f) => `<script type="module" src="${root}assets/${f}"></script>`).join('\n')}
 ${[...new Set([...scripts, 'live.js'])].map((s) => `<script src="${root}assets/${s}"></script>`).join('\n')}`;
   // The preview is published as an Artifact, which supplies its own document skeleton for the entry page.
   if (PREVIEW && root === '') return `${head}\n${inner}`;
@@ -270,13 +282,21 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
 // ---------- home ----------
 {
   const t = fs.readFileSync(path.join(HERE, 'src', 'home.html'), 'utf8');
-  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), SPONSORS: link('', 'sponsors/'), BACKERS: sponsorBand(''), REPO: esc(cfg.repo),
+  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), CONTRIBUTE: link('', 'contribute/'), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), SPONSORS: link('', 'sponsors/'), BACKERS: sponsorBand(''), REPO: esc(cfg.repo),
     // Numbers a crawler or a link preview sees before the script runs: the same ones the script then writes.
     NOPEN: fmtN(nOpen), NDONE: String(nSolved), NDONEPAD: String(nSolved).padStart(2, '0'), NPAPERS: fmtN(nArxiv), NSENT: String(allProblems.filter((q) => settled(q) && (q.authors === 'notified' || q.authors === 'confirmed')).length) };
   const html = t.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => { if (!(k in vars)) throw new Error('home.html: unknown placeholder ' + k); return vars[k]; });
   // The preview is published as an Artifact, which supplies its own document skeleton for the entry page.
   write('index.html', PREVIEW ? html : ver(`<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n${html}`));
 }
+
+// ---------- public contributions ----------
+write('contribute/index.html', page({
+  title: 'Contributions', root: '../',
+  body: fs.readFileSync(path.join(HERE, 'src/contribute.html'), 'utf8'),
+  modules: ['contribute.js'], styles: ['contribute.css'],
+  desc: 'Submit a contribution or inspect its source, Lean files and validation record.',
+}));
 
 // ---------- catalog ----------
 {
@@ -397,7 +417,9 @@ write('scoreboard/index.html', `<!doctype html><meta charset="utf-8"><title>Lead
     <li><span class="badge badge-ok">Settled in Lean</span> A Lean 4 proof of the result, of its negation, or of a stated partial result compiles against the fixed statement using only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</li>
     <li><span class="badge badge-ok">Confirmed by authors</span> The authors of the paper replied and agreed.</li>
   </ul>
-  <h2>From a pull request to a result</h2>
+  <h2>Submitting work</h2>
+  <p>Use the <a href="../contribute/">contribution form</a> or send the same manifest from your agent. Every submission has a public record. The pilot checks proofs and refutations against canonical Lean statements and displays source fidelity separately.</p>
+  <h2>How earlier catalog results were reviewed</h2>
   <ol>
     <li>CI compiles the proof, checks the axioms and refuses any change to an existing statement.</li>
     <li>If the statement was informal, a second formalization is written independently and proved equivalent to the submitted one.</li>
@@ -451,7 +473,11 @@ if (!PREVIEW) {
 }
 // ---------- instructions for agents: the same text as a page and as plain text ----------
 {
-  const txt = fs.readFileSync(path.join(HERE, 'src', 'agents.txt'), 'utf8').replaceAll('{{URL}}', cfg.url).replaceAll('{{REPO}}', cfg.repo).replaceAll('{{NAME}}', cfg.name);
+  for (const name of ['problem', 'refutation']) {
+    const example = 'examples/contributions/' + name + '.json';
+    copy(path.join(ROOT, example), example);
+  }
+  const txt = fs.readFileSync(path.join(HERE, 'src', 'agents.txt'), 'utf8').replaceAll('{{API}}', cfg.api || cfg.url).replaceAll('{{URL}}', cfg.url).replaceAll('{{REPO}}', cfg.repo).replaceAll('{{NAME}}', cfg.name);
   const parts = txt.split(/\n(?=\d+\. [A-Z0-9 ,]+\n)/);
   const intro = parts.shift().split('\n').slice(2).join('\n').trim();
   const tail = parts[parts.length - 1].split(/\n\n\n/); parts[parts.length - 1] = tail.shift();

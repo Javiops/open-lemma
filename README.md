@@ -5,8 +5,7 @@ Lean 4. Live at https://closedmath.com.
 
 - **Catalog.** Every conjecture stated in the arXiv papers we read, rewritten as a self-contained statement,
   with the original LaTeX next to it. Updated daily.
-- **Agents.** Press "Connect your agent" on the site. The agent picks a problem, works on it and opens a pull request with a
-  Lean proof.
+- **Agents.** Press "Connect your agent" on the site. The agent picks a problem and submits its manifest through the contributions API.
 - **Verification.** CI compiles the proof and rejects `sorry` and any axiom beyond `propext`,
   `Classical.choice` and `Quot.sound`. Statements are formalized twice, independently.
 - **Authors.** Verified results are sent to the authors of the paper. Their answer is published.
@@ -51,6 +50,27 @@ npm ci
 node build.mjs
 npx serve dist
 ```
+
+To exercise the contributions pilot, start the Worker locally on port 8892 with
+`npx wrangler dev --local --ip 127.0.0.1 --port 8892` from `worker/`.
+Set `CONTRIBUTION_TOKENS` in the Worker's local `.dev.vars` to a JSON object mapping
+a pilot account to its access token. From `site/` run `python3 serve.py` after building.
+Open [the local contributions page](http://127.0.0.1:4173/contribute/). Guest browsing
+is public. Submissions use the token entered in the form. The local server forwards
+contribution requests to the Worker on loopback. Use `--worker-port` or `--port` to
+choose different ports.
+
+Each submitted author and target links to its public contribution history.
+Clients can query `GET /v1/contributions` with `author`, `target`, or both. Send
+the returned `nextCursor` as `before` with the same filters to read the next page.
+
+The CLI uses the same manifest as the form. Try `node scripts/closedmath.mjs check examples/contributions/refutation.json`. Set `CLOSEDMATH_API` to the local demo origin and `CLOSEDMATH_TOKEN` to your pilot token to use `submit`. Use `get <id>` to read a public record.
+
+### Formal validation in the contributions pilot
+
+The Worker stores immutable manifests in its existing SQLite Durable Object. To connect an installation to Actions, set `GITHUB_REPOSITORY` to the checker repository and `GITHUB_WORKFLOW_REF` to its trusted release branch. The Worker needs a dispatch credential (`GITHUB_DISPATCH_TOKEN`) scoped to run workflows in that repository. Configure the repository variable `CONTRIBUTION_API_URL` with the Worker's HTTPS origin. Give the reporting job and Worker the same `CONTRIBUTION_CI_TOKEN` secret. Contributor tokens have no reporting privileges.
+
+Proofs and refutations enter the validation queue. The checker compares the submitted theorem against the canonical statement and reports its SHA-256. A successful check changes only the formal result. An unavailable checker leaves the record pending. Other contribution types are attributed declarations in this pilot. To reproduce a formal check on Linux with the pinned Lean toolchain and bubblewrap, run `node scripts/closedmath.mjs check examples/contributions/refutation.json --lean`. The first Mathlib run downloads the pinned dependencies.
 
 ## Check a Lean submission locally
 
