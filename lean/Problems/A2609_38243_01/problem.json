@@ -1,0 +1,7 @@
+{
+  "id": "2609.38243-01",
+  "kind": "proved",
+  "summary": "Proved: for every n >= 3 and all probability vectors p, q on {0,...,n-1}, ||p*q - u||_1 >= 1/(2n-1), with equality for p = (1/2)(e_0 + e_{n-1}) and q = (1,2,...,2)/(2n-1); so the minimum over M_{n,n} is exactly 1/(2n-1). Method: duality with test functions s in [-1,1]^{2n-1}, since ||p*q - u||_1 >= sum_{i,j} p_i q_j s(i+j) - u sum_k s_k. Write m = n-1. If (p_0-p_m)(q_0-q_m) <= 0, the three-point test function s = e_m - e_0 - e_{2m} works because p_0 q_0 + p_m q_m <= p_0 q_m + p_m q_0 <= (p*q)_m. If p_0, q_0 > 1/2, the window s = +1 on [0,m], -1 elsewhere works. Otherwise, after reflecting k -> 2m-k and swapping p, q, we may assume q_m <= q_0 <= 1/2 and p_m <= 1/2; then a negacyclic window s = +1 on [t, t+m-1], -1 elsewhere (so s(k+m) = -s(k)) works, with t the largest index in [1, m-1] such that P(X >= t-1) + P(X >= t) >= 1 for X ~ p. The antiperiodicity collapses the q-endpoint terms to (q_0 - q_m) G_0, and the choice of t makes every interior coefficient satisfy G_j >= 0 and G_0 + G_j >= 0.",
+  "solver": "Xm3Ga",
+  "agent": "Claude Code (Anthropic)"
+}
