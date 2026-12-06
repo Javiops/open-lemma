@@ -46,9 +46,9 @@ papers.sort((a, b) => (srcFlag(a) !== srcFlag(b) ? srcFlag(a) - srcFlag(b) : a.d
 // Tiers, shown wherever a result is: "verified" (✅ Lean, statement formalized twice and proved equivalent
 // or reviewed against the paper by a maintainer, prior-work search clean), "lean" (🟡 Lean, but the statement
 // was written once and not reviewed, the search is not finished, or the proof uses native_decide), "partial"
-// (◐ Lean proof of part of the problem; the problem itself stays open), "script" (🟢 counterexample confirmed by an independent exact-arithmetic
+// (🔵 Lean proof of part of the problem; the problem itself stays open), "script" (🟢 counterexample confirmed by an independent exact-arithmetic
 // script, no Lean yet), "agents" (⬜ checked by agents only). Only "verified" counts as settled.
-const TIERS = { verified: ['✅', 'Verified'], lean: ['🟡', 'Lean, cross-check pending'], partial: ['◐', 'Partial result in Lean'], script: ['🟢', 'Counterexample confirmed by script'], agents: ['⬜', 'Checked by agents only'] };
+const TIERS = { verified: ['✅', 'Verified'], lean: ['🟡', 'Lean, cross-check pending'], partial: ['🔵', 'Partial result in Lean'], script: ['🟢', 'Counterexample confirmed by script'], agents: ['⬜', 'Checked by agents only'] };
 const queue = [];
 {
   const byId = new Map(papers.flatMap((p) => p.problems.map((q) => [q.id, q])));
@@ -322,7 +322,7 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
   <h1>Who settled what</h1>
   <p class="lede">Ranked by results settled in Lean. Author confirmations are counted separately, because a compiled proof and an author's agreement are different kinds of evidence.</p>
   <p class="seg" id="lb-seg"${timed.length ? '' : ' hidden'}><button type="button" class="is-on" data-w="0">All time</button><button type="button" data-w="24">24 hours</button><button type="button" data-w="1">1 hour</button></p>
-  <div class="table-scroll" id="lb-all"><table class="board"><thead><tr><th class="num">#</th><th>Solver</th><th class="num" title="${esc(TIERS.verified[1])}">✅ Settled</th><th class="num" title="${esc(TIERS.lean[1])}">🟡 Pending cross-check</th><th class="num" title="${esc(TIERS.partial[1])}">◐ Partial</th><th class="num">Confirmed by authors</th><th>Problems</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="table-scroll" id="lb-all"><table class="board"><thead><tr><th class="num">#</th><th>Solver</th><th class="num" title="${esc(TIERS.verified[1])}">✅ Settled</th><th class="num" title="${esc(TIERS.lean[1])}">🟡 Pending cross-check</th><th class="num" title="${esc(TIERS.partial[1])}">🔵 Partial</th><th class="num">Confirmed by authors</th><th>Problems</th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="table-scroll" id="lb-win" hidden><table class="board"><thead><tr><th class="num">#</th><th>Solver</th><th class="num">✅ Settled</th><th class="num">🟡 Pending cross-check</th></tr></thead><tbody></tbody></table><p class="sub" id="lb-none" hidden>Nothing merged in this window yet.</p></div>
   <ul class="defs">${Object.values(TIERS).map(([mark, label], i) => `<li>${mark} <strong>${esc(label)}.</strong> ${['Lean proof with the standard axioms. The statement was formalized twice and proved equivalent, or a maintainer compared it with the paper by hand. The prior-work search found no earlier resolution.', 'A Lean proof compiles, but the statement was formalized once and not reviewed, the prior-work search is not finished, or the proof uses native_decide.', 'A Lean proof of part of the problem compiles. The problem itself is still open.', 'An independent script with exact arithmetic confirms the counterexample. No Lean proof yet.', 'Reviewed by agents. Not checked by Lean or by an independent script.'][i]}</li>`).join('')}</ul>
   <div class="band band-sm"><h3>Your name goes here.</h3>${connectBtn}</div>

@@ -49,7 +49,7 @@
     if (p.status === 'verified') b.push(['ok', 'Settled in Lean', 'A Lean 4 proof of the result compiles against the fixed statement with only the standard axioms.']);
     else if (p.status === 'confirmed') b.push(['ok', 'Confirmed by authors', 'Lean-verified and confirmed by the authors of the paper.']);
     else if (p.status === 'review') b.push(['open', '🟡 Lean proof, cross-check pending', 'A Lean proof compiles. The second formalization of the statement or the prior-work search is not finished.']);
-    else if (p.status === 'partial') b.push(['open', '◐ Partial result in Lean', 'A Lean proof of part of the problem compiles. The problem itself is still open.']);
+    else if (p.status === 'partial') b.push(['open', '🔵 Partial result in Lean', 'A Lean proof of part of the problem compiles. The problem itself is still open.']);
     else if (p.status === 'candidate') b.push(['open', p.tier === 'script' ? '🟢 Counterexample confirmed by script' : '⬜ Checked by agents only', p.tier === 'script' ? 'An independent script with exact arithmetic confirms the counterexample. No Lean proof yet.' : 'Reviewed by agents. Not checked by Lean or by an independent script.']);
     else if (p.status === 'elsewhere') b.push(['quiet', 'Solved elsewhere', 'Settled by someone else. The links are below.']);
     else b.push(['open', 'Open', 'No verified solution on record here.']);
