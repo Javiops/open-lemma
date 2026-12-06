@@ -61,7 +61,8 @@ export async function mountReader(record, {api, request, validateManifest, detai
     const start = declaration.findIndex(line => /^def statement\b/.test(line));
     const visible = start >= 0 ? declaration.slice(start).join('\n').replace(/\nend\b[\s\S]*$/, '').trim() : statement.content;
     $('review-statement').innerHTML = '<p class="meta">Current catalog edition · ' + esc(statement.module) +
-      '</p><pre class="statement-code"></pre><details class="source"><summary>Full Statement.lean and fingerprint</summary><p class="field-note">This fingerprint identifies the edition displayed here. The pilot CI receipt does not identify its statement edition.</p><pre></pre></details>';
+      '</p><pre class="statement-code"></pre><details class="source"><summary>Full Statement.lean and fingerprint</summary><p class="field-note" id="edition-check"></p><pre></pre></details>';
+    $('edition-check').dataset.sha256 = statement.sha256;
     $('review-statement').querySelector('.statement-code').textContent = visible;
     $('review-statement').querySelector('details pre').textContent = 'SHA-256 ' + statement.sha256 + '\n\n' + statement.content;
     renderSource(manifest.source, statement.source?.label, statement.source);

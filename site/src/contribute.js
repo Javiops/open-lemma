@@ -1,5 +1,5 @@
 import { CONTRIBUTION_KINDS, MAX_MANIFEST_BYTES, validateManifest } from './contributions.mjs';
-import { describeTrust } from './trust.mjs';
+import { describeEdition, describeTrust } from './trust.mjs';
 import { mountReader, renderSource, reviewableKinds } from './review-result.js';
 
 const $ = (id) => document.getElementById(id);
@@ -308,8 +308,10 @@ function detail(id) {
             (record.target ? targetLink(record.target) : '') + '</p></div><details id="result-status"><summary></summary><div></div></details>';
           $('start-review').onclick = () => { $('write-review').open = true; };
           readerInitialized = true;
-          mountReader(record, {api, request, validateManifest, detailHref, authorLink, publishedTime}).catch(error => showError($('reviews-feedback'), error));
+          await mountReader(record, {api, request, validateManifest, detailHref, authorLink, publishedTime}).catch(error => showError($('reviews-feedback'), error));
         }
+        const edition = $('edition-check');
+        if (edition) edition.textContent = describeEdition(record, edition.dataset.sha256);
         $('result-status').querySelector('summary').textContent = (statusLabels[record.status] || 'Unknown state') + ' · Source fidelity awaits acceptance';
         $('result-status').querySelector('div').innerHTML = status;
       } else if (reviewReceipt) {

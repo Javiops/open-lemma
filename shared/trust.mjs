@@ -33,6 +33,15 @@ function describeProof(manifest, status) {
 }
 
 // The platform assigns "checked" after CI verifies against the canonical statement.
+export function describeEdition(record, catalogHash) {
+  if (record?.status !== 'checked') return 'The formal checker has not confirmed this edition for this submission.';
+  const digest = /\bStatement SHA-256 ([0-9a-f]{64})\./.exec(record.message || '')?.[1];
+  if (!digest) return 'This checker receipt contains no statement fingerprint to compare.';
+  return digest === catalogHash
+    ? 'The formal checker verified this exact edition of Statement.lean.'
+    : 'The formal checker verified a different edition. Its Statement.lean SHA-256 is ' + digest + '.';
+}
+
 export function describeTrust(record) {
   return {
     proof: describeProof(record?.manifest, record?.status),

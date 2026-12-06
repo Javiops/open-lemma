@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeTrust } from './trust.mjs';
+import { describeEdition, describeTrust } from './trust.mjs';
+
+test('compare the catalog edition only with the fingerprint on a successful checker receipt', () => {
+  const digest = 'b'.repeat(64);
+  const checked = {status: 'checked', message: 'All kernels verified refutation of A1.statement. Statement SHA-256 ' + digest + '.'};
+  assert.match(describeEdition(checked, digest), /exact edition/);
+  assert.match(describeEdition(checked, 'a'.repeat(64)), /different edition/);
+  assert.match(describeEdition({...checked, status: 'pending'}, digest), /has not confirmed/);
+  assert.match(describeEdition({status: 'checked'}, digest), /no statement fingerprint/);
+});
 
 const solution = { name: 'Solution.lean', content: 'import Problems.Example.Statement' };
 
