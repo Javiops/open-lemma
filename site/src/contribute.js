@@ -260,7 +260,16 @@ async function compose() {
   const search=$('target-search'),options=$('target-options');
   async function searchTargets(query,generation) {
     const terms=normalize(query).split(/\s+/).filter(Boolean);
-    if(!index)index=request(new URL('../api/problems.json',location.href)).then(v=>v.problems.map(q=>({id:q.id,title:q.title,key:normalize(q.id+' '+q.title)}))).catch(e=>{index=null;throw e;});
+    if(!index) {
+      const site=new URL('../',location.href);
+      const metadata=import('./knowledge-search.js').then(module=>module.loadCatalogSearchMetadata(site)).catch(()=>null);
+      index=Promise.all([request(new URL('data/catalog.json',site)),metadata]).then(([catalog,details])=>
+        catalog.papers.flatMap(paper=>paper.p.map(entry=>{
+          const id=paper.k+'-'+entry[0],specific=details?.questions.get(id)?.name;
+          const title=specific||paper.t;
+          return {id,title,key:normalize([id,title,paper.t,paper.au,entry[3]||''].join(' '))};
+        }))).catch(error=>{index=null;throw error;});
+    }
     const catalog=index.then(rows=>rows.filter(r=>terms.every(t=>r.key.includes(t))).slice(0,8));
     const filters=new URLSearchParams({q:query,limit:'7'}); if(problemOnly())filters.set('kind','problem');
     const remote=request(api.href+'?'+filters).then(page=>page.items);
