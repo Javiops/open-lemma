@@ -1,7 +1,7 @@
 <div class="wrap page contrib">
   <header class="contrib-heading">
     <div><h1 id="page-title">Contributions</h1><p class="lede" id="page-intro">Add a question, share a result or inspect the evidence behind a submission.</p></div>
-    <nav aria-label="Contributions"><a id="compose-link" href="?">New contribution</a><a id="browse-link" href="?view=recent">Recent submissions</a></nav>
+    <nav aria-label="Contributions"><a id="compose-link" href="?">New contribution</a><a id="review-link" href="?view=review">Review a result</a><a id="browse-link" href="?view=recent">Recent submissions</a></nav>
   </header>
   <noscript>Enable JavaScript to load submissions or prepare a contribution.</noscript>
   <section id="compose" hidden>
@@ -35,5 +35,28 @@
     </div>
   </section>
   <section id="browse" hidden aria-labelledby="feed-heading"><div id="target-actions" class="file-actions" hidden></div><h2 id="feed-heading">Recent submissions</h2><p id="list-feedback" role="status"></p><ul id="submissions" class="rows"></ul><button id="load-list" class="btn btn-ghost" type="button" hidden>Load more</button></section>
-  <section id="record" hidden aria-label="Submission detail"><p id="record-feedback" role="status"></p><div id="record-body"></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button></section>
+  <section id="record" hidden aria-label="Submission detail"><p id="record-feedback" role="status"></p><div id="record-body"></div><button id="refresh-record" class="btn btn-ghost" type="button">Refresh status</button>
+    <section id="reader" hidden aria-label="Review this result">
+      <div class="compare-grid">
+        <article class="compare-panel"><h2>Source passage</h2><div id="review-source"></div></article>
+        <article class="compare-panel"><h2>Canonical statement</h2><div id="review-statement"></div></article>
+      </div>
+      <section class="reader-block"><h2>Submitted evidence</h2><div id="review-evidence"></div></section>
+      <section class="reader-block" id="public-reviews"><h2>Reviewer assessments</h2>
+        <p id="reviews-feedback" role="status"></p><ul class="rows" id="review-list"></ul><button class="btn btn-ghost" id="more-reviews" type="button" hidden>Load more reviews</button>
+      </section>
+      <details class="review-editor" id="write-review"><summary>Write a review</summary>
+        <form id="review-form" autocomplete="off">
+          <label for="review-scope">What did you assess?</label><select id="review-scope" required>
+            <option>Statement fidelity</option><option>Submitted evidence</option></select>
+          <label for="review-verdict">Your assessment</label><select id="review-verdict" required>
+            <option value="">Select an assessment</option><option>Supported</option><option>Discrepancy found</option><option>Inconclusive</option></select>
+          <label for="review-reason">Reasoning</label><textarea id="review-reason" maxlength="7600" rows="4" required placeholder="Identify the hypothesis, line or witness that led to your assessment."></textarea>
+          <label for="review-token">ClosedMath pilot access token</label><input id="review-token" type="password" autocomplete="off" required>
+          <small>Your account and assessment will be public. Formal checking and acceptance by peers are separate decisions.</small>
+          <p id="review-error" role="alert"></p><button id="post-review" class="btn" type="submit" disabled>Publish assessment</button>
+        </form>
+      </details>
+    </section>
+  </section>
 </div>

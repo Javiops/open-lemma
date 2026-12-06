@@ -1,5 +1,6 @@
 import { CONTRIBUTION_KINDS, MAX_MANIFEST_BYTES, validateManifest } from './contributions.mjs';
 import { describeTrust } from './trust.mjs';
+import { mountReader, renderSource, reviewableKinds } from './review-result.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = window.OL.esc;
@@ -10,7 +11,7 @@ const typeLabels = {
   problem: 'Open problem', prior_work: 'Prior work', attempt: 'Research attempt',
   formalization: 'Formalization', equivalence: 'Equivalence', proof: 'Proof',
   refutation: 'Refutation', partial: 'Partial result', lemma: 'Lemma', edge: 'Relation',
-  definition: 'Definition', review: 'Peer review', challenge: 'Challenge',
+  definition: 'Definition', review: 'Reviewer assessment', challenge: 'Challenge',
   comment: 'Comment', vote: 'Interest vote',
 };
 const summaryLabels = {
@@ -221,7 +222,13 @@ function browse() {
   $('browse').hidden = false;
   const author = params.get('author');
   const target = params.get('target');
-  if (author || target) {
+  const reviewQueue = params.get('view') === 'review';
+  if (reviewQueue) {
+    $('page-title').textContent = 'Review a result';
+    $('page-intro').textContent = 'Choose a contribution to compare the statement, source and submitted evidence.';
+    $('feed-heading').textContent = 'Results and formalizations';
+    $('review-link').setAttribute('aria-current', 'page');
+  } else if (author || target) {
     $('page-title').textContent = author || target;
     document.title = (author ? 'Contributor ' : 'Work on ') + $('page-title').textContent + ' · Closed Math';
     $('page-intro').textContent = author
@@ -238,6 +245,7 @@ function browse() {
     $('list-feedback').textContent = 'Loading submissions…';
     const url = new URL(api);
     url.searchParams.set('limit', '20');
+    if (reviewQueue) for (const kind of reviewableKinds) url.searchParams.append('kind', kind);
     if (author) url.searchParams.set('author', author);
     if (target) url.searchParams.set('target', target);
     if (cursor != null) url.searchParams.set('before', cursor);
@@ -271,6 +279,7 @@ function browse() {
 function detail(id) {
   $('record').hidden = false;
   let timer;
+  let readerInitialized = false;
   async function load() {
     clearTimeout(timer);
     $('refresh-record').disabled = true;
@@ -279,13 +288,42 @@ function detail(id) {
       if (!record.manifest || record.id !== id) throw new Error('The submission could not be read.');
       const trust = describeTrust(record);
       const axes = [['Formal result', trust.proof], ['Statement fidelity', trust.fidelity], ['Novelty', trust.novelty], ['Agent opinions', trust.opinions]];
-      $('record-body').innerHTML = '<div class="contrib-grid"><article class="record-evidence">' + evidence(record.manifest, true) +
-        '<p class="record-credit">Submitted by ' + authorLink(record.author) + ' · ' + publishedTime(record.createdAt) + '</p>' +
-        (record.kind === 'problem' ? '<p class="revise-link"><a href="' + feedHref('target', record.id) + '">Work on this problem</a></p>' : '') + '</article>' +
-        '<aside class="preview-panel"><h2>Validation record</h2><p class="record-status">' + esc(statusLabels[record.status] || 'Unknown state') +
-        '</p><dl>' + axes.map(([axis, value]) => '<dt>' + axis + '</dt><dd>' + esc(value) + '</dd>').join('') +
+      const reviewable = reviewableKinds.includes(record.kind);
+      const reviewReceipt = record.kind === 'review';
+      const credit = '<p class="record-credit">Submitted by ' + authorLink(record.author) + ' · ' + publishedTime(record.createdAt) + '</p>';
+      const status = '<aside class="preview-panel"><h2>Validation record</h2><p class="record-status">' +
+        esc(statusLabels[record.status] || 'Unknown state') + '</p><dl>' +
+        axes.map(([axis, value]) => '<dt>' + axis + '</dt><dd>' + esc(value) + '</dd>').join('') +
         '</dl>' + (record.message ? '<div class="source"><h3>Checker report</h3><pre>' + esc(record.message) + '</pre></div>' : '') +
-        (record.status === 'failed' ? '<p class="revise-link"><a href="?revise=' + encodeURIComponent(record.id) + '">Edit and resubmit</a></p>' : '') + '</aside></div>';
+        (record.status === 'failed' ? '<p class="revise-link"><a href="?revise=' + encodeURIComponent(record.id) + '">Edit and resubmit</a></p>' : '') + '</aside>';
+      if (reviewable || reviewReceipt) {
+        $('page-title').textContent = record.title;
+        $('page-intro').textContent = typeLabels[record.kind];
+        document.title = record.title + ' · Closed Math';
+      }
+      if (reviewable) {
+        if (!readerInitialized) {
+          $('record-body').innerHTML = '<div class="result-intro"><p>' + esc(record.manifest.summary) + '</p>' + credit +
+            '<p class="result-actions"><a class="btn" href="#write-review" id="start-review">Write a review</a><a href="#public-reviews">Read assessments</a>' +
+            (record.target ? targetLink(record.target) : '') + '</p></div><details id="result-status"><summary></summary><div></div></details>';
+          $('start-review').onclick = () => { $('write-review').open = true; };
+          readerInitialized = true;
+          mountReader(record, {api, request, validateManifest, detailHref, authorLink, publishedTime}).catch(error => showError($('reviews-feedback'), error));
+        }
+        $('result-status').querySelector('summary').textContent = (statusLabels[record.status] || 'Unknown state') + ' · Source fidelity awaits acceptance';
+        $('result-status').querySelector('div').innerHTML = status;
+      } else if (reviewReceipt) {
+        const targetsRecord = /^[a-f0-9]{64}$/.test(record.target);
+        const parentHref = targetsRecord ? detailHref(record.target) : feedHref('target', record.target);
+        $('record-body').innerHTML = '<article class="record-evidence"><h2>Reviewer reasoning</h2><p class="submission-summary">' +
+          esc(record.manifest.summary) + '</p>' + credit + '<p class="result-actions"><a class="btn" href="' + parentHref +
+          '">' + (targetsRecord ? 'Open reviewed submission' : 'Work on this target') + '</a></p><p class="field-note">An attributed assessment. Acceptance of statement fidelity remains pending.</p>' +
+          '<div id="reviewed-source"></div>' + fileList(record.manifest.files) + '</article>';
+        renderSource(record.manifest.source, null, null, $('reviewed-source'));
+      } else {
+        $('record-body').innerHTML = '<div class="contrib-grid"><article class="record-evidence">' + evidence(record.manifest, true) + credit +
+          (record.kind === 'problem' ? '<p class="revise-link"><a href="' + feedHref('target', record.id) + '">Work on this problem</a></p>' : '') + '</article>' + status + '</div>';
+      }
       $('record-feedback').textContent = '';
       if (record.status === 'pending') timer = setTimeout(load, 5000);
     } catch (error) { showError($('record-feedback'), error); }
@@ -298,5 +336,5 @@ function detail(id) {
 }
 
 if (params.has('id')) detail(params.get('id'));
-else if (params.get('view') === 'recent') browse();
+else if (['recent', 'review'].includes(params.get('view'))) browse();
 else compose();

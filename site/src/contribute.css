@@ -45,3 +45,22 @@
 #submissions .r-meta a { text-decoration: underline; text-underline-offset: 3px; }
 #submissions .r-meta time { font: inherit; color: inherit; }
 .contrib-heading h1 { max-width: 100%; overflow-wrap: anywhere; }
+.contrib-heading nav { flex-wrap: wrap; gap: 0 20px; }
+.result-intro { max-width: 76ch; }
+.result-intro > p:first-child { white-space: pre-wrap; }
+.result-actions { display: flex; gap: 10px 20px; align-items: center; flex-wrap: wrap; margin: 20px 0; }
+.result-actions a:not(.btn), .record-credit a, .compare-panel a, #review-list .r-meta a { text-decoration: underline; text-underline-offset: 3px; }
+#result-status { border-block: 1px solid var(--line); padding-block: 12px; }
+#result-status > summary { color: var(--ink); }
+#result-status .preview-panel { margin-top: 12px; }
+.compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.compare-panel { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; }
+.compare-panel .statement-code { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 var(--mono); }
+.compare-panel .katex-display { overflow-x: auto; overflow-y: hidden; }
+#reader { margin-top: 28px; }
+.reader-block, .review-editor { margin-block: 28px; scroll-margin-top: 80px; }
+.review-editor { padding-block: 18px; border-block: 1px solid var(--line); }
+.review-editor > summary { font-size: 19px; font-weight: 600; color: var(--ink); }
+.review-editor form { max-width: 70ch; }
+.review-editor form .btn { margin-top: 12px; }
+@media (max-width: 740px) { .compare-grid { grid-template-columns: minmax(0, 1fr); } }

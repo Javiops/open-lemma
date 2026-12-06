@@ -188,6 +188,19 @@ const write = (rel, data) => { const f = path.join(DIST, rel); fs.mkdirSync(path
 const copy = (from, rel) => { const f = path.join(DIST, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(from, f); };
 const strip = (k, v) => (k === 'x' || k === 'y' || k === 'z' || k === 'sub' || k === 'onMap' || k === 'bulk' ? undefined : v);
 
+// Serve canonical mathematical evidence from the same checkout as the site.
+const sourceByModule = new Map(allProblems.filter(q => q.module).map(q => [q.module, q]));
+for (const module of fs.readdirSync(path.join(ROOT, 'lean/Problems'))) {
+  const leanPath = path.join(ROOT, 'lean/Problems', module, 'Statement.lean');
+  if (!fs.existsSync(leanPath)) continue;
+  const content = fs.readFileSync(leanPath, 'utf8');
+  const q = sourceByModule.get(module);
+  const statement = {
+    module, content, sha256: crypto.createHash('sha256').update(content).digest('hex'),
+    source: q ? {url: q.paper.url, label: q.label || '', quote: q.source_tex || '', statement: q.statement || ''} : null,
+  };
+  write('api/statements/' + module + '.json', JSON.stringify(statement));
+}
 write('data/catalog.json', JSON.stringify(catalog));
 write('data/map.json', JSON.stringify(mapData));
 for (let i = 0; i < papers.length; i += CHUNK) {
@@ -205,6 +218,10 @@ for (const file of ['contributions.mjs', 'trust.mjs']) {
   write('assets/' + file, contents);
   browserModule = browserModule.replace('./' + file, './' + file + '?v=' + version);
 }
+const reviewModule = fs.readFileSync(path.join(HERE, 'src/review-result.js'), 'utf8');
+const reviewVersion = crypto.createHash('sha1').update(reviewModule).digest('hex').slice(0, 10);
+write('assets/review-result.js', reviewModule);
+browserModule = browserModule.replace('./review-result.js', './review-result.js?v=' + reviewVersion);
 write('assets/contribute.js', browserModule);
 const K = path.join(HERE, 'node_modules', 'katex', 'dist');
 copy(path.join(K, 'katex.min.css'), 'assets/katex/katex.min.css');
