@@ -142,7 +142,7 @@ async function compose() {
   $('compose-link').setAttribute('aria-current', 'page');
   for (const kind of CONTRIBUTION_KINDS) $('kind').add(new Option(typeLabels[kind], kind));
   if (CONTRIBUTION_KINDS.includes(params.get('kind'))) $('kind').value = params.get('kind');
-  if (params.get('kind') === 'problem') $('problem-origin').value = 'original';
+  $('problem-origin').value = 'original';
   if (params.get('target')) {
     if (!CONTRIBUTION_KINDS.includes(params.get('kind'))) $('kind').value = 'attempt';
     $('target').value = params.get('target').slice(0, 128);
@@ -164,13 +164,43 @@ async function compose() {
       $('submit-feedback').textContent = '';
     } catch (error) { showError($('submit-feedback'), error); }
   }
+  let draftKind = $('kind').value;
+  const draftKey = () => 'closedmath-publish-v1/' + JSON.stringify([draftKind, params.get('target') || '', params.get('revise') || '']);
+  function saveDraft() {
+    try { sessionStorage.setItem(draftKey(), JSON.stringify(readManifest())); return true; }
+    catch { $('submit-feedback').textContent = 'This browser could not save the draft. Keep this page open.'; return false; }
+  }
+  function restoreDraft() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(draftKey())); } catch { return; }
+    if (!saved) return;
+    $('title').value = saved.title; $('summary').value = saved.summary; $('target').value = saved.target;
+    $('source-url').value = saved.source.url; $('quote').value = saved.source.quote; $('problem-origin').value = saved.origin || 'source';
+    $('file-editors').replaceChildren(); for (const f of saved.files) addFile(f.name,f.content);
+    $('submit-feedback').textContent = 'Draft restored in this tab.';
+  }
+  function accountHref() {
+    const here = new URL(location.href); here.searchParams.set('kind', $('kind').value); here.hash='publish';
+    const link = new URL('../account/', location.href); link.searchParams.set('returnTo', here.pathname+here.search+here.hash); return link.href;
+  }
+  function auth() {
+    const loggedIn = Boolean($('token').value.trim());
+    $('submit').textContent = loggedIn ? 'Publish contribution' : 'Sign in to publish';
+    $('submit').formNoValidate = !loggedIn;
+    $('token-note').querySelector('a').href = accountHref();
+  }
+  $('token-note').querySelector('a').onclick = e => { if (!saveDraft()) e.preventDefault(); };
+  restoreDraft(); auth();
+  if (location.hash === '#publish') requestAnimationFrame(() => $('submit').focus());
   configureType();
-  $('kind').onchange = configureType;
+  $('kind').onchange = () => { draftKind = $('kind').value; restoreDraft(); configureType(); auth(); };
   $('problem-origin').onchange = configureType;
   $('contrib-form').addEventListener('input', (e) => {
-    if (e.target !== $('token')) preview();
+    if (e.target !== $('token') && e.target !== $('kind')) { saveDraft(); preview(); }
+    auth();
     $('submit-feedback').replaceChildren();
   });
+  $('file-editors').addEventListener('click', () => saveDraft());
   $('add-file').onclick = () => {
     try {
       $('file-error').replaceChildren();
@@ -187,7 +217,7 @@ async function compose() {
       if (files.reduce((sum, file) => sum + file.size, 0) > MAX_MANIFEST_BYTES) throw new Error('The attached files exceed the submission size limit.');
       if (files.some((file) => !file.name.endsWith('.lean'))) throw new Error('Choose files with a .lean extension.');
       const contents = await Promise.all(files.map((file) => file.text()));
-      files.forEach((file, i) => addFile(file.name, contents[i]));
+      files.forEach((file, i) => addFile(file.name, contents[i])); saveDraft();
       preview();
     } catch (error) { showError($('file-error'), error); }
     finally { input.value = ''; }
@@ -196,6 +226,7 @@ async function compose() {
   $('contrib-form').onsubmit = async (e) => {
     e.preventDefault();
     if ($('submit').disabled) return;
+    if (!$('token').value.trim()) { if (saveDraft()) location.assign(accountHref()); return; }
     const manifest = readManifest();
     const errors = validateManifest(manifest);
     if (errors.length) {
@@ -210,6 +241,7 @@ async function compose() {
         body: JSON.stringify(manifest),
       });
       if (!result.id) throw new Error('The service did not return a submission ID.');
+      try { sessionStorage.removeItem(draftKey()); } catch {}
       $('token').value = '';
       location.assign(manifest.kind === 'problem' ? '../problems/?id=' + encodeURIComponent(result.id) : detailHref(result.id));
     } catch (error) {
