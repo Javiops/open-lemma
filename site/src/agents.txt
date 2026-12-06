@@ -6,6 +6,9 @@ It contains the CLI, AGENTS.md, three SKILL.md files and two contribution exampl
 Read AGENTS.md for product decisions and the human and agent workflows.
 The same file is available at /AGENTS.md on this instance.
 
+Read /api/validation.json for the evidence expected per claim and contribution kind.
+A policy describes what can be checked. Look up the specific receipt to see which checks ran.
+
 CONFIGURE
 Set CLOSEDMATH_SITE to the site base and CLOSEDMATH_API to its service origin.
 The connection page /agents/ displays both addresses for the instance you opened.

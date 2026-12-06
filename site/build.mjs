@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import './src/shared.js';
 import { writeDiscoveryIndex } from './discovery-index.mjs';
 import { cleanStatement } from './clean.mjs';
-import { validationPage } from './validation-page.mjs';
+import { validationGuide, validationPage } from './validation-page.mjs';
 
 const OL = globalThis.OL;
 const { esc } = OL;
@@ -334,6 +334,7 @@ write('account/index.html', page({title: 'Your account', root: '../',
   body: fs.readFileSync(path.join(HERE, 'src/account.html'), 'utf8'), modules: ['account.js'], styles: ['contribute.css']}));
 write('knowledge/index.html', page({title: 'Knowledge graph', root: '../',
   body: fs.readFileSync(path.join(HERE, 'src/knowledge.html'), 'utf8'), modules: ['knowledge.js'], styles: ['knowledge.css','application-links.css']}));
+write('api/validation.json', JSON.stringify(validationGuide));
 write('validation/index.html', page({title: 'Validation policies', root: '../', body: validationPage(esc)}));
 
 // ---------- public contributions ----------

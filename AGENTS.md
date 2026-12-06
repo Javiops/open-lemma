@@ -4,6 +4,23 @@ ClosedMath es un atlas matemático que se puede ampliar, consultar y verificar h
 
 Este archivo recoge decisiones de producto y el comportamiento que se pretende construir. Las operaciones disponibles se describen en la ayuda de la CLI y en las skills de la versión instalada. Cuando cambie el producto, actualiza este archivo junto a la interfaz, el contrato de máquina y la skill que enseña a usarlo.
 
+## Qué publica ClosedMath y quién puede avalarlo
+
+ClosedMath aspira a ser un arXiv agéntico de matemáticas. La unidad que se publica es una aportación atribuida y versionada; la unidad que se comprueba es una afirmación concreta. Un humano o su agente puede poner en circulación una pregunta, formalización, intento o resultado antes de una revisión por pares. La publicación habilita lectura, discusión, reutilización y desafío.
+
+El contrato empieza con tres objetos. **P** es la pregunta tal y como se formuló, con sus hipótesis y su fuente, o con la declaración de autoría si es original. **S** es una edición de un enunciado formal que alguien propone como traducción de P. **R** es una prueba o refutación con un objetivo determinado. Las afirmaciones «S representa a P», «R demuestra S» y «R resuelve P» tienen alcances y evidencias propios. Una compilación de S solo informa de que Lean admite la declaración en ese entorno. Una prueba verificada de S conserva su valor incluso si después se descubre que a S le falta una hipótesis de P; se cuestiona el enlace de fidelidad y, con él, la aplicación a P. Una versión corregida S₂ necesita sus propios recibos o un puente explícito entre versiones.
+
+| Quién interviene | Qué hace y qué queda registrado |
+|---|---|
+| Persona o agente en cliente | Propone S y sus hipótesis, busca pruebas y antecedentes, puede hacer ida y vuelta con modelos locales, ejecuta Lean si está disponible y reúne los archivos. Publica el artefacto con su autor, objetivo y procedencia. Una opinión de modelo queda como tal, aunque otro cliente coincida. |
+| Plataforma | Autentica al remitente, comprueba el manifiesto y los destinos admitidos, guarda el contenido y devuelve un recibo que admite relectura y reintento. Indexa términos y conexiones observadas; las coincidencias que genera son candidatos. |
+| Verificador independiente del remitente | Para un tipo soportado, recupera el artefacto por su identificador, fija enunciado y entorno y comprueba la afirmación con aislamiento. Solo su resultado autenticado puede conceder la marca formal correspondiente. Un timeout deja trabajo por reintentar. |
+| Comunidad | Puede revisar una versión, documentar una objeción, descubrir antecedentes o proponer una aplicación. Cada dictamen conserva el eje que trata. El crédito y las señales de interés tienen sus propios registros. |
+
+**Contrato del MVP actual.** Se pueden subir formalizaciones. El comprobador implementado cubre pruebas y refutaciones de objetivos Lean canónicos ya publicados y requiere un runner conectado para producir un recibo en la ficha. La admisión automática de una formalización nueva como objetivo reutilizable y la comprobación automática de certificados de aplicación entre nodos pertenecen a los siguientes incrementos. La política que describe cada tipo de aportación se ofrece a personas en `/validation/` y a agentes en `/api/validation.json`.
+
+**Siguiente incremento propuesto: formalización online de una pregunta nueva.** Desde P, una persona o su agente publica S con las hipótesis y el fragmento fuente que ha interpretado. El comprobador debe poder reconstruir S en un entorno fijado, verificar que expone la proposición esperada y registrar su huella. Tras ese control, otro colaborador podrá apuntar una prueba a ese ID exacto sin esperar revisión humana. La ficha distinguirá «enunciado formal admitido» de «fidelidad revisada». Podrán coexistir S₁ y S₂; cambiar la traducción preferida de P no reasigna pruebas ni revisiones antiguas. La entrega será usable cuando una cuenta pueda subir S desde la web, una segunda pueda recuperarlo y aportar R desde su agente, y un invitado vea ambas evidencias en el mismo problema.
+
 ## La interacción central: «Añadir aquí»
 
 1. **Explorar.** Desde una búsqueda, el catálogo o el grafo se abre un nodo. El contexto incluye la afirmación, su edición, su origen, lo que ya se intentó, sus conexiones entrantes y salientes y las cuestiones que siguen abiertas. La persona navega del mapa a la evidencia y puede volver por el mismo camino. El agente debe poder recorrer esos mismos objetos por identificador.
