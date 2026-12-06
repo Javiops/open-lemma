@@ -56,7 +56,7 @@ const queue = [];
   const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
   // Problems settled by someone else (solved-elsewhere.json): shown with their links and never offered as open.
   const ew = read(path.join(ROOT, 'solved-elsewhere.json'));
-  for (const e of (ew && ew.problems) || []) for (const id of e.ids) { const q = byId.get(id); if (q && q.status === 'open') Object.assign(q, { status: 'elsewhere', elsewhere: { note: e.note, links: e.links || [], checked: e.checked || null } }); }
+  for (const e of (ew && ew.problems) || []) for (const id of e.ids) { const q = byId.get(id); if (q) Object.assign(q, { status: 'elsewhere', elsewhere: { note: e.note, links: e.links || [], checked: e.checked || null } }); }
   // When each solution was merged, from the history of the repository (empty in a shallow checkout).
   const mergedAt = {};
   try {

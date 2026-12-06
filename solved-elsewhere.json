@@ -185,6 +185,23 @@
      "url": "https://github.com/Javiops/open-lemma/tree/main/lean/Problems/A2606_12880_04"
     }
    ]
+  },
+  {
+   "ids": [
+    "2612.03786-01"
+   ],
+   "checked": "2026-12-06",
+   "note": "Disproved first by the Omega Institute (trureturing): their Lean refutation of Maki's Conjecture 4.2 was committed on 3 December 2026 at 10:31 UTC. Our own refutation was published the same day at 15:35 UTC, five hours later. We compared the commit dates; we did not rebuild their proof.",
+   "links": [
+    {
+     "label": "Refutation by the Omega Institute (trureturing, pull request 39028)",
+     "url": "https://github.com/the-omega-institute/trureturing/pull/39028"
+    },
+    {
+     "label": "Our refutation, five hours later",
+     "url": "https://github.com/Javiops/conjeturas-resultados/tree/main/results/maki-subtraction-games-minimum-element"
+    }
+   ]
   }
  ]
 }

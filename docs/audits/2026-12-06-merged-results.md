@@ -1,5 +1,25 @@
 # Audit of the results merged on 6 December 2026
 
+## Correction of 6 December 2026, 22:00 UTC
+
+The first version of this report missed prior work on two results. The table below is corrected.
+What changed after the report was written:
+
+- **2606.12880-03 (Ku, Conjecture 5.3) is prior work.** Issue 6 of this repository, opened on 3 December,
+  already pointed to H. Pettersen (rec.puzzles, 2002) and to a Lean proof by mucoucah. The audit did not read
+  the repository's own issues. The result is now listed as solved elsewhere.
+- **2606.12880-04 (Ku, Conjecture 5.4) is prior work.** The manuscript of D. Mariscal Fernández
+  (Zenodo, 30 November 2026) was downloaded and read: Proposition 11 gives a 14-point set for k = 6.
+  Pull request 4 (AtTheGallows, 3 December) also precedes the merged pull request 23 (5 December).
+  The result is now listed as solved elsewhere. The merged file still adds the sharp lower bound 2k+2.
+- **Double formalization: done for all six.** For each problem a second agent wrote the statement again
+  from the paper, and a third proved `statement ↔ B.statement` in Lean with the standard axioms only.
+  For 2606.12880-02 the proof needs no extra hypothesis: the existence of the limit is proved too.
+  These files are not in the repository yet.
+- **Cause.** The continuous integration of this repository runs no prior-work search, and this audit
+  queried indexes but not the issues of this repository. Both gaps are open tasks.
+- The same manuscript cites 22 OEIS sequences that the catalogue lists as open. They are not matched yet.
+
 Scope: the six problem folders added to `main` by pull requests 8, 9, 22, 23 and 24.
 Audited at commit `334f3c2`. Method: the pipeline of the `conjeturas` repository
 (`AGENTS.md` and `docs/fuentes-antecedentes.md`): rebuild in a clean environment, statement
@@ -9,9 +29,9 @@ audit against the paper, prior-work search. The double formalization is not done
 
 | Problem | Kind | Lean rebuild | Statement | Prior work | Verdict |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2605.20831-01 (Willemson, Conjecture 1) | proved | builds, standard axioms | faithful | none found | Keep. Strongest result. Needs second formalization and the manual sources |
-| 2606.12880-03 (Ku, Conjecture 5.3) | proved | builds, standard axioms | faithful | the argument is Pólya's (1918) | Keep. Say that the method is classical |
-| 2606.12880-04 (Ku, Conjecture 5.4) | disproved | builds, standard axioms | faithful, stronger reading (k ≥ 6) | one lead not read | Keep as review. Do not announce until the lead is read |
+| 2605.20831-01 (Willemson, Conjecture 1) | proved | builds, standard axioms | faithful, second formalization proved equivalent | none found | Keep. The only new full result. The manual sources are not consulted yet |
+| 2606.12880-03 (Ku, Conjecture 5.3) | proved | builds, standard axioms | faithful | **prior work: Pettersen 2002; Lean by mucoucah** | Not new. Listed as solved elsewhere |
+| 2606.12880-04 (Ku, Conjecture 5.4) | disproved | builds, standard axioms | faithful, stronger reading (k ≥ 6) | **prior work: Mariscal Fernández, 30 November; pull request 4, 3 December** | Not new. Listed as solved elsewhere |
 | 2611.31067-01 (ternary Legendre pair, ℓ = 35) | partial | builds, standard axioms | faithful | **already done by others on 25 November** | Not new. Credit the earlier work |
 | 2611.02760-03 (F-irregular oriented graphs) | partial | builds, standard axioms | faithful | none found for the full conjecture | Keep as partial |
 | 2606.12880-02 (Ku, Conjecture 5.2) | partial | builds, standard axioms (354 s) | depends on Proposition 2.8 of the paper | none found | Keep as partial |
