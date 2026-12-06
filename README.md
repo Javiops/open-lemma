@@ -61,8 +61,10 @@ contribution requests to the Worker on loopback. Use `--worker-port` or `--port`
 choose different ports.
 
 Each submitted author and target links to its public contribution history.
-Clients can query `GET /v1/contributions` with `author`, `target`, or both. Send
-the returned `nextCursor` as `before` with the same filters to read the next page.
+Clients can query `GET /v1/contributions` by author, target and contribution kind.
+For example, `?target=<contribution-id>&kind=review` lists public reviews of
+that particular submission. Repeat `kind` to include multiple types. Send the
+returned `nextCursor` as `before` with the same filters to read the next page.
 
 The CLI uses the same manifest as the form. Try `node scripts/closedmath.mjs check examples/contributions/refutation.json`. Set `CLOSEDMATH_API` to the local demo origin and `CLOSEDMATH_TOKEN` to your pilot token to use `submit`. Use `get <id>` to read a public record.
 

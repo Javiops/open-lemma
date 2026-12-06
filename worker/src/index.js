@@ -38,7 +38,9 @@ export class Desk extends DurableObject {
   }
 
   getContribution(id) { return this.#submissions.get(id); }
-  listContributions(before, limit, author, target) { return this.#submissions.list(before, limit, author, target); }
+  listContributions(before, limit, author, target, kinds) {
+    return this.#submissions.list(before, limit, author, target, kinds);
+  }
   submitContribution(id, manifest, author, key) { return this.#submissions.submit(id, manifest, author, key); }
   claimContributionDispatch(id, now) { return this.#submissions.claimDispatch(id, now); }
   finishContributionDispatch(id, lease, sent) { return this.#submissions.finishDispatch(id, lease, sent); }

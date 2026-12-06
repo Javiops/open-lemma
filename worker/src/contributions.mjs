@@ -1,6 +1,6 @@
 // Contributions use the existing SQLite-backed Desk. The manifest is immutable;
 // only the trusted CI callback can set the formal validation outcome.
-import { validateManifest, MAX_MANIFEST_BYTES } from "../../shared/contributions.mjs";
+import { CONTRIBUTION_KINDS, validateManifest, MAX_MANIFEST_BYTES } from "../../shared/contributions.mjs";
 
 const ROOT = "/v1/contributions";
 const SUPPORTED_CHECKS = new Set(["proof", "refutation"]);
@@ -23,6 +23,8 @@ export class Contributions {
     this.sql.exec("CREATE INDEX IF NOT EXISTS submissions_by_author ON contributions(author, createdAt)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS submissions_author_activity ON contributions(author, seq)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS submissions_target_activity ON contributions(target, seq)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS submissions_kind_activity ON contributions(kind, seq)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS submissions_target_kind ON contributions(target, kind, seq)");
     this.sql.exec(`CREATE TABLE IF NOT EXISTS submission_keys (
       author TEXT NOT NULL, key TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(author, key)
     )`);
@@ -35,7 +37,7 @@ export class Contributions {
     return { ...row, manifest: JSON.parse(row.manifest) };
   }
 
-  list(before, limit, author = null, target = null) {
+  list(before, limit, author = null, target = null, kinds = []) {
     const conditions = ["seq < ?"];
     const values = [before];
     if (author !== null) {
@@ -45,6 +47,10 @@ export class Contributions {
     if (target !== null) {
       conditions.push("target = ?");
       values.push(target);
+    }
+    if (kinds.length) {
+      conditions.push(`kind IN (${kinds.map(() => "?").join(",")})`);
+      values.push(...kinds);
     }
     const rows = [...this.sql.exec(`SELECT seq, ${PUBLIC_COLUMNS} FROM contributions
       WHERE ${conditions.join(" AND ")} ORDER BY seq DESC LIMIT ?`, ...values, limit + 1)];
@@ -207,7 +213,9 @@ export async function contributionRoute(request, env, desk, path, json, send = f
     const target = params.get("target");
     if (author !== null && !/^[\w.@-]{1,80}$/.test(author)) return json({ error: "Invalid author filter" }, 400);
     if (target !== null && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(target)) return json({ error: "Invalid target filter" }, 400);
-    return json(await desk.listContributions(before, limit, author, target));
+    const kinds = [...new Set(params.getAll("kind"))];
+    if (kinds.some(kind => !CONTRIBUTION_KINDS.includes(kind))) return json({ error: "Invalid contribution kind filter" }, 400);
+    return json(await desk.listContributions(before, limit, author, target, kinds));
   }
   if (path === ROOT && request.method === "POST") {
     const author = authorFor(request, env);

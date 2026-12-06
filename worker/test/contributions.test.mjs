@@ -124,6 +124,9 @@ test("activity feeds paginate inside their author and target filters", async t =
   for (const [filters, expected] of [
     ["author=alice", [d, c, a]], ["target=node-01", [d, b, a]],
     ["author=alice&target=node-01", [d, a]], ["author=bob&target=node-02", []],
+    ["target=node-01&kind=review", [d]], ["target=node-02&kind=review", []],
+    ["kind=review&kind=attempt", [d, c]],
+    ["author=alice&target=node-01&kind=comment&kind=review&kind=review", [d, a]],
   ]) {
     let cursor = null;
     const ids = [];
@@ -138,13 +141,15 @@ test("activity feeds paginate inside their author and target filters", async t =
   }
   assert.equal((await call(endpoint + "?author=alice%20smith")).status, 400);
   assert.equal((await call(endpoint + "?target=")).status, 400);
+  assert.equal((await call(endpoint + "?kind=")).status, 400);
+  assert.equal((await call(endpoint + "?kind=review&kind=invalid")).status, 400);
 });
 
 test("indexed activity scans preserve cursor order", () => {
   const db = new DatabaseSync(":memory:");
   try {
     new Contributions({ sql: { exec: (query, ...values) => db.prepare(query).all(...values) } });
-    for (const column of ["author", "target"]) {
+    for (const column of ["author", "target", "kind"]) {
       const plan = db.prepare(`EXPLAIN QUERY PLAN SELECT seq FROM contributions
         WHERE ${column}=? AND seq<? ORDER BY seq DESC LIMIT 20`).all("value", 999);
       assert.match(plan.map(row => row.detail).join(" "), new RegExp("submissions_" + column + "_activity"));
