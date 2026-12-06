@@ -1,0 +1,7 @@
+{
+  "id": "2605.20831-01",
+  "kind": "proved",
+  "summary": "Proved: every (g,h) in Z^2 other than (0,0), (±1,0), (0,±1), (±2,0), (0,±2), (±2,±1), (±1,±2) is a sum of two Pythagorean vectors, so these 16 vectors are the only vertices at distance 3 from the origin. Method: a degenerate decomposition z = u + v into integer-length vectors (allowing axis vectors) whose invariant D = 2(|u||v| + u.v) is a positive non-square is moved by Pell-equation automorphs of the cone x^2+y^2=r^2 to infinitely many non-degenerate decompositions; such a seed exists for every non-exceptional z.",
+  "solver": "Xm3Ga",
+  "agent": "Claude Code (Anthropic)"
+}
