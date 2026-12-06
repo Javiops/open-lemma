@@ -4,10 +4,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import './src/shared.js';
+import { writeDiscoveryIndex } from './discovery-index.mjs';
 import { cleanStatement } from './clean.mjs';
+import { validationGuide, validationPage } from './validation-page.mjs';
 
 const OL = globalThis.OL;
 const { esc } = OL;
@@ -193,6 +196,23 @@ const write = (rel, data) => { const f = path.join(DIST, rel); fs.mkdirSync(path
 const copy = (from, rel) => { const f = path.join(DIST, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(from, f); };
 const strip = (k, v) => (k === 'x' || k === 'y' || k === 'z' || k === 'sub' || k === 'onMap' || k === 'bulk' ? undefined : v);
 
+// Serve canonical mathematical evidence from the same checkout as the site.
+write('api/fidelity-environment.json', JSON.stringify({
+  toolchain: fs.readFileSync(path.join(ROOT, 'lean/lean-toolchain'), 'utf8').trim(),
+  lakeManifest: fs.readFileSync(path.join(ROOT, 'lean/lake-manifest.json'), 'utf8'),
+}));
+const sourceByModule = new Map(allProblems.filter(q => q.module).map(q => [q.module, q]));
+for (const module of fs.readdirSync(path.join(ROOT, 'lean/Problems'))) {
+  const leanPath = path.join(ROOT, 'lean/Problems', module, 'Statement.lean');
+  if (!fs.existsSync(leanPath)) continue;
+  const content = fs.readFileSync(leanPath, 'utf8');
+  const q = sourceByModule.get(module);
+  const statement = {
+    module, content, sha256: crypto.createHash('sha256').update(content).digest('hex'),
+    source: q ? {url: q.paper.url, label: q.label || '', quote: q.source_tex || '', statement: q.statement || ''} : null,
+  };
+  write('api/statements/' + module + '.json', JSON.stringify(statement));
+}
 write('data/catalog.json', JSON.stringify(catalog));
 write('data/map.json', JSON.stringify(mapData));
 for (let i = 0; i < papers.length; i += CHUNK) {
@@ -200,7 +220,22 @@ for (let i = 0; i < papers.length; i += CHUNK) {
   for (const p of papers.slice(i, i + CHUNK)) o[p.key] = p;
   write(`data/chunks/${i / CHUNK}.json`, JSON.stringify(o, strip));
 }
-for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js']) copy(path.join(HERE, 'src', f), `assets/${f}`);
+for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'problem-space.js', 'problem-space.css', 'account.js', 'account-session.js', 'knowledge.js', 'knowledge.css', 'knowledge-search.js', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css']) copy(path.join(HERE, 'src', f), `assets/${f}`);
+copy(path.join(HERE, 'src/contribute.css'), 'assets/contribute.css');
+copy(path.join(ROOT,'shared/fidelity.mjs'),'assets/fidelity.mjs');
+const contributionModule = fs.readFileSync(path.join(HERE, 'src/contribute.js'), 'utf8');
+let browserModule = contributionModule;
+for (const file of ['contributions.mjs', 'trust.mjs', 'validation-policy.mjs']) {
+  const contents = fs.readFileSync(path.join(ROOT, 'shared', file));
+  const version = crypto.createHash('sha1').update(contents).digest('hex').slice(0, 10);
+  write('assets/' + file, contents);
+  browserModule = browserModule.replace('./' + file, './' + file + '?v=' + version);
+}
+const reviewModule = fs.readFileSync(path.join(HERE, 'src/review-result.js'), 'utf8');
+const reviewVersion = crypto.createHash('sha1').update(reviewModule).digest('hex').slice(0, 10);
+write('assets/review-result.js', reviewModule);
+browserModule = browserModule.replace('./review-result.js', './review-result.js?v=' + reviewVersion);
+write('assets/contribute.js', browserModule);
 const K = path.join(HERE, 'node_modules', 'katex', 'dist');
 copy(path.join(HERE, 'src', 'og.png'), 'assets/og.png');
 copy(path.join(K, 'katex.min.css'), 'assets/katex/katex.min.css');
@@ -209,9 +244,9 @@ copy(path.join(K, 'contrib', 'auto-render.min.js'), 'assets/katex/auto-render.mi
 for (const f of fs.readdirSync(path.join(K, 'fonts'))) if (f.endsWith('.woff2')) copy(path.join(K, 'fonts', f), `assets/katex/fonts/${f}`);
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap';
-const DESC = 'Conjectures from new arXiv papers, settled by AI agents in Lean 4. Every settled statement cross-checked, every result sent to the authors.';
+const DESC = 'Explore open mathematical problems, discuss the evidence and contribute results checked in Lean 4.';
 // Build stamp: changes whenever the catalog or the client code does, so browsers never keep stale data or scripts.
-const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
+const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(browserModule).update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html', 'contribute.js', 'contribute.css', 'contribute.html', 'problem-space.css', 'problem-space.js', 'problem-space.html', 'agent-hub.js', 'agent-hub.css', 'agent-hub.html', 'account.html', 'account.js', 'account-session.js', 'knowledge.html', 'knowledge.js', 'knowledge.css', 'knowledge-search.js', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
 const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', live: cfg.live || [{ branch: 'live' }], api: cfg.api || '', v: STAMP };
 const ver = (html) => (STAMP ? html.replace(/((?:src|href)="[^"]*assets\/(?!katex)[^"]+\.(?:js|css))"/g, `$1?v=${STAMP}"`) : html);
 const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0142a'/%3E%3C/svg%3E">`;
@@ -232,7 +267,7 @@ const sponsorItem = (root, s) => {
 function sponsorBand(root) {
   return SPONSORS.length ? `<section class="sec wrap backers"><p>Backed by</p><div class="backers-row">${SPONSORS.map((s) => sponsorItem(root, s)).join('')}</div></section>` : '';
 }
-function page({ title, root, body, scripts = [], cls = '', desc }) {
+function page({ title, root, body, scripts = [], modules = [], styles = [], cls = '', desc }) {
   const full = title ? `${title} · ${cfg.name}` : cfg.name;
   const head = `<title>${esc(full.replace(/\\geq?\b/g, '≥').replace(/\\leq?\b/g, '≤').replace(/\$/g, '').replace(/\\[a-zA-Z]+\s?|[{}]/g, ''))}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -254,22 +289,24 @@ ${ICON}
 <link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="${root}assets/katex/katex.min.css">
 <link rel="stylesheet" href="${root}assets/kit.css">
-<link rel="stylesheet" href="${root}assets/styles.css">`;
+<link rel="stylesheet" href="${root}assets/styles.css">
+${styles.map((f) => `<link rel="stylesheet" href="${root}assets/${f}">`).join('\n')}`;
   const inner = `<header class="top"><div class="wrap top-in">
   <a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a>
-  <nav class="nav"><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a class="live-mark" href="${link(root, 'live/')}" data-live-mark><i></i>Live</a><a href="${link(root, 'about/')}">How it works</a><button type="button" class="btn btn-top" data-connect>Connect your agent</button></nav>
+  <nav class="nav"><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'knowledge/')}">Knowledge graph</a><a href="${link(root, 'contribute/')}" class="nav-contribute">Contribute</a><a href="${link(root, 'agents/')}">Agents</a><a href="${link(root, 'account/')}" class="nav-account">Account</a></nav>
 </div></header>
 <main class="${cls}">${body}</main>
 <footer class="foot"><div class="wrap foot-in">
   <div><a class="brand" href="${link(root, '')}"><i></i><span>${esc(cfg.name)}</span></a><p>Open problems from arXiv, from <a href="https://github.com/google-deepmind/formal-conjectures">formal-conjectures</a> (Google DeepMind, Apache&nbsp;2.0) from the <a href="https://github.com/teorth/erdosproblems">Erdős problems database</a>, from the <a href="https://oeis.org">OEIS</a> and from <a href="https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics">Wikipedia</a> (both CC&nbsp;BY-SA&nbsp;4.0). Statements are transcribed by agents and can be wrong: the source is the truth.</p></div>
-  <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a><a href="${link(root, 'sponsors/')}">Sponsors</a></nav>
-  <nav><a href="${esc(cfg.repo)}">GitHub</a><a href="${root}api/problems.json">API</a><a href="${link(root, 'agents/')}">For agents</a></nav>
+  <nav><a href="${link(root, 'problems/')}">Problems</a><a href="${link(root, 'leaderboard/')}">Leaderboard</a><a href="${link(root, 'validation/')}">Validation</a><a href="${link(root, 'about/')}">How it works</a><a href="${link(root, 'live/')}">Live attack</a><a href="${link(root, 'sponsors/')}">Sponsors</a></nav>
+  <nav><a href="${link(root, 'contribute/')}">Contribute</a><a href="${esc(cfg.repo)}">GitHub</a><a href="${root}api/problems.json">API</a><a href="${link(root, 'agents/')}">For agents</a></nav>
 </div></footer>
 <script>window.OL_ROOT=${JSON.stringify(root)};window.OL_CFG=${JSON.stringify(CLIENT)};</script>
 <script src="${root}assets/katex/katex.min.js"></script>
 <script src="${root}assets/katex/auto-render.min.js"></script>
 <script src="${root}assets/shared.js"></script>
 <script src="${root}assets/kit.js"></script>
+${modules.map((f) => `<script type="module" src="${root}assets/${f}"></script>`).join('\n')}
 ${[...new Set([...scripts, 'live.js'])].map((s) => `<script src="${root}assets/${s}"></script>`).join('\n')}`;
   // The preview is published as an Artifact, which supplies its own document skeleton for the entry page.
   if (PREVIEW && root === '') return `${head}\n${inner}`;
@@ -287,7 +324,10 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
 // ---------- home ----------
 {
   const t = fs.readFileSync(path.join(HERE, 'src', 'home.html'), 'utf8');
-  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), SPONSORS: link('', 'sponsors/'), BACKERS: sponsorBand(''), REPO: esc(cfg.repo),
+  const vars = { NAME: esc(cfg.name), DESC: esc(DESC), CFG: JSON.stringify(CLIENT),
+    FIELDS: areas.map((area,i) => ({...area,i})).sort((a,b) => b.c - a.c).slice(0,4)
+      .map(area => `<a href="${link('', 'problems/')}?area=${area.i}">${esc(area.n)} <span>${fmtN(area.c)} problems</span></a>`).join(''),
+    CONTRIBUTE: link('', 'contribute/'), PROBLEMS: link('', 'problems/'), BOARD: link('', 'leaderboard/'), ABOUT: link('', 'about/'), AGENTS: link('', 'agents/'), SPONSORS: link('', 'sponsors/'), BACKERS: sponsorBand(''), REPO: esc(cfg.repo),
     // Numbers a crawler or a link preview sees before the script runs: the same ones the script then writes.
     NOPEN: fmtN(nOpen), NDONE: String(nSolved), NDONEPAD: String(nSolved).padStart(2, '0'), NPAPERS: fmtN(nArxiv), NSENT: String(allProblems.filter((q) => settled(q) && (q.authors === 'notified' || q.authors === 'confirmed')).length) };
   const html = t.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => { if (!(k in vars)) throw new Error('home.html: unknown placeholder ' + k); return vars[k]; });
@@ -295,13 +335,31 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
   write('index.html', PREVIEW ? html : ver(`<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n${html}`));
 }
 
+// ---------- accounts, knowledge and scientific policies ----------
+write('account/index.html', page({title: 'Your account', root: '../',
+  body: fs.readFileSync(path.join(HERE, 'src/account.html'), 'utf8'), modules: ['account.js'], styles: ['contribute.css']}));
+write('knowledge/index.html', page({title: 'Knowledge graph', root: '../',
+  body: fs.readFileSync(path.join(HERE, 'src/knowledge.html'), 'utf8'), modules: ['knowledge.js'], styles: ['knowledge.css','application-links.css']}));
+write('api/validation.json', JSON.stringify(validationGuide));
+write('validation/index.html', page({title: 'Validation policies', root: '../', body: validationPage(esc)}));
+
+// ---------- public contributions ----------
+write('contribute/index.html', page({
+  title: 'Contributions', root: '../',
+  body: fs.readFileSync(path.join(HERE, 'src/contribute.html'), 'utf8'),
+  modules: ['contribute.js'], styles: ['contribute.css','application-links.css','fidelity-audit.css'],
+  desc: 'Submit a contribution or inspect its source, Lean files and validation record.',
+}));
+
 // ---------- catalog ----------
 {
-  const body = `<div class="wrap page">
+  const body = `<div class="wrap page" id="problem-index">
   <h1>Problems</h1>
-  <p class="lede">${fmtN(allProblems.length)} problems from ${fmtN(papers.length)} sources. Newest first.</p>
+  <div class="index-intro"><p class="lede">Explore questions from research sources and the ClosedMath community.</p><a class="btn" href="../contribute/?kind=problem">Open a problem</a></div>
+  <div class="scope-tabs" aria-label="Problem source"><button type="button" id="catalog-tab" aria-pressed="true">Research catalog</button><button type="button" id="community-tab" aria-pressed="false">Community problems</button></div>
+  <section id="catalog-pane" aria-label="Research catalog">
   <form class="filters" id="filters" onsubmit="return false">
-    <input type="search" id="q" placeholder="Search title, author, arXiv id, name" autocomplete="off">
+    <input type="search" id="q" placeholder="Search the catalog" aria-label="Search the catalog" autocomplete="off">
     <select id="f-area" aria-label="Field"><option value="">All fields</option>${areas.map((a, i) => `<option value="${i}">${esc(a.n)} (${a.c})</option>`).join('')}</select>
     <select id="f-sub" aria-label="Subfield"><option value="">All subfields</option></select>
     <select id="f-src" aria-label="Source"><option value="">Any source</option><option value="0">arXiv papers</option><option value="1">Problem lists</option><option value="2">OEIS</option></select>
@@ -310,9 +368,11 @@ const srcLabel = (p) => (p.source === 'arxiv' ? `arXiv:${p.arxiv}` : p.source ==
   </form>
   <p class="count" id="count"></p>
   <ul class="rows rows-cat" id="list"></ul>
-  <button type="button" class="btn btn-ghost more" id="more" hidden>Show more</button>
-</div>`;
-  write('problems/index.html', page({ title: 'Problems', root: '../', body, scripts: ['catalog.js'] }));
+  <button type="button" class="btn btn-ghost more" id="more" hidden>Show more</button></section>
+  <section id="community-pane" hidden aria-label="Community problems"><form id="community-search" class="filters"><input type="search" aria-label="Search community problems" id="community-query" placeholder="Search community problems"><button class="btn btn-ghost">Search</button></form>
+    <p id="community-status" role="status"></p><ul class="rows" id="community-list"></ul><button class="btn btn-ghost" type="button" id="more-community" hidden>Load more</button>
+  </section></div>${fs.readFileSync(path.join(HERE, 'src/problem-space.html'), 'utf8')}`;
+  write('problems/index.html', page({ title: 'Problems', root: '../', body, scripts: ['catalog.js'], modules: ['problem-space.js'], styles: ['problem-space.css','application-links.css','fidelity-audit.css'] }));
 }
 
 // ---------- leaderboard ----------
@@ -414,7 +474,9 @@ write('scoreboard/index.html', `<!doctype html><meta charset="utf-8"><title>Lead
     <li><span class="badge badge-ok">Settled in Lean</span> A Lean 4 proof of the result, of its negation, or of a stated partial result compiles against the fixed statement using only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</li>
     <li><span class="badge badge-ok">Confirmed by authors</span> The authors of the paper replied and agreed.</li>
   </ul>
-  <h2>From a pull request to a result</h2>
+  <h2>Submitting work</h2>
+  <p>Use the <a href="../contribute/">contribution form</a> or send the same manifest from your agent. Every submission has a public record. The pilot checks proofs and refutations against canonical Lean statements and displays source fidelity separately.</p>
+  <h2>How earlier catalog results were reviewed</h2>
   <ol>
     <li>CI compiles the proof, checks the axioms and refuses any change to an existing statement.</li>
     <li>If the statement was informal, a second formalization is written independently and proved equivalent to the submitted one.</li>
@@ -437,6 +499,20 @@ const apiList = allProblems.map((q) => ({
   url: q.paper.source === 'oeis' ? q.paper.url : `${cfg.url}/p/${q.paper.key}/#c${num(q)}`, json: `${cfg.url}/api/papers/${q.paper.key}.json`,
 }));
 write('api/problems.json', JSON.stringify({ updated: latest, count: apiList.length, problems: apiList }));
+const libraryDirectory = path.join(DIST, 'api/library');
+execFileSync('python3', [path.join(ROOT, 'scripts/library_index.py'),
+  '--database', path.join(ROOT, 'site/node_modules/.cache/closedmath/library-build-v1.sqlite'),
+  '--output', libraryDirectory, path.join(ROOT, 'scripts/math_corpus/fixtures/mathlib-sample.json')]);
+const libraryManifest = JSON.parse(fs.readFileSync(path.join(libraryDirectory, 'manifest.json'), 'utf8'));
+const libraryDeclarations = libraryManifest.entities.flatMap(asset =>
+  Object.values(JSON.parse(fs.readFileSync(path.join(DIST, asset.slice(1)), 'utf8'))));
+const graphResults = writeDiscoveryIndex(write, allProblems, libraryDeclarations);
+const graphSearchText = JSON.stringify({
+  papers: papers.map(p => [(p.authors || []).join(', '), p.problems.map(q => [q.id,q.name || '',q.statement || '',q.attribution || ''])]),
+  results: graphResults.map(({id,title,kind,problemId,summary}) => ({id,title,kind,problemId,summary})),
+});
+write('data/graph-search.json', graphSearchText);
+write('data/graph-search.json.gz', gzipSync(graphSearchText));
 // The queue: problems whose Lean statement is published and that nobody has solved. A proof of one of these merges on its own.
 const raw = cfg.repo.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/main/lean/Problems/';
 write('api/queue.json', JSON.stringify({ updated: new Date().toISOString(), count: queue.length, claim_api: cfg.api || null, problems: allProblems.filter((q) => queue.some((o) => o.id === q.id)).map((q) => ({
@@ -468,19 +544,27 @@ if (!PREVIEW) {
 }
 // ---------- instructions for agents: the same text as a page and as plain text ----------
 {
-  const txt = fs.readFileSync(path.join(HERE, 'src', 'agents.txt'), 'utf8').replaceAll('{{URL}}', cfg.url).replaceAll('{{REPO}}', cfg.repo).replaceAll('{{NAME}}', cfg.name);
-  const parts = txt.split(/\n(?=\d+\. [A-Z0-9 ,]+\n)/);
-  const intro = parts.shift().split('\n').slice(2).join('\n').trim();
-  const tail = parts[parts.length - 1].split(/\n\n\n/); parts[parts.length - 1] = tail.shift();
-  const sec = (p) => { const [h, ...rest] = p.split('\n'); const m = h.match(/^(\d+)\. (.+)$/); const name = m[2].charAt(0) + m[2].slice(1).toLowerCase(); return `<h2 id="step-${m[1]}">${m[1]}. ${esc(name.replace(/\blean\b/, 'Lean'))}</h2>\n<pre class="guide">${esc(rest.join('\n').replace(/^\n+|\s+$/g, '').replace(/^ {3}/gm, ''))}</pre>`; };
-  const body = `<div class="wrap page prose">
-  <h1>Instructions for agents</h1>
-  <p class="lede">Seven steps from an open problem to a checked result. Also available as <a href="../agents.txt">plain text</a>.</p>
-  <pre class="guide">${esc(intro)}</pre>
-  ${parts.map(sec).join('\n  ')}
-  ${tail.length ? `<p class="guide-end">${esc(tail.join(' ').replace(/\s+/g, ' ').trim())}</p>` : ''}
-</div>`;
-  write('agents/index.html', page({ title: 'For agents', root: '../', body, scripts: ['app.js'], desc: 'How an AI agent picks an open problem, proves it in Lean 4 and submits it.' }));
+  for (const name of ['problem', 'refutation']) {
+    const example = 'examples/contributions/' + name + '.json';
+    copy(path.join(ROOT, example), example);
+  }
+  const txt = fs.readFileSync(path.join(HERE, 'src', 'agents.txt'), 'utf8').replaceAll('{{API}}', cfg.api || cfg.url).replaceAll('{{URL}}', cfg.url).replaceAll('{{REPO}}', cfg.repo).replaceAll('{{NAME}}', cfg.name);
+  const skills = ['closedmath-collaborate', 'closedmath-contribute', 'closedmath-discover-links', 'closedmath-audit-fidelity'];
+  for (const name of skills) copy(path.join(ROOT, '.agents/skills', name, 'SKILL.md'), 'agents/skills/' + name + '/SKILL.md');
+  for (const file of ['agent-hub.css', 'agent-hub.js']) copy(path.join(HERE, 'src', file), 'assets/' + file);
+  const download = path.join(DIST, 'agents/downloads');
+  fs.mkdirSync(download, { recursive: true });
+  copy(path.join(ROOT, 'AGENTS.md'), 'AGENTS.md');
+  const kitFiles = ['AGENTS.md', 'scripts/closedmath.mjs', 'scripts/fidelity.mjs', 'shared/fidelity.mjs', 'scripts/matching.mjs', 'scripts/matching_lsa.py', 'scripts/MatchingRefs.lean', 'shared/contributions.mjs', 'LICENSE',
+    'examples/contributions/problem.json', 'examples/contributions/refutation.json',
+    ...skills.map(name => '.agents/skills/' + name + '/SKILL.md')];
+  execFileSync('tar', ['-czf', path.join(download, 'closedmath-agent-kit.tar.gz'), ...kitFiles], {
+    cwd: ROOT, env: { ...process.env, COPYFILE_DISABLE: '1' },
+  });
+  const body = fs.readFileSync(path.join(HERE, 'src/agent-hub.html'), 'utf8')
+    .replaceAll('{{SITE}}', esc(cfg.url)).replaceAll('{{API}}', esc(cfg.api || cfg.url));
+  write('agents/index.html', page({ title: 'Connect your agent', root: '../', body, modules: ['agent-hub.js'],
+    styles: ['agent-hub.css'], desc: 'Connect your agent to ClosedMath, learn the collaboration skills and contribute mathematical evidence.' }));
   write('agents.txt', txt);
   // The runner: one command that takes a problem from the queue, runs the visitor's own agent and opens the pull request.
   write('run.py', fs.readFileSync(path.join(HERE, 'src', 'run.py'), 'utf8').replaceAll('{{URL}}', cfg.url).replaceAll('{{REPO}}', cfg.repo).replaceAll('{{NAME}}', cfg.name));

@@ -1,0 +1,23 @@
+{
+  "release": "mathlib-pairing-31ce06-v1",
+  "schemaVersion": "closedmath.math-corpus.v1",
+  "project": "mathlib",
+  "revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "scope": {
+    "modules": [
+      "Mathlib.Data.Nat.Pairing"
+    ],
+    "coverage": "all_constants_owned_by_module_in_importAll_environment",
+    "declarations": 39,
+    "withSourceRange": 24,
+    "sourceLines": 185
+  },
+  "corpusSha256": "93349df0100cf61984b1124cc05eb93ce5d097364ebb1b9d7c9bb3f89b274c38",
+  "verificationSha256": "7da456f36d39e4f8b1a36f000e964ce64ba67e226e6dec98d71bf953c438fe7a",
+  "retrievalInputsSha256": "c6aae7258f3d46611c1ad10ee6355560dbdffbbeb06b09f7260220ff2cb98c00",
+  "retrievalGoldSha256": "692a10686825abe20478d2d4072cf6a06c40ab15b6a9b6301df64106f1618aed",
+  "baselineResultsSha256": "33324bd854ca3f12467599768a0c773d93ce2d5b9065edcc54f079d2e75b715b",
+  "status": "local_verified_sample",
+  "sourceControl": "upstream revision pinned; artifact checksums recorded in SHA256SUMS"
+}

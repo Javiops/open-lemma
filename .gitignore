@@ -11,3 +11,7 @@ prototypes/files.json
 .live/
 __pycache__/
 .dev.vars
+
+# Local runtime state, credentials and QA artifacts
+.demo/
+.wrangler/

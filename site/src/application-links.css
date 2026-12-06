@@ -1,0 +1,17 @@
+.application-panel { margin: 1.5rem 0; min-width: 0; }
+.application-panel p { overflow-wrap: anywhere; }
+.application-list { padding: 0; margin: .75rem 0; list-style: none; }
+.application-row { padding: 1rem 0; border-top: 1px solid var(--rule, #d0cfc8); }
+.application-row h3 { margin: .45rem 0; font-size: 1.12rem; }
+.application-row h3 a { text-decoration: underline; text-underline-offset: .15em; }
+.application-row p { margin: .38rem 0; }
+.application-row details { margin: .6rem 0 0; }
+.application-label { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 650; }
+.application-label::before { content: ''; width: 1.6rem; border-top: 2px solid currentColor; }
+.application-label.application-suggested::before { border-top-style: dashed; }
+.application-label.application-suggested { color: #805824; }
+.application-label.application-checked { color: #215841; }
+.application-row code { overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) {
+  .application-label { color: inherit; }
+}

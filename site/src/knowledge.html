@@ -1,0 +1,33 @@
+<div class="wrap page knowledge" id="atlas">
+  <header class="kg-head">
+    <div><h1>Knowledge graph</h1></div>
+    <div class="kg-head-meta"><p id="kg-coverage">Reading the catalog…</p><a href="../problems/?status=open">Open problems ↗</a></div>
+  </header>
+  <form id="kg-search" role="search">
+    <label for="kg-query">Search the atlas</label>
+    <div><input id="kg-query" type="search" placeholder="A theorem, question, symbol or identifier" autocomplete="off" spellcheck="false"><button type="submit">Search <span aria-hidden="true">↗</span></button></div>
+  </form>
+  <nav class="kg-modes" aria-label="Browse the atlas"><a id="mode-catalog" href="?">Mathematical areas</a><a id="mode-community" href="?view=community">Community work</a><a id="mode-library" href="?view=library">Lean declarations</a></nav>
+  <p id="kg-feedback" role="status" aria-live="polite"></p>
+  <div class="kg-work" aria-busy="true">
+    <div class="kg-record">
+      <nav id="kg-path" aria-label="Graph path"></nav>
+      <p class="kg-kicker" id="kg-record-kind"></p>
+      <h2 id="kg-heading">Opening the index…</h2><p id="kg-context"></p>
+      <div id="kg-actions"></div><div id="kg-evidence"></div>
+    </div>
+    <section class="kg-plot" aria-labelledby="kg-plot-heading">
+      <div class="kg-section-bar"><h3 id="kg-plot-heading">Relationship map</h3><span id="kg-plot-count"></span></div>
+      <div id="kg-drawing"></div><p id="kg-legend" class="kg-map-note"></p>
+    </section>
+    <section class="kg-register" aria-labelledby="kg-register-heading">
+      <div class="kg-section-bar"><h2 id="kg-register-heading">Browse the index</h2><span id="kg-counter"></span></div>
+      <nav id="kg-filters" aria-label="Filter results" hidden></nav>
+      <ul id="kg-list"></ul><div id="kg-pager"></div>
+    </section>
+    <section class="kg-edge-section" aria-labelledby="kg-edge-heading" hidden>
+      <div class="kg-section-bar"><h3 id="kg-edge-heading">Relationship evidence</h3></div><ul id="kg-edges"></ul>
+    </section>
+  </div>
+  <footer class="kg-foot"><a href="../validation/">How mathematical claims are checked ↗</a><a href="../contribute/?kind=problem">Open a question ↗</a></footer>
+</div>

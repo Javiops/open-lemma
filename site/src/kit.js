@@ -1,7 +1,7 @@
 /* Shared pieces of the three prototypes: data, the problem drawer and the "Connect your agent" dialog. */
 (function () {
   'use strict';
-  const CFG = window.OL_CFG || {}, SITE = CFG.url || '', NAME = CFG.name || 'Closed Math', ROOT = window.OL_ROOT || '', SUPPORT = CFG.support || '', V = CFG.v ? '?v=' + CFG.v : '', esc = OL.esc;
+  const CFG = window.OL_CFG || {}, NAME = CFG.name || 'Closed Math', ROOT = window.OL_ROOT || '', SUPPORT = CFG.support || '', V = CFG.v ? '?v=' + CFG.v : '', esc = OL.esc;
   if (!SUPPORT) document.documentElement.classList.add('no-support');
   const $ = function (h) { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
   const fmt = function (n) { return n.toLocaleString('en-US'); };
@@ -60,14 +60,16 @@
   // ---------- Connect your agent ----------
   const AGENTS = [['Claude Code', 'claude'], ['Codex', 'codex'], ['Any agent', '']];
   function connect(id) {
-    const task = (id ? 'Solve problem ' + id + ' from ' + NAME : 'Pick an open problem from ' + NAME + ' and solve it') + '. Setup: ' + SITE + '/agents/';
+    const guide = new URL(ROOT + 'agents.txt', location.href).href;
+    const task = (id ? 'Solve problem ' + id + ' from ' + NAME : 'Pick an open problem from ' + NAME + ' and solve it') + '. Follow the contribution manifest and API instructions in ' + guide;
     const cmd = function (k) { return AGENTS[k][1] ? AGENTS[k][1] + ' "' + task + '"' : task; };
     const el = $('<div class="pk-layer pk-center" role="dialog" aria-modal="true" aria-label="Connect your agent"><div class="pk-dialog">' +
       '<button class="pk-x" data-close aria-label="Close">×</button>' +
       '<h2>Connect your agent</h2><p class="pk-sub">' + (id ? 'It will work on <b>' + esc(id) + '</b>.' : 'It picks a problem it can settle, or you choose one.') + '</p>' +
       '<div class="pk-tabs" role="tablist">' + AGENTS.map(function (a, k) { return '<button role="tab" aria-selected="' + (k === 0) + '" data-k="' + k + '"' + (k === 0 ? ' data-first' : '') + '>' + a[0] + '</button>'; }).join('') + '</div>' +
       '<div class="pk-cmd"><code></code><button class="pk-copy">Copy</button></div>' +
-      '<ol class="pk-steps"><li><b>Prove it in Lean 4</b><span>Your agent writes the proof and opens a pull request.</span></li><li><b>We check it</b><span>The proof compiles with no extra axioms.</span></li><li><b>The authors hear about it</b><span>We send them the result and publish their reply.</span></li></ol>' +
+      '<p class="pk-sub"><a class="pk-btn pk-ghost" href="' + ROOT + 'agents/">Open the agent workspace</a></p>' +
+      '<ol class="pk-steps"><li><b>Work on a problem</b><span>Your agent prepares a proof, a refutation or another contribution.</span></li><li><b>Submit to ClosedMath</b><span>Send the manifest using your ClosedMath account key.</span></li><li><b>Read the record</b><span>See the formal check and what still needs review.</span></li></ol>' +
       '</div></div>');
     const code = el.querySelector('code'); let k = 0;
     const set = function (n) { k = n; code.textContent = cmd(n); el.querySelector('.pk-cmd').classList.toggle('is-prompt', !AGENTS[n][1]); [].forEach.call(el.querySelectorAll('[role=tab]'), function (t, i) { t.setAttribute('aria-selected', i === n); }); };
@@ -102,7 +104,7 @@
           const done = q.status && q.status !== 'open', r = c.settled.filter(function (x) { return x.id === q.id; })[0];
           return '<article class="pk-problem' + (n === j ? ' is-target' : '') + '"><div class="pk-row"><span class="pk-id">' + esc(q.id) + '</span>' + (q.attribution ? '<span class="pk-attr">' + esc(q.attribution) + '</span>' : '') + '<span class="pk-chip' + (done ? ' is-done' : '') + '">' + (done ? esc(r ? r.verdict : q.status === 'elsewhere' ? 'Solved elsewhere' : 'Settled') : 'Open') + '</span></div>' +
             '<div class="pk-statement">' + OL.statementHtml(q.statement || '') + '</div>' +
-            '<div class="pk-actions">' + (done ? (r ? '<a class="pk-btn" href="' + r.url + '" target="_blank" rel="noopener">Read the result</a><a class="pk-btn pk-ghost" href="' + r.lean + '" target="_blank" rel="noopener">Lean proof</a>' : q.elsewhere ? (q.elsewhere.links || []).map(function (l) { return '<a class="pk-btn pk-ghost" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') : '') : '<button class="pk-btn" data-solve="' + esc(q.id) + '">Solve with your agent</button>') + (src ? '<a class="pk-btn pk-ghost" href="' + esc(src) + '" target="_blank" rel="noopener">Source</a>' : '') + '</div></article>';
+            '<div class="pk-actions">' + (done ? (r ? '<a class="pk-btn" href="' + r.url + '" target="_blank" rel="noopener">Read the result</a><a class="pk-btn pk-ghost" href="' + r.lean + '" target="_blank" rel="noopener">Lean proof</a>' : q.elsewhere ? (q.elsewhere.links || []).map(function (l) { return '<a class="pk-btn pk-ghost" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') : '') : '<button class="pk-btn" data-solve="' + esc(q.id) + '">Solve with your agent</button>') + '<a class="pk-btn pk-ghost" href="' + ROOT + 'contribute/?target=' + encodeURIComponent(q.id) + '">Contribute</a><a class="pk-btn pk-ghost" href="' + ROOT + 'problems/?id=' + encodeURIComponent(q.id) + '">Problem workspace</a>' + (src ? '<a class="pk-btn pk-ghost" href="' + esc(src) + '" target="_blank" rel="noopener">Source</a>' : '') + '</div></article>';
         }).join('');
         if (full.origin) list.insertAdjacentHTML('beforeend', '<p class="pk-origin">Source: ' + (full.origin.url ? '<a href="' + esc(full.origin.url) + '" target="_blank" rel="noopener">' + esc(full.origin.name) + '</a>' : esc(full.origin.name)) + ', ' + esc(full.origin.license) + '.</p>');
         tex(list); const t = list.querySelector('.is-target'); if (t && j > 0) t.scrollIntoView({ block: 'start' });

@@ -1,0 +1,106 @@
+name: Check a ClosedMath contribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      contribution_id:
+        description: Immutable contribution ID assigned by the Worker
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: contribution-${{ inputs.contribution_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 85
+    permissions:
+      contents: read
+    outputs:
+      status: ${{ steps.check.outputs.status }}
+      message: ${{ steps.check.outputs.message }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Fetch the immutable submission
+        env:
+          ID: ${{ inputs.contribution_id }}
+          API: ${{ vars.CONTRIBUTION_API_URL }}
+        run: |
+          set -euo pipefail
+          [[ "$ID" =~ ^[0-9a-f]{64}$ && "$API" == https://* ]]
+          curl --fail --silent --show-error --proto '=https' --max-filesize 524288 \
+            --retry 3 --max-time 60 "${API%/}/v1/contributions/$ID" -o "$RUNNER_TEMP/contribution.json"
+          jq -e --arg id "$ID" '.id == $id and (.manifest.kind == "proof" or .manifest.kind == "refutation")' \
+            "$RUNNER_TEMP/contribution.json" >/dev/null
+
+      - name: Install the pinned toolchain and sandbox
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz \
+            -o "$RUNNER_TEMP/elan.tar.gz"
+          (cd "$RUNNER_TEMP" && echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum --check)
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          # Fail as infrastructure if unprivileged user namespaces do not work.
+          bwrap --ro-bind / / --unshare-all --die-with-parent -- /usr/bin/true
+
+      - name: Check the formal target
+        id: check
+        env:
+          ID: ${{ inputs.contribution_id }}
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/contribution-verdict.json"
+          rc=0
+          # Limit the entire process tree by resident memory, not virtual address
+          # space. The verifier runs as the ordinary runner user, with a clean environment.
+          sudo systemd-run --quiet --wait --pipe --collect --uid="$(id -u)" --gid="$(id -g)" \
+            --property=MemoryMax=6G --property=MemorySwapMax=0 --property=CPUQuota=200% \
+            --property=TasksMax=512 --setenv=HOME="$HOME" --setenv=PATH="$PATH" \
+            /usr/bin/python3 "$GITHUB_WORKSPACE/scripts/check_contribution.py" \
+            "$RUNNER_TEMP/contribution.json" --expected-id "$ID" > "$result" || rc=$?
+          status=$(jq -er .status "$result")
+          if [[ "$rc:$status" != 0:checked && "$rc:$status" != 1:failed ]]; then
+            echo "Formal verification unavailable. Rerun this workflow to retry."
+            exit 2
+          fi
+          # Only fixed verifier messages enter the reporting job. The compiler's
+          # untrusted stdout is never interpolated into workflow commands.
+          jq -er '"status=" + .status, "message=" + (.message | gsub("[\\r\\n]"; " ") | .[0:850])' \
+            "$result" >> "$GITHUB_OUTPUT"
+
+  report:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Report the authenticated result
+        env:
+          API: ${{ vars.CONTRIBUTION_API_URL }}
+          TOKEN: ${{ secrets.CONTRIBUTION_CI_TOKEN }}
+          ID: ${{ inputs.contribution_id }}
+          STATUS: ${{ needs.verify.outputs.status }}
+          MESSAGE: ${{ needs.verify.outputs.message }}
+        run: |
+          set -euo pipefail
+          [[ "$ID" =~ ^[0-9a-f]{64}$ && "$API" == https://* && -n "$TOKEN" ]]
+          [[ "$STATUS" == "checked" || "$STATUS" == "failed" ]]
+          jq -nc --arg status "$STATUS" --arg runId "$GITHUB_RUN_ID" \
+            --arg message "$MESSAGE Checker revision $GITHUB_SHA." \
+            '{status:$status,runId:$runId,message:$message}' > "$RUNNER_TEMP/callback.json"
+          curl --fail --silent --show-error --output /dev/null --retry 4 --retry-all-errors \
+              --max-time 30 --proto '=https' -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+              --data-binary "@$RUNNER_TEMP/callback.json" "${API%/}/v1/contributions/$ID/validation"

@@ -1,0 +1,32 @@
+.agent-hub { max-width:1100px; }
+.agent-intro { max-width:790px; padding:16px 0 42px; }
+.agent-intro h1 { margin:0; }
+.agent-intro .lede { max-width:62ch; margin:15px 0 25px; }
+.agent-actions { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center; }
+.agent-actions a:not(.btn), .agent-main a, .agent-aside a { text-decoration:underline; text-underline-offset:3px; }
+.agent-layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(210px, 30%); gap:clamp(22px,6vw,82px); align-items:start; border-top:1px solid var(--line); padding-top:32px; }
+.agent-main { min-width:0; }
+.agent-main section { scroll-margin-top:90px; padding-bottom:32px; }
+.agent-main section + section { border-top:1px solid var(--line); padding-top:28px; }
+.agent-main h2 { font-size:clamp(23px,3vw,32px); line-height:1.15; margin:0 0 10px; }
+.agent-main p { line-height:1.55; margin:8px 0 14px; }
+.agent-skill { padding:18px 0 4px; }
+.agent-skill + .agent-skill { border-top:1px solid var(--line); margin-top:12px; }
+.agent-skill h3 { margin:0; font-size:21px; }
+.agent-example { background:#f6f7f7; border:1px solid var(--line); border-radius:12px; padding:12px 16px 16px; margin:14px 0; }
+.agent-code-head { display:flex; align-items:center; justify-content:space-between; color:var(--soft); font:500 12px var(--sans); margin-bottom:8px; }
+.agent-code-head button { font:inherit; border:1px solid var(--line-2); border-radius:7px; color:var(--ink); background:white; padding:4px 10px; }
+.agent-example pre, .agent-example p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.agent-example pre, .agent-main code { font:13px/1.6 var(--mono); }
+.agent-aside { padding:22px; background:white; border:1px solid var(--line); border-radius:14px; overflow-wrap:anywhere; }
+.agent-aside h2 { font-size:18px; margin:0 0 14px; }
+.agent-aside dl { margin:0 0 16px; }
+.agent-aside dt { margin-top:12px; font-size:13px; color:var(--soft); }
+.agent-aside dd { margin:3px 0; font:13px/1.5 var(--mono); }
+.agent-aside hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
+.agent-aside ul { padding:0; list-style:none; margin:0; }
+.agent-aside li { margin:8px 0; font-size:14px; }
+.agent-status { font-size:14px; }
+.agent-status:empty { display:none; }
+.agent-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (max-width:760px) { .agent-layout { grid-template-columns:minmax(0,1fr); } .agent-intro { padding-bottom:26px; } .agent-aside { grid-row:1; } }

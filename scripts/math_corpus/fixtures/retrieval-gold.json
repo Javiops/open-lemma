@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "closedmath.retrieval-gold.v1",
+  "revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+  "labelMeaning": "observed direct constant occurrence in compiled proof Expr, target is a source-ranged theorem in same module",
+  "unobservedMeaning": "unlabelled; not a true negative for relevance, applicability, implication or provability",
+  "splitUnit": "query; development and heldout queries disjoint; target candidates shared",
+  "limitations": [
+    "Small single-module sample, no generalization estimate.",
+    "Proof choices bias observed edges; generated auxiliaries and external targets are excluded from this retrieval universe.",
+    "The source corpus is public and the corpus JSON contains labels: use only retrieval-inputs.json as model input; heldout is a local protocol, not a secrecy guarantee.",
+    "Do not optimize hyperparameters on heldout; freeze them using development only.",
+    "Recall@k measures recovery of observed edges, not mathematical usefulness or negative precision."
+  ],
+  "queries": [
+    {
+      "id": "152e6791565e291fd3cb",
+      "name": "iSup_unpair",
+      "split": "development",
+      "knownTargets": [
+        {
+          "id": "35f4cf04201b9495f6a3",
+          "name": "Nat.surjective_unpair"
+        }
+      ]
+    },
+    {
+      "id": "2de16a95617d7577c5f6",
+      "name": "Nat.unpair_add_le",
+      "split": "development",
+      "knownTargets": [
+        {
+          "id": "3e9be9385f00906b489c",
+          "name": "Nat.add_le_pair"
+        },
+        {
+          "id": "ee2518d92f0beb7332d9",
+          "name": "Nat.pair_unpair"
+        }
+      ]
+    },
+    {
+      "id": "3f62b39f74b3265bf7c2",
+      "name": "Set.iUnion_unpair",
+      "split": "development",
+      "knownTargets": [
+        {
+          "id": "152e6791565e291fd3cb",
+          "name": "iSup_unpair"
+        }
+      ]
+    },
+    {
+      "id": "7515cb9c5937bf8f7cf7",
+      "name": "Nat.left_le_pair",
+      "split": "development",
+      "knownTargets": [
+        {
+          "id": "e727dafc0e5b508027df",
+          "name": "Nat.unpair_left_le"
+        },
+        {
+          "id": "832fd3a582771057c33d",
+          "name": "Nat.unpair_pair"
+        }
+      ]
+    },
+    {
+      "id": "7de87b541edcb3b6f96a",
+      "name": "Nat.pair_eq_of_unpair_eq",
+      "split": "heldout",
+      "knownTargets": [
+        {
+          "id": "ee2518d92f0beb7332d9",
+          "name": "Nat.pair_unpair"
+        }
+      ]
+    },
+    {
+      "id": "7f7294f54040c3c953cf",
+      "name": "Set.iUnion_unpair_prod",
+      "split": "heldout",
+      "knownTargets": [
+        {
+          "id": "35f4cf04201b9495f6a3",
+          "name": "Nat.surjective_unpair"
+        }
+      ]
+    },
+    {
+      "id": "cac37dc88a87d52e295a",
+      "name": "Nat.unpair_right_le",
+      "split": "heldout",
+      "knownTargets": [
+        {
+          "id": "ee2518d92f0beb7332d9",
+          "name": "Nat.pair_unpair"
+        },
+        {
+          "id": "e26d24e539163f89fd99",
+          "name": "Nat.right_le_pair"
+        }
+      ]
+    },
+    {
+      "id": "e727dafc0e5b508027df",
+      "name": "Nat.unpair_left_le",
+      "split": "heldout",
+      "knownTargets": [
+        {
+          "id": "8d1f52125b14ce92b48a",
+          "name": "Nat.unpair_lt"
+        },
+        {
+          "id": "1fdd1d5eb29a7b30b671",
+          "name": "Nat.unpair_zero"
+        }
+      ]
+    }
+  ],
+  "recommendedMetrics": [
+    "micro recall@5 over observed edges",
+    "fraction of queries with at least one observed target@5",
+    "per-query recall and candidate count",
+    "report development/heldout separately and wall time; compare fixed lexical baseline"
+  ],
+  "counts": {
+    "candidates": 21,
+    "queries": 8,
+    "knownPairs": 12,
+    "developmentQueries": 4,
+    "heldoutQueries": 4,
+    "heldoutPairs": 6
+  }
+}

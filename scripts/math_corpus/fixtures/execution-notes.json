@@ -1,0 +1,32 @@
+{
+  "regenerationByteEquality": true,
+  "htmlUniqueDeclarationAnchors": 39,
+  "internalLinksResolve": true,
+  "failuresResolved": [
+    {
+      "stage": "official mathlib cache",
+      "reason": "operation not permitted writing the default user mathlib cache",
+      "resolution": "MATHLIB_CACHE_DIR=/private/tmp/closedmath-mathlib-cache; 474 downloaded/decompressed"
+    },
+    {
+      "stage": "rebuilt module inspection",
+      "reason": "partial first Mathlib root hid Sqrt.olean in next root",
+      "resolution": "overlay symlinks all unchanged sibling artifacts; newly rebuilt Pairing replaces only its files"
+    },
+    {
+      "stage": "controlled-case build",
+      "reason": "input file outside mathlib root directory",
+      "resolution": "compile ReferenceCases.lean from its own source directory"
+    },
+    {
+      "stage": "controlled numeral assumption",
+      "reason": "7 elaborates through Nat, OfNat.ofNat and instOfNatNat, so its body refs are not empty",
+      "resolution": "kept as elaboration case; added def typeUniverse : Type 1 := Type for a genuinely available body with no constant refs"
+    },
+    {
+      "stage": "controlled fixture identifier",
+      "reason": "universe is a reserved Lean keyword",
+      "resolution": "renamed identifier to typeUniverse; recompiled fixture"
+    }
+  ]
+}
