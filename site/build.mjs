@@ -202,6 +202,7 @@ for (let i = 0; i < papers.length; i += CHUNK) {
 }
 for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js']) copy(path.join(HERE, 'src', f), `assets/${f}`);
 const K = path.join(HERE, 'node_modules', 'katex', 'dist');
+copy(path.join(HERE, 'src', 'og.png'), 'assets/og.png');
 copy(path.join(K, 'katex.min.css'), 'assets/katex/katex.min.css');
 copy(path.join(K, 'katex.min.js'), 'assets/katex/katex.min.js');
 copy(path.join(K, 'contrib', 'auto-render.min.js'), 'assets/katex/auto-render.min.js');
@@ -237,6 +238,17 @@ function page({ title, root, body, scripts = [], cls = '', desc }) {
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="${esc(desc || DESC)}">
 ${ICON}
+<meta property="og:title" content="${esc(full.replace(/\$/g, ''))}">
+<meta property="og:description" content="${esc(desc || DESC)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Closed Math">
+<meta property="og:image" content="https://closedmath.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(full.replace(/\$/g, ''))}">
+<meta name="twitter:description" content="${esc(desc || DESC)}">
+<meta name="twitter:image" content="https://closedmath.com/assets/og.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
