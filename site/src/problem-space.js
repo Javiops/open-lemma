@@ -1,3 +1,4 @@
+import {canonicalStatement, mountAudit} from './fidelity-audit.js';
 import { applicationHref, loadMatchEntity, mountApplications } from './application-links.js';
 const $ = id => document.getElementById(id);
 const esc = window.OL.esc;
@@ -244,6 +245,13 @@ async function workspace(id) {
   try {
     show(await call(path, undefined, true));
     work(true);
+    const auditRoot = $('fidelity-audit');
+    const prepareAudit = async () => {
+      const statement = state.origin === 'catalog' ? await canonicalStatement(state.id) : null;
+      mountAudit(auditRoot, {targetId:state.id, question:state.summary, source:state.source?.quote,
+        lean:statement?.content, token});
+    };
+    prepareAudit().catch(error => { auditRoot.hidden=false; auditRoot.textContent=error.message; });
     if (state.origin !== 'catalog' || !['verified','confirmed','solved'].includes(state.catalogStatus)) {
       mountApplications($('question-applications'), {id:state.id, side:'problem'});
     }

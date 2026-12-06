@@ -10,8 +10,9 @@ from urllib.parse import urlsplit
 
 DIST = Path(__file__).resolve().parent / "dist"
 IDENTIFIER = r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}"
-READ = re.compile(rf"/v1/(?:library(?:/lean-[a-f0-9]{{64}})?|matches(?:/[a-f0-9-]{{36}})?|match-entities(?:/[a-zA-Z0-9][a-zA-Z0-9._-]{{0,159}})?|contributions(?:/[a-f0-9]{{64}})?|problems(?:/{IDENTIFIER}(?:/activity)?)?|work|graph|accounts/me)")
-WRITE = re.compile(rf"/v1/(?:matches|contributions|accounts(?:/rotate)?|problems/{IDENTIFIER}/(?:vote|follow|participation|relations))")
+AUDIT_JOB = r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}"
+READ = re.compile(rf"/v1/(?:fidelity/(?:key|jobs/{AUDIT_JOB}|receipts(?:/[a-f0-9]{{64}})?)|library(?:/lean-[a-f0-9]{{64}})?|matches(?:/[a-f0-9-]{{36}})?|match-entities(?:/[a-zA-Z0-9][a-zA-Z0-9._-]{{0,159}})?|contributions(?:/[a-f0-9]{{64}})?|problems(?:/{IDENTIFIER}(?:/activity)?)?|work|graph|accounts/me)")
+WRITE = re.compile(rf"/v1/(?:fidelity/jobs(?:/{AUDIT_JOB}/receipt)?|matches|contributions|accounts(?:/rotate)?|problems/{IDENTIFIER}/(?:vote|follow|participation|relations))")
 MAX_BODY = 256 * 1024
 
 

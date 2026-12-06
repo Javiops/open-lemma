@@ -3,6 +3,7 @@ import { access, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { fidelityCommand, fidelityUsage } from './fidelity.mjs';
 import { matchingCommand, matchingUsage } from './matching.mjs';
 import { CONTRIBUTION_KINDS, validateManifest } from '../shared/contributions.mjs';
 
@@ -23,6 +24,8 @@ Collaborate using CLOSEDMATH_TOKEN
   follow|unfollow|vote|unvote <problem-id>
 
 ${matchingUsage}
+
+${fidelityUsage}
 
 Submit a full manifest
   check <manifest.json> [--lean]
@@ -64,7 +67,7 @@ function problemUrl(problemId) {
   return route(SITE, '/problems/', { id: problemId }).href;
 }
 
-async function request(path, { base = API, query, body, authenticated = false } = {}) {
+async function request(path, { base = API, query, body, authenticated = false, idempotencyKey } = {}) {
   const url = route(base, path, query);
   const headers = { Accept: 'application/json' };
   const options = { headers, redirect: 'error', signal: AbortSignal.timeout(30000) };
@@ -75,6 +78,10 @@ async function request(path, { base = API, query, body, authenticated = false } 
       throw new Error('Use HTTPS for authenticated requests outside localhost.');
     }
     headers.Authorization = 'Bearer ' + token;
+  }
+  if (idempotencyKey !== undefined) {
+    if (!/^[a-zA-Z0-9._-]{1,128}$/.test(idempotencyKey)) throw new Error('Use a short alphanumeric request ID.');
+    headers['Idempotency-Key'] = idempotencyKey;
   }
   if (body !== undefined) {
     options.method = 'POST';
@@ -169,6 +176,9 @@ async function collaborate(command, args) {
 }
 
 async function run(command, args) {
+  if (['audit-start','audit-unavailable','audit-job','audit','audit-submit','audit-receipt','audits'].includes(command)) {
+    return fidelityCommand(command,args,{request,api:API});
+  }
   if (['search','library','matches','match','match-entity','match-suggest','match-submit','lean-refs','match-lean'].includes(command)) {
     return matchingCommand(command,args,{request,site:SITE});
   }

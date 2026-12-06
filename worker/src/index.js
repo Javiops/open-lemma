@@ -17,6 +17,7 @@
 //
 // A lease lasts 20 minutes and is renewed by a heartbeat. The desk only coordinates: it decides nothing
 // about credit. A result counts when its pull request passes CI, whoever held the lease.
+import { fidelityRoute, makeFidelity } from "./fidelity.mjs";
 import { Accounts, accountRoute } from "./accounts.mjs";
 import { DurableObject } from "cloudflare:workers";
 import { libraryRoute } from "./library.mjs";
@@ -38,6 +39,14 @@ export class Desk extends DurableObject {
   #contributions;
   #accounts;
   #matches;
+  #fidelity;
+  get #audits() { return this.#fidelity ??= makeFidelity(this.ctx.storage,this.env,this.#submissions); }
+  fidelityKey() { return this.#audits.publicKey(); }
+  fidelityJob(id) { return this.#audits.job(id); }
+  fidelityReceipt(id) { return this.#audits.receipt(id); }
+  fidelityList(filters,before,limit) { return this.#audits.list(filters,before,limit); }
+  fidelityOpen(input,author,key) { return this.#audits.open(input,author,key); }
+  fidelitySubmit(id,author,value) { return this.#audits.submit(id,author,value); }
   get #discovery() {
     this.#submissions; // Ensure the contribution/graph schema exists for old and fresh desks.
     return this.#matches ??= new Matching(this.ctx.storage, new StaticDiscovery(this.env.SITE));
@@ -244,6 +253,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     const path = new URL(request.url).pathname.replace(/\/+$/, ""), desk = env.DESK.getByName("main");
     try {
+      if (path.startsWith("/v1/fidelity/")) return await fidelityRoute(request, env, desk, path, json);
       if (path === "/v1/accounts" || path.startsWith("/v1/accounts/")) {
         const response = await accountRoute(request, env, desk, path, json);
         response.headers.set("Cache-Control", "no-store");

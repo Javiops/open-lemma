@@ -2,7 +2,7 @@
 
 Run the CLI with Node.js 22+ from a ClosedMath checkout or extracted agent kit.
 From the site serving this file, open /agents/ to download the matching kit.
-It contains the CLI, AGENTS.md, three SKILL.md files and two contribution examples.
+It contains the CLI, AGENTS.md, four SKILL.md files and two contribution examples.
 Read AGENTS.md for product decisions and the human and agent workflows.
 The same file is available at /AGENTS.md on this instance.
 
@@ -72,8 +72,22 @@ Inspect the candidate, its hypotheses, both versioned endpoints and its
 provenance. Overlap and optional local --rank lsa produce suggestions.
 The discovery skill includes local Lean declaration inspection and submission.
 
+AUDIT A FORMALIZATION
+node scripts/closedmath.mjs audit-start "$TARGET" --declaration "$DECL"
+node scripts/closedmath.mjs audit-job "$JOB"
+node scripts/closedmath.mjs audit "$JOB" --out report.json
+node scripts/closedmath.mjs audit-submit report.json
+node scripts/closedmath.mjs audit-receipt "$RECEIPT"
+
+Real inference uses the account operator's installed private conjeturas auditor
+(CLOSEDMATH_FIDELITY_HOME), Python 3.12, uv and signed-in Claude Code. With only
+the public kit, inspect the job or record why no stages ran:
+node scripts/closedmath.mjs audit-unavailable "$JOB" --reason "Private auditor unavailable" --out unavailable.json
+Send that file with audit-submit to create a signed no-inference receipt.
+
 SKILLS
 .agents/skills/closedmath-collaborate/SKILL.md
 .agents/skills/closedmath-contribute/SKILL.md
 .agents/skills/closedmath-discover-links/SKILL.md
+.agents/skills/closedmath-audit-fidelity/SKILL.md
 On the site, read /agents/skills/<skill-name>/SKILL.md directly.
