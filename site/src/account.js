@@ -2,18 +2,24 @@ import {getSessionHandle, getSessionToken, saveSession, forgetSession} from './a
 const $ = id => document.getElementById(id);
 const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const api = new URL('/v1/accounts', local ? location.origin : window.OL_CFG.api || location.origin);
+function returnLink() {
+  const next = new URLSearchParams(location.search).get('returnTo');
+  if (!next) return null;
+  try {
+    const url = new URL(next, location.origin);
+    if (url.origin !== location.origin) return null;
+    const contribution = new URL('../contribute/', location.href).pathname;
+    const problems = new URL('../problems/', location.href).pathname;
+    if (url.pathname === contribution && url.hash === '#publish') return {url, publishing:true};
+    if ([problems, contribution].includes(url.pathname) && url.hash === '#fidelity-audit') return {url, publishing:false};
+  } catch { /* Invalid return link. */ }
+  return null;
+}
 function render() {
   const name = getSessionHandle();
-  const next = new URLSearchParams(location.search).get('returnTo');
-  if (next) {
-    try {
-      const url = new URL(next, location.origin);
-      if (url.origin === location.origin && ['/problems/','/contribute/'].includes(url.pathname) && url.hash === '#fidelity-audit') {
-        $('return-to-audit').href = url.href;
-        $('return-to-audit').hidden = !name;
-      }
-    } catch { /* Invalid return link. */ }
-  }
+  const next = returnLink(), back = $('return-to-audit');
+  back.hidden = !name || !next;
+  if (next) { back.href = next.url.href; back.textContent = next.publishing ? 'Return to your draft' : 'Return to the audit'; }
   $('visitor').hidden = Boolean(name);
   $('member').hidden = !name;
   $('signed-as').textContent = name;
@@ -43,13 +49,16 @@ function on(id, event, task) {
 }
 on('signup','submit',async () => {
   const {handle, token} = await request('', 'POST', {handle:$('handle').value.trim()});
-  saveSession(handle,token); render(); $('credentials').open = true;
+  saveSession(handle,token); render();
+  const next = returnLink(); if (next?.publishing) { location.replace(next.url.href); return; }
+  $('credentials').open = true;
   $('account-message').textContent = 'Account created. Save your access key before closing this tab.';
 });
 on('login','submit',async () => {
   const token = $('account-key').value.trim();
   const {handle} = await request('/me','GET',undefined,token);
   saveSession(handle,token); $('account-key').value=''; render();
+  const next = returnLink(); if (next?.publishing) location.replace(next.url.href);
 });
 on('rotate','click',async () => {
   if (!window.confirm('Replace this access key? Agents using the old key will need the new one.')) return;
