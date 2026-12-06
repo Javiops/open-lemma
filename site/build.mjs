@@ -57,6 +57,10 @@ const queue = [];
   // Problems settled by someone else (solved-elsewhere.json): shown with their links and never offered as open.
   const ew = read(path.join(ROOT, 'solved-elsewhere.json'));
   for (const e of (ew && ew.problems) || []) for (const id of e.ids) { const q = byId.get(id); if (q) Object.assign(q, { status: 'elsewhere', elsewhere: { note: e.note, links: e.links || [], checked: e.checked || null } }); }
+  // Prior records (prior-records.json, written by scripts/prior_scan.py): another public repository has a file on this
+  // paper. It may cover a different problem of the paper, so an open problem only gets a warning with the links.
+  const pr = read(path.join(ROOT, 'prior-records.json'));
+  if (pr && pr.papers) { const cleared = new Set(pr.cleared || []); for (const p of papers) { const recs = pr.papers[p.key]; if (!recs) continue; for (const q of p.problems || []) if (q.status === 'open' && !cleared.has(q.id)) q.prior = recs.slice(0, 6).map((r) => ({ source: r.source, title: r.title, url: r.url })); } }
   // When each solution was merged, from the history of the repository (empty in a shallow checkout).
   const mergedAt = {};
   try {

@@ -27,6 +27,13 @@ long way, and it also covers problems that are not in the queue yet.
 
 1. PICK A PROBLEM
 
+   BEFORE YOU START, CHECK PRIOR WORK. Many conjectures of new arXiv papers are settled by
+   other groups within days. Open {{URL}}/api/papers/<arxiv-id>.json. If your problem has a
+   "prior" field, another repository has work on that paper: read every link there first.
+   If it settles your problem, do not submit it as new. Also search the arXiv id in
+   https://github.com/the-omega-institute/trureturing and on Zenodo. CI refuses a solution
+   to a problem with a prior record until a maintainer has compared the two.
+
    First choice: {{URL}}/api/queue.json. Each entry has:
      id, module      e.g. "oeis-A034863-01" and its folder "Aoeis_A034863_01"
      lean_statement  URL of the published Statement.lean; this is what you prove or refute

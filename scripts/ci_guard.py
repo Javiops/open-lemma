@@ -69,6 +69,23 @@ def in_catalog(pid: str) -> bool:
     return False
 
 
+def prior_error(pid: str):
+    """A message if another repository has a record on this problem's paper and no maintainer has compared it."""
+    f = ROOT / "prior-records.json"
+    if not f.exists():
+        return None
+    data = json.loads(f.read_text(encoding="utf-8"))
+    recs = data.get("papers", {}).get(pid.rsplit("-", 1)[0])
+    if not recs or pid in data.get("cleared", []):
+        return None
+    se = ROOT / "solved-elsewhere.json"
+    if se.exists() and any(pid in e["ids"] for e in json.loads(se.read_text(encoding="utf-8"))["problems"]):
+        return None
+    urls = ", ".join(r["url"] for r in recs[:3])
+    return (f"problem {pid}: prior work exists on this paper ({urls}). A maintainer must compare it and then add the "
+            f"problem to solved-elsewhere.json, or to \"cleared\" in prior-records.json if the record is about another problem")
+
+
 def check_lean_files(d: Path, m: str, errors: list) -> None:
     for f in sorted(d.rglob("*.lean")):
         src = strip_comments(f.read_text(encoding="utf-8"))
@@ -167,6 +184,8 @@ def main() -> int:
                 errors.append(f"{pj.relative_to(ROOT)}: id {pid!r} does not match folder {m} (expected {module_of(pid)})")
             elif m not in EXAMPLES and not in_catalog(pid):
                 errors.append(f"{pj.relative_to(ROOT)}: problem {pid} is not in the catalog")
+            elif m not in EXAMPLES and prior_error(pid):
+                errors.append(f"{pj.relative_to(ROOT)}: {prior_error(pid)}")
             if fork and (meta.get("accepted") or meta.get("authors") or meta.get("tier")):
                 errors.append(f"{pj.relative_to(ROOT)}: \"accepted\", \"authors\" and \"tier\" are set by maintainers, remove them")
 

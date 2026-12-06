@@ -202,6 +202,27 @@
      "url": "https://github.com/Javiops/conjeturas-resultados/tree/main/results/maki-subtraction-games-minimum-element"
     }
    ]
+  },
+  {
+   "ids": [
+    "2609.38243-01"
+   ],
+   "checked": "2026-12-06",
+   "note": "Proved first by the Omega Institute (trureturing): their Lean proof of Conjecture 4.7 for every n ≥ 3 was committed on 1 October 2026, two days after the paper appeared. Xm3Ga submitted an independent Lean proof here on 6 December 2026 (pull request 26); it compiles with the standard axioms. We read their statement and compared the commit dates; we did not rebuild their proof.",
+   "links": [
+    {
+     "label": "Lean proof by the Omega Institute (trureturing), 1 October 2026",
+     "url": "https://github.com/the-omega-institute/trureturing/blob/main/D5/S3/TotalVariation/IndependentConvolutionL1Minimum.lean"
+    },
+    {
+     "label": "Their preregistration (issue 11735)",
+     "url": "https://github.com/the-omega-institute/trureturing/issues/11735"
+    },
+    {
+     "label": "Pull request 26 (Xm3Ga)",
+     "url": "https://github.com/Javiops/open-lemma/pull/26"
+    }
+   ]
   }
  ]
 }
