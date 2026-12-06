@@ -81,6 +81,8 @@ test("recover a failed dispatch, suppress concurrent duplicate requests, authent
   let dispatches = 0, release, begun;
   const running = new Promise(resolve => { begun = resolve; });
   const call = fixture(t, ci, async (url, init) => {
+    // workerd at the pilot compatibility date supports manual redirect handling.
+    assert.equal(init.redirect, "manual");
     dispatches++;
     assert.equal(url, "https://api.github.com/repos/test/project/actions/workflows/contribution.yml/dispatches");
     const { ref, inputs } = JSON.parse(init.body);
