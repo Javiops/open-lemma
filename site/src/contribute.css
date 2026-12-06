@@ -64,3 +64,45 @@
 .review-editor form { max-width: 70ch; }
 .review-editor form .btn { margin-top: 12px; }
 @media (max-width: 740px) { .compare-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* The public writing desk shares the paper and ink of the audit record. */
+.contrib.is-composing {--paper:#f6f2e7;--ink-blue:#282e73;--rule:#b6b0a1;max-width:930px}
+.is-composing .contrib-heading {border-bottom:0;margin-bottom:20px}
+.is-composing #page-title {font:400 clamp(40px,6vw,68px)/1.04 Georgia,serif;letter-spacing:-.05em}
+.is-composing #page-intro {margin:9px 0 15px;font-size:17px}
+.is-composing .contrib-heading nav {border-bottom:1px solid var(--rule)}
+.is-composing .contrib-heading nav a[aria-current] {border-color:var(--ink-blue);color:var(--ink-blue)}
+.publish-sheet {background:var(--paper);border-top:4px solid var(--ink-blue);color:#24231f;padding:clamp(18px,4vw,36px);min-width:0}
+.is-composing .publish-type {display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:16px}
+.is-composing .publish-type label,.is-composing #target-caption {color:var(--ink-blue);font:600 12px/1.35 var(--mono);letter-spacing:.035em;margin:0}
+.is-composing .publish-type select {width:auto;max-width:100%;margin:0}
+.is-composing :is(input:not([type=file]),select,textarea) {border:1px solid #827f74;border-radius:2px;background:#fffefa;line-height:1.45;font-size:16px}
+.is-composing .publish-main {max-width:690px;margin:24px auto 0}
+.is-composing .publish-main legend {font:400 clamp(25px,3vw,34px)/1.2 Georgia,serif;color:#26231e;margin:0}
+.is-composing .publish-main fieldset {margin-bottom:20px}
+.is-composing .publish-main label {margin-top:16px}
+.publish-extra,.publish-policy {border-top:1px solid var(--rule);padding:12px 0}
+.publish-extra summary,.publish-policy summary,.publish-context summary {cursor:pointer;font-size:14px;font-weight:600;color:var(--ink-blue)}
+.publish-extra[open]>.field-note,.publish-extra[open]>#preview,.publish-policy[open]>*+* {margin-top:10px}
+.publish-policy {border-top:none;margin:0 2px;color:var(--muted)}
+.publish-policy a,.publish-author a,.publish-context a {color:var(--ink-blue);text-decoration:underline;text-underline-offset:3px}
+.publish-submit {border-top:2px solid var(--ink-blue);padding-top:16px;margin-top:8px}
+.is-composing .btn {border-radius:2px;background:var(--ink-blue);color:white;min-height:44px}
+.is-composing .btn-ghost {background:transparent;color:var(--ink-blue);border:1px solid var(--ink-blue)}
+.publish-author {font-size:14px}.is-composing #submit {margin:10px 0 0}
+.publish-context {border-bottom:1px solid var(--rule);padding:16px 0}
+#target-selected {display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+#target-link {overflow-wrap:anywhere;font-weight:600}
+.is-composing .text-btn {color:var(--ink-blue);margin:0;padding:5px 0}
+.publish-context #manual-target {margin-top:8px}.publish-options {display:grid;max-height:300px;overflow:auto}
+.publish-options button {display:block;text-align:left;background:#fffefa;border:0;border-bottom:1px solid var(--rule);padding:9px;color:var(--ink-blue);min-width:0}
+.publish-options button:is(:hover,:focus-visible) {background:#e8e4da}
+.publish-options :is(strong,small){display:block;overflow-wrap:anywhere}
+.is-composing :is(button,input,textarea,select,summary,a):focus-visible {outline:3px solid #aa3516;outline-offset:3px}
+.publish-sheet .file-editor {background:#e9e5db;border-radius:0}
+.publish-sheet .file-editor textarea {font:13px/1.5 var(--mono)}
+.is-composing .field-note,.is-composing small {color:#514e45}
+.publish-confirmation {border-block:2px solid #282e73;background:#f6f2e7;padding:18px 22px;margin-bottom:22px;overflow-wrap:anywhere}
+.publish-confirmation h2 {font:400 28px/1.1 Georgia,serif}
+.publish-confirmation .file-actions a {color:#282e73;text-decoration:underline}
+@media (max-width:600px){.is-composing .publish-type {gap:6px}.is-composing .publish-type select {width:100%}.is-composing #page-intro {font-size:15px}.is-composing .contrib-heading nav {gap:12px;font-size:13px}.publish-sheet {padding:16px}.is-composing #submit {width:100%}}
