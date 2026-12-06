@@ -49,10 +49,12 @@
     if (p.status === 'verified') b.push(['ok', 'Settled in Lean', 'A Lean 4 proof of the result compiles against the fixed statement with only the standard axioms.']);
     else if (p.status === 'confirmed') b.push(['ok', 'Confirmed by authors', 'Lean-verified and confirmed by the authors of the paper.']);
     else if (p.status === 'review') b.push(['open', '🟡 Lean proof, cross-check pending', 'A Lean proof compiles. The second formalization of the statement or the prior-work search is not finished.']);
+    else if (p.status === 'partial') b.push(['open', '🔵 Partial result in Lean', 'A Lean proof of part of the problem compiles. The problem itself is still open.']);
     else if (p.status === 'candidate') b.push(['open', p.tier === 'script' ? '🟢 Counterexample confirmed by script' : '⬜ Checked by agents only', p.tier === 'script' ? 'An independent script with exact arithmetic confirms the counterexample. No Lean proof yet.' : 'Reviewed by agents. Not checked by Lean or by an independent script.']);
     else if (p.status === 'elsewhere') b.push(['quiet', 'Solved elsewhere', 'Settled by someone else. The links are below.']);
     else b.push(['open', 'Open', 'No verified solution on record here.']);
     if (p.formal === 'double') b.push(['quiet', 'Formalized twice', 'Two independent Lean formalizations of the statement, proved equivalent.']);
+    else if (p.formal === 'reviewed') b.push(['quiet', 'Statement reviewed', 'A maintainer compared the Lean statement with the paper by hand. Not yet cross-checked by a second formalization.']);
     else if (p.formal === 'single') b.push(['quiet', 'Lean statement', 'A Lean statement exists, written once. Not yet cross-checked by a second formalization.']);
     else b.push(['warn', 'Informal statement only', 'Transcribed from the paper by an agent. Not yet formalized in Lean. Check it against the paper.']);
     if (p.status === 'elsewhere') { /* the note below says who settled it */ } else if (p.novelty !== 'clear') b.push(['warn', 'Novelty unchecked', 'No prior-work search has been completed. It may already be solved somewhere.']);
@@ -65,11 +67,11 @@
   // One problem, as shown on a paper page and in the side panel.
   function problemHtml(p, cfg, opts) {
     opts = opts || {};
-    const solved = p.status === 'verified' || p.status === 'confirmed', claimed = solved || p.status === 'review' || p.status === 'candidate';
+    const solved = p.status === 'verified' || p.status === 'confirmed', partial = p.status === 'partial', claimed = solved || p.status === 'review' || p.status === 'candidate';
     let h = `<article class="problem${opts.focus ? ' is-focus' : ''}" id="c${p.id.split('-').pop()}">`;
     h += `<header class="problem-head"><h3><span class="pid">${esc(p.id)}</span> ${esc(problemName(p))}</h3><div class="badges">${badges(p)}</div></header>`;
-    if (claimed) {
-      h += `<div class="outcome"><strong>${esc(p.outcome || 'Settled')}</strong><span>by ${esc(p.solver || 'unknown')}${p.agent ? ' with ' + esc(p.agent) : ''}, authors ${p.authors === 'confirmed' ? 'confirmed' : p.authors === 'notified' ? 'notified, awaiting reply' : 'not yet notified'}</span><span class="links">${p.result_url ? `<a href="${esc(p.result_url)}">Write-up</a>` : ''}${p.lean_url ? `<a href="${esc(p.lean_url)}">Lean files</a>` : ''}</span></div>`;
+    if (claimed || partial) {
+      h += `<div class="outcome"><strong>${esc(p.outcome || (partial ? 'Partial result' : 'Settled'))}</strong><span>by ${esc(p.solver || 'unknown')}${p.agent ? ' with ' + esc(p.agent) : ''}, authors ${p.authors === 'confirmed' ? 'confirmed' : p.authors === 'notified' ? 'notified, awaiting reply' : 'not yet notified'}</span><span class="links">${p.result_url ? `<a href="${esc(p.result_url)}">Write-up</a>` : ''}${p.lean_url ? `<a href="${esc(p.lean_url)}">Lean files</a>` : ''}</span></div>`;
     }
     if (p.status === 'elsewhere' && p.elsewhere) h += `<div class="outcome"><strong>Solved elsewhere</strong><span>${esc(p.elsewhere.note)}</span><span class="links">${(p.elsewhere.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</span></div>`;
     h += `<div class="statement">${statementHtml(p.statement)}</div>`;

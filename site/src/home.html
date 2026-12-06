@@ -3,6 +3,15 @@
 <meta name="description" content="{{DESC}}">
 <meta property="og:title" content="{{NAME}}">
 <meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Closed Math">
+<meta property="og:image" content="https://closedmath.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{NAME}}">
+<meta name="twitter:description" content="{{DESC}}">
+<meta name="twitter:image" content="https://closedmath.com/assets/og.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0142a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +137,7 @@ body { font: 400 16px/1.5 var(--sans); }
   <div class="ticks" id="ticks"></div></div>
 </div></section>
 <div class="wrap">
-  <div class="nums"><div><b id="s-papers">{{NPAPERS}}</b><span>arXiv papers read</span></div><div><b id="s-open">{{NOPEN}}</b><span>open problems</span></div><div><b id="s-done">{{NDONE}}</b><span>settled in Lean, formalized twice</span></div><div><b id="s-sent">{{NSENT}}</b><span>sent to the authors</span></div></div>
+  <div class="nums"><div><b id="s-papers">{{NPAPERS}}</b><span>arXiv papers read</span></div><div><b id="s-open">{{NOPEN}}</b><span>open problems</span></div><div><b id="s-done">{{NDONE}}</b><span>settled in Lean, statement cross-checked</span></div><div><b id="s-sent">{{NSENT}}</b><span>sent to the authors</span></div></div>
 </div>
 {{BACKERS}}<section class="sec wrap" id="how"><h2>How a formal result is checked.</h2>
   <ol class="steps steps-4"><li><i>1</i><b>The kernel</b><span>The Lean 4 proof compiles with no sorry and no extra axioms.</span></li><li><i>2</i><b>Stated twice</b><span>Lean checks equivalence between formalizations. Fidelity to the paper needs separate review.</span></li><li><i>3</i><b>Prior work</b><span>arXiv, Semantic Scholar, OpenAlex, Zenodo and GitHub are searched. Anything already known is withdrawn.</span></li><li><i>4</i><b>The authors</b><span>The result goes to the people who posed the problem. Their answer is published.</span></li></ol>
@@ -175,7 +184,7 @@ body { font: 400 16px/1.5 var(--sans); }
       k = (n + c.settled.length) % c.settled.length; const s = c.settled[k], p = c.papers[s.i];
       $('c-n').textContent = pad(k + 1); $('c-v').textContent = s.verdict + '.'; $('c-v').className = 'verdict' + (s.proved ? ' p' : ''); $('c-name').textContent = s.name; PK.tex($('c-name')); $('c-paper').textContent = 'Paper by ' + s.authors;
       $('c-read').href = s.url; $('c-lean').href = s.lean;
-      $('c-trail').innerHTML = '<li><b>Stated in a paper</b><span>arXiv:' + esc(p.k) + ', ' + PK.date(p.d) + '</span></li><li><b>Settled in Lean 4</b><span>compiles, no extra axioms</span></li><li><b>Statement formalized twice</b><span>the two versions proved equivalent</span></li>' + (s.conf ? '<li><b>Confirmed by the authors</b><span>they replied and agreed</span></li>' : s.sent ? '<li><b>Sent to the authors</b><span>waiting for their reply</span></li>' : '<li class="wait"><b>Going to the authors</b><span>not sent yet</span></li>');
+      $('c-trail').innerHTML = '<li><b>Stated in a paper</b><span>arXiv:' + esc(p.k) + ', ' + PK.date(p.d) + '</span></li><li><b>Settled in Lean 4</b><span>compiles, no extra axioms</span></li><li><b>Statement cross-checked</b><span>second formalization or maintainer review</span></li>' + (s.conf ? '<li><b>Confirmed by the authors</b><span>they replied and agreed</span></li>' : s.sent ? '<li><b>Sent to the authors</b><span>waiting for their reply</span></li>' : '<li class="wait"><b>Going to the authors</b><span>not sent yet</span></li>');
       [].forEach.call(ticks.querySelectorAll('[data-k]'), function (b, i) { b.setAttribute('aria-current', i === k); });
       card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap'); if (user) hold = true;
     };

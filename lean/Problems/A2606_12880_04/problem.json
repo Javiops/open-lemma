@@ -1,7 +1,7 @@
 {
   "id": "2606.12880-04",
   "kind": "disproved",
-  "summary": "Disproved: for k = 6 (also 9 and 12, all in Lean) there are 2k+2 points of (Z/kZ)^2 meeting every column, row, diagonal and anti-diagonal at least twice. The bound is sharp: for every k divisible by 3 such a set has at least 2k+2 points (card_lower_bound, Pólya's argument).",
+  "summary": "The counterexample is prior work: D. Mariscal Fernández published a 14-point set for k = 6 on 30 November 2026 (Zenodo), and AtTheGallows submitted one here on 3 December 2026 (pull request 4). This Lean file, of 5 December, also gives sets for k = 9 and 12 and proves that the bound is sharp: for every k divisible by 3 such a set has at least 2k+2 points (card_lower_bound, Pólya's argument).",
   "solver": "Xm3Ga",
   "agent": "Claude Code (Anthropic)"
 }

@@ -2,12 +2,205 @@
  "_about": "Problems in the catalog that someone else has settled. The build shows them as solved elsewhere, with these links, and stops offering them as open. Kept outside catalog/ so that re-imports do not overwrite it.",
  "problems": [
   {
-   "ids": ["2605.02731-01", "fc-arxiv-2605-02731-deancycles-01", "fc-arxiv-2605-02731-deancycles-02"],
+   "ids": [
+    "2605.02731-01",
+    "fc-arxiv-2605-02731-deancycles-01",
+    "fc-arxiv-2605-02731-deancycles-02"
+   ],
    "checked": "2026-12-03",
    "note": "The case k = 5, the last open case, was settled in 2026 by others. A Lean 4 proof was published on GitHub in July 2026; its README says it was written with GPT-5.6, and its CI passes. A separate computer-assisted proof by E. Botsford was published on Zenodo in August 2026. Neither proof is refereed yet. We did not rebuild the Lean proof ourselves.",
    "links": [
-    { "label": "Lean proof (pkchv/dean-conjecture)", "url": "https://github.com/pkchv/dean-conjecture" },
-    { "label": "Proof by E. Botsford (Zenodo)", "url": "https://zenodo.org/records/22182448" }
+    {
+     "label": "Lean proof (pkchv/dean-conjecture)",
+     "url": "https://github.com/pkchv/dean-conjecture"
+    },
+    {
+     "label": "Proof by E. Botsford (Zenodo)",
+     "url": "https://zenodo.org/records/22182448"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2606.12880-05"
+   ],
+   "checked": "2026-12-06",
+   "note": "Ku's Conjecture 5.6 was refuted by the Omega Institute (trureturing) at k = 3, d = 3: every configuration on the ordinary 3 x 3 x 3 board has at most 8 occupied cells, and the conjectured equality needs 9. Their Lean 4 proof is in their repository; the report dates it to 29 October 2026. AtTheGallows reported the earlier work here (issue 11) and gives a refinement: the exact maximum is 6. We read the Lean statement of the refutation but did not rebuild either proof ourselves.",
+   "links": [
+    {
+     "label": "Refutation (trureturing, issue 23487)",
+     "url": "https://github.com/the-omega-institute/trureturing/issues/23487"
+    },
+    {
+     "label": "Lean proof (trureturing, pull request 23522)",
+     "url": "https://github.com/the-omega-institute/trureturing/pull/23522"
+    },
+    {
+     "label": "Refinement by AtTheGallows: exact maximum 6",
+     "url": "https://github.com/AtTheGallows/open-lemma/tree/531d0d5609b915c80ad02dafc88dd78b20bda68b/research/ku-three-cube"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2606.12880-03"
+   ],
+   "checked": "2026-12-06",
+   "note": "Ku's Conjecture 5.3 is covered by earlier work. In September 2002 K. F. Pettersen showed that a set with exactly m points on every row, column and wrapped diagonal (both directions) of the n x n torus exists only if gcd(n,6) divides m. With m = 2 this rules out every multiple of 3. AtTheGallows reported it here (issue 6) and mucoucah formalized it in Lean 4 before the proof in this repository was merged. The Lean files here are an independent check of the same square-sum argument, with a second formalization of the statement proved equivalent. Ku's paper states that Conjecture 5.3 is equivalent to its Conjecture 5.1.",
+   "links": [
+    {
+     "label": "Pettersen, 2002 (rec.puzzles archive)",
+     "url": "https://www.rec-puzzles.org/competition/games/chess/modular.queens.html"
+    },
+    {
+     "label": "Lean proof by mucoucah",
+     "url": "https://github.com/mucoucah/verified-lemmas/blob/main/Lemmas/Ours/Ku.lean"
+    },
+    {
+     "label": "Independent Lean check in this repository",
+     "url": "https://github.com/Javiops/open-lemma/tree/main/lean/Problems/A2606_12880_03"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2608.21351-04"
+   ],
+   "checked": "2026-12-06",
+   "note": "Settled by Umesh Shankar, arXiv:2608.30002 (v1 30 August 2026). Corollary 4.2 there states that for every k ≥ 1, c_3^k(213,312) = c_3^k(132,231) = c_3^k(123,321) = 4 C_k, which contains the catalogue statement. mucoucah reported it here (issue 10) and formalized the argument in Lean 4. We read the corollary in the paper; we did not rebuild the Lean proof.",
+   "links": [
+    {
+     "label": "Shankar, arXiv:2608.30002",
+     "url": "https://arxiv.org/abs/2608.30002v2"
+    },
+    {
+     "label": "Lean proof by mucoucah",
+     "url": "https://github.com/mucoucah/verified-lemmas/blob/main/Lemmas/Ours/LaudoneFull.lean"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2612.00880-01"
+   ],
+   "checked": "2026-12-06",
+   "note": "Reported by AtTheGallows (issue 7): a full counting argument for every n ≥ 3 and a Lean formalization were merged in userfypp/loose-ends on 2 December 2026. The Omega Institute repository also holds a file on this conjecture. We did not check the proofs.",
+   "links": [
+    {
+     "label": "Counting argument (userfypp/loose-ends, pull request 7)",
+     "url": "https://github.com/userfypp/loose-ends/pull/7"
+    },
+    {
+     "label": "Lean formalization (userfypp/loose-ends, pull request 11)",
+     "url": "https://github.com/userfypp/loose-ends/pull/11"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2611.05623-02"
+   ],
+   "checked": "2026-12-06",
+   "note": "Reported by AtTheGallows (issue 7): the Omega Institute (trureturing) published a proof and verification report on 26 November 2026 that gives the sharp common power of two for all eight residue classes of k. Their file numbers the conjecture 6.1. We confirmed that their repository holds the Lean files; we did not check the proof.",
+   "links": [
+    {
+     "label": "Proof and verification report (trureturing)",
+     "url": "https://github.com/the-omega-institute/trureturing/issues/34438#issuecomment-7188591856"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2611.22824-02"
+   ],
+   "checked": "2026-12-06",
+   "note": "Reported by AtTheGallows (issue 7): the Omega Institute (trureturing) has a counterexample to Conjecture 1.7, built from six mutually adjacent vertices with private leaves, with Lean references. We confirmed that their repository holds the refutation; we did not check it.",
+   "links": [
+    {
+     "label": "Counterexample and Lean references (trureturing)",
+     "url": "https://www.trureturing.org/research/gan-tan-huang-2026-conjecture-1-7/"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2611.38934-02"
+   ],
+   "checked": "2026-12-06",
+   "note": "Reported by AtTheGallows (issue 7): the first clause of Conjecture 10.3 is covered by an argument of the Omega Institute (trureturing), and the second clause, including n = 23 and every n ≥ 25, by a manuscript and code of 1 December 2026 (vexpaer/justsomepaper). We did not check either.",
+   "links": [
+    {
+     "label": "First clause (trureturing, issue 38039)",
+     "url": "https://github.com/the-omega-institute/trureturing/issues/38039"
+    },
+    {
+     "label": "Second clause (vexpaer/justsomepaper)",
+     "url": "https://github.com/vexpaer/justsomepaper/commit/d77fbcddee408b7aee7e6823ee8a7e6c874b49b4"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2612.00029-03"
+   ],
+   "checked": "2026-12-06",
+   "note": "Reported by AtTheGallows (issue 7): the Omega Institute (trureturing) published a proof of Conjecture 51 that uses an st-numbering. We confirmed that their repository holds a Lean file for it; we did not check the proof.",
+   "links": [
+    {
+     "label": "Proof (trureturing, issue 38222)",
+     "url": "https://github.com/the-omega-institute/trureturing/issues/38222"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2611.38356-01"
+   ],
+   "checked": "2026-12-06",
+   "note": "Reported by AtTheGallows (issue 7): the Omega Institute (trureturing) committed a proof of Conjecture 1.4 on 2 December 2026. We confirmed that their repository holds a file on it; we did not check the proof.",
+   "links": [
+    {
+     "label": "Proof (trureturing, commit of 2 December 2026)",
+     "url": "https://github.com/the-omega-institute/trureturing/commit/e667f7e3586146953e6ca916f5b0d75bc2478a58"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2606.12880-04"
+   ],
+   "checked": "2026-12-06",
+   "note": "Disproved before our Lean file. D. Mariscal Fernández published a counterexample for k = 6 with 14 points on 30 November 2026 (Proposition 11 of his preprint; we read it). AtTheGallows submitted a Lean counterexample for k = 6 here on 3 December 2026 (pull request 4; it compiles). The Lean file in this repository is from 5 December and adds the sharp lower bound 2k+2.",
+   "links": [
+    {
+     "label": "Mariscal Fernández, Zenodo, 30 November 2026",
+     "url": "https://doi.org/10.5281/zenodo.24672602"
+    },
+    {
+     "label": "Pull request 4 (AtTheGallows)",
+     "url": "https://github.com/Javiops/open-lemma/pull/4"
+    },
+    {
+     "label": "Lean file in this repository",
+     "url": "https://github.com/Javiops/open-lemma/tree/main/lean/Problems/A2606_12880_04"
+    }
+   ]
+  },
+  {
+   "ids": [
+    "2612.03786-01"
+   ],
+   "checked": "2026-12-06",
+   "note": "Disproved first by the Omega Institute (trureturing): their Lean refutation of Maki's Conjecture 4.2 was committed on 3 December 2026 at 10:31 UTC. Our own refutation was published the same day at 15:35 UTC, five hours later. We compared the commit dates; we did not rebuild their proof.",
+   "links": [
+    {
+     "label": "Refutation by the Omega Institute (trureturing, pull request 39028)",
+     "url": "https://github.com/the-omega-institute/trureturing/pull/39028"
+    },
+    {
+     "label": "Our refutation, five hours later",
+     "url": "https://github.com/Javiops/conjeturas-resultados/tree/main/results/maki-subtraction-games-minimum-element"
+    }
    ]
   }
  ]
