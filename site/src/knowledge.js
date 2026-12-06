@@ -7,9 +7,12 @@ const childPages = new Map(), hydrated = new Set(), searches = new Map();
 const applicationEntities = new Map(), applicationPages = new Map();
 const libraryNodes = new Map(), libraryEdges = new Map(), libraryDetails = new Map(); let libraryCursor, libraryMeta;
 const limit = 8;
+const relationGroup=e=>e.library?e.library.type:e.application?(e.application.status==='verified'?'verified':'suggested'):e.status==='checked'?'verified':'recorded';
+const groupNames={all:'All relations',type_ref:'Type references',value_ref:'Body references',body_ref:'Body references',suggested:'Suggested',verified:'Checked',recorded:'Recorded'};
 let cursor = null, loading = false, graphError = '', applicationError = '', generation = 0;
 const read = async url => {
-  const r = await fetch(url, {cache:'no-store'});
+  const endpoint=new URL(url,location.href);
+  const r = await fetch(endpoint,{cache:endpoint.pathname.includes('/v1/')?'no-store':'default'});
   if (!r.ok) throw Error('Could not load ' + new URL(url, location).pathname + ' (HTTP ' + r.status + ').');
   return r.json();
 };
@@ -17,6 +20,10 @@ const url = state => '?' + new URLSearchParams(state);
 const canonical = id => id.replace(/^A(\d{4})_(\d{5})_(\d{2})$/, '$1.$2-$3');
 const label = id => catalog.get(id)?.title || titles.get(id) || id;
 const text = (tag, value) => {const e=document.createElement(tag);e.textContent=value;return e;};
+function typeset(node) {
+  if(!/\$|\\\(|\\\[/.test(node.textContent))return;
+  window.renderMathInElement?.(node,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false,trust:false,maxExpand:300,maxSize:10});
+}
 function link(title, href) { const a=text('a',title); a.href=href; return a; }
 function addTo(map,key,value) { if(!map.has(key)) map.set(key,[]); map.get(key).push(value); }
 function entry(name, state, detail='', community=false, inbound=false) {return {name,href:url(state),detail,community,inbound,id:state.id};}
@@ -81,93 +88,195 @@ async function loadLibraryNode(id, more=false) {
 }
 
 function svgTag(name,attrs={}) {
-  const e=document.createElementNS('http://www.w3.org/2000/svg',name);
-  for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
-  return e;
+  const shape=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,value);
+  return shape;
 }
-function wrapTitle(value, width) {
-  const words=String(value).split(/\s+/); let line='', lines=[];
-  for(const word of words) {if((line+' '+word).trim().length>width && line){lines.push(line);line='';}line+=(line?' ':'')+word;}
-  if(line) lines.push(line);
-  return lines.slice(0,2).map((v,i)=>v.length>width || (i===1 && lines.length>2) ? v.slice(0,width-1)+'…' : v);
-}
-function scene(title) {
-  const s=svgTag('svg',{viewBox:'0 0 720 470',role:'group','aria-label':title});
-  const defs=svgTag('defs');
-  for(const [id,color] of [['declared','#b04459'],['checked','#207453'],['application-open','#805824'],['application-filled','#215841'],['observed','#325f96']]) {
-    const marker=svgTag('marker',{id:'kg-'+id,viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});
-    marker.append(svgTag('path',{d:'M0 0L10 5L0 10Z',fill:id==='application-open'?'white':color,stroke:color,'stroke-width':id==='application-open'?1.5:0}));defs.append(marker);
-  }
-  s.append(defs);return s;
-}
-function card(s,name,pos,n,selected=false) {
-  const g=n?svgTag('a',{href:n.href,'aria-label':name+(n.detail?', '+n.detail:'')}):svgTag('g');
-  const w=190;
-  g.append(svgTag('rect',{x:pos.x-w/2,y:pos.y-28,width:w,height:56,rx:11,fill:selected?'#17171b':'#fff',stroke:n?.community?'#c44458':'#c6c8cf'}));
-  const lines=wrapTitle(name,24);
-  for(const [i,line] of lines.entries()) {
-    const t=svgTag('text',{x:pos.x,y:pos.y+(lines.length===1?4:-3)+i*15,'text-anchor':'middle',fill:selected?'white':'#242429','font-size':'12','font-family':'Inter,system-ui,sans-serif'});
-    t.textContent=line;g.append(t);
-  }
-  const tooltip=svgTag('title');tooltip.textContent=name+(n?.detail?' · '+n.detail:'');g.append(tooltip);s.append(g);
-}
-function drawClassification(title,neighbors) {
-  const s=scene('Catalog classification: '+title), mid={x:360,y:232};
-  const cards=[];
-  neighbors.forEach((n,i)=>{
-    const right=i%2===1, pos={x:right?605:115,y:55+Math.floor(i/2)*118};
-    // Catalog hierarchy is an undirected classification, never mathematical implication.
-    s.append(svgTag('line',{x1:mid.x+(right?95:-95),y1:mid.y,x2:pos.x+(right?-95:95),y2:pos.y,stroke:'#c6c8cf','stroke-width':1.4}));cards.push([n,pos]);
-  });
-  cards.forEach(([n,pos])=>card(s,n.name,pos,n));card(s,title,mid,null,true);$('kg-drawing').replaceChildren(s);
+function edgeKind(e) {
+  if(e.application)return e.application.status==='verified'?'Checked application':'Suggested application';
+  if(e.library)return e.library.type==='type_ref'?'Reference in theorem type':'Reference in declaration body';
+  if(e.type==='subproblem_of')return 'Branch of question';
+  if(e.status==='checked')return 'Checked formal result';
+  return e.type.replaceAll('_',' ')+' · recorded';
 }
 function edgeDescription(e) {
   if(e.application)return applicationLabel(e.application);
-  if(e.library)return 'Observed '+(e.library.type==='type_ref'?'type':'body')+' reference · '+e.library.sourceId+' @ '+e.library.sourceRevision+' · direct compiled reference, not implication';
-  return (e.status==='checked'?'Formal receipt · ':'Declared · ')+e.type.replaceAll('_',' ')+' · '+(e.status||'unknown');
+  if(e.library)return 'The compiled '+(e.library.type==='type_ref'?'type':'body')+' directly mentions this declaration.';
+  return (e.status==='checked'?'Formal checker record':'Recorded contribution or relation')+' · '+e.type.replaceAll('_',' ')+(e.author?' · '+e.author:'');
 }
-function drawTopology(nodes, focus) {
-  const s=scene('Actual directed community connections'), positions=new Map();
-  // Each rectangle is an actual node. No synthetic community hub.
-  nodes.forEach((n,i)=>positions.set(n.id,{x:125+(i%3)*235,y:75+Math.floor(i/3)*153}));
-  const shown=[];
-  for(const e of [...events.values(),...libraryEdges.values()]) {
-    const a=positions.get(e.from), b=positions.get(e.to);
-    if(!a || !b || e.from===e.to)continue;
-    const dx=b.x-a.x,dy=b.y-a.y, scale=Math.min(95/(Math.abs(dx)||1),28/(Math.abs(dy)||1));
-    const sx=a.x+dx*scale,sy=a.y+dy*scale,tx=b.x-dx*scale,ty=b.y-dy*scale;
-    const checked=e.status==='checked', app=e.application?applicationStyle(e.application):null, color=app?.color||(e.library?'#325f96':checked?'#207453':'#b04459');
-    const path=svgTag('path',{d:`M${sx} ${sy} Q${(sx+tx)/2+dy*.12} ${(sy+ty)/2-dx*.12} ${tx} ${ty}`,fill:'none',stroke:color,'stroke-width':1.8,'stroke-dasharray':app?.dasharray||((checked||e.library)?'':'5 3'),'marker-end':`url(#kg-${app?('application-'+(app.marker==='open'?'open':'filled')):e.library?'observed':checked?'checked':'declared'})`,'data-from':e.from,'data-to':e.to,'data-status':e.status,'data-kind':e.type});
-    if(e.type==='related_to')path.removeAttribute('marker-end');
-    if(e.type==='equivalent_to')path.setAttribute('marker-start',`url(#kg-${checked?'checked':'declared'})`);
-    const tip=svgTag('title');tip.textContent=label(e.from)+' → '+label(e.to)+' · '+edgeDescription(e);path.append(tip);s.append(path);shown.push(e);
+function edgeInk(e) {
+  if(!e)return {color:'#989689',dash:'',end:false};
+  if(e.application)return {color:e.application.status==='verified'?'#216347':'#9b481d',dash:e.application.status==='verified'?'':'4 4',end:true};
+  return {color:e.library?'#282e73':e.status==='checked'?'#216347':'#665d51',dash:e.library||e.status==='checked'?'':'3 3',end:e.type!=='related_to'};
+}
+function wordLines(value,width) {
+  const chunks=String(value).replace(/([._])/g,'$1\u200b').split(/\s+|(?<=\u200b)/).filter(Boolean);
+  const lines=[];let line='';
+  for(const chunk of chunks){
+    const word=chunk.replaceAll('\u200b','');
+    const space=line&&!/[._]$/.test(line)?' ':'';
+    if(line && (line+space+word).length>width){lines.push(line);line='';}
+    line+=line&&!/[._]$/.test(line)?' '+word:word;
   }
-  nodes.forEach(n=>card(s,label(n.id),positions.get(n.id),n,n.id===focus));
-  $('kg-drawing').replaceChildren(s);
-  $('kg-edges').replaceChildren(...shown.map(e=>{
-    const li=text('li','');li.append(link(label(e.from),url({id:e.from})),document.createTextNode(e.type==='related_to'?' — ':e.type==='equivalent_to'?' ↔ ':' → '),link(label(e.to),url({id:e.to})),text('small',edgeDescription(e)));return li;
-  }));
-  if(!shown.length)$('kg-edges').append(text('li','No edges between the nodes on this page. Isolated nodes remain visible. Inspect a node to see its complete neighborhood.'));
+  if(line)lines.push(line);
+  return lines.slice(0,2).map((v,i)=>v.length>width||i===1&&lines.length>2?v.slice(0,width-1)+'…':v);
+}
+function graphNode(svg,x,y,node,selected,width) {
+  const g=node.href?svgTag('a',{href:node.href,'aria-label':node.name}):svgTag('g');
+  const tip=svgTag('title');tip.textContent=node.name;g.append(tip);
+  g.append(svgTag('rect',{x:x-3.5,y:y-3.5,width:7,height:7,fill:selected?'#b64925':'#282e73'}));
+  const label=svgTag('text',{x:x+2,y:y+17,'font-size':12.5,'font-weight':selected?'700':'550',fill:'#211f19','font-family':'system-ui,sans-serif'});
+  for(const [i,t] of wordLines(node.name,width).entries()){
+    const span=svgTag('tspan',{x:x+2,dy:i?15:0});span.textContent=t;label.append(span);
+  }
+  g.append(label);svg.append(g);
+}
+function renderMap(anchor,neighbors,classification=false) {
+  const root=$('kg-drawing');root.replaceChildren();
+  $('kg-plot-count').textContent=neighbors.length+' shown';
+  if(!neighbors.length){root.append(Object.assign(text('p',classification?'No subdivisions in this view.':'No directly connected nodes on this page.'),{className:'kg-map-empty'}));$('kg-legend').textContent='';return;}
+  const narrow=window.innerWidth<900,W=narrow?346:460,H=neighbors.length*66+53;
+  const x1=14,x2=narrow?173:225,y1=21+Math.floor((neighbors.length-1)*33);
+  const svg=svgTag('svg',{viewBox:'0 0 '+W+' '+H,role:'group','aria-label':(classification?'Classification of ':'Connections of ')+anchor.name});
+  const defs=svgTag('defs');svg.append(defs);
+  neighbors.forEach((neighbor,index)=>{
+    const y=20+index*66,e=neighbor.edge,style=edgeInk(e),trunk=x2-24-(index%3)*7;
+    const points='M'+(x1+6)+' '+y1+' H'+trunk+' V'+y+' H'+(x2-7);
+    const line=svgTag('path',{d:points,fill:'none',stroke:style.color,'stroke-width':1.5,'stroke-dasharray':style.dash});
+    if(e){
+      for(const [k,v] of Object.entries({from:e.from,to:e.to,status:e.status||'observed',kind:e.type}))line.setAttribute('data-'+k,v);
+      const marker=svgTag('marker',{id:'kg-marker-'+index,viewBox:'0 0 8 8',refX:'7',refY:'4',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'});
+      marker.append(svgTag('path',{d:'M1 1L7 4L1 7',fill:'none',stroke:style.color,'stroke-width':1.7}));defs.append(marker);
+      const end=e.from===anchor.id?'marker-end':'marker-start';
+      if(style.end)line.setAttribute(end,'url(#kg-marker-'+index+')');
+      if(e.type==='equivalent_to')line.setAttribute(end==='marker-end'?'marker-start':'marker-end','url(#kg-marker-'+index+')');
+      const tip=svgTag('title');tip.textContent=label(e.from)+' → '+label(e.to)+' · '+edgeKind(e);line.append(tip);
+    }
+    if(e){
+      const a=svgTag('a',{href:'#kg-edge-'+e.id,'aria-label':'Inspect '+edgeKind(e)+' from '+label(e.from)+' to '+label(e.to)});
+      const hit=line.cloneNode(false);hit.removeAttribute('marker-end');hit.removeAttribute('marker-start');hit.removeAttribute('data-from');hit.removeAttribute('data-to');hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width','12');a.append(hit,line);svg.append(a);
+    }else svg.append(line);
+  });
+  graphNode(svg,x1,y1,anchor,true,narrow?18:24);
+  neighbors.forEach((n,i)=>graphNode(svg,x2,20+i*66,n,false,narrow?22:29));
+  root.append(svg);
+  const legend=$('kg-legend');legend.replaceChildren();
+  if(classification){legend.textContent='Lines group catalog entries by area or field.';return;}
+  const labels={observed:'Observed Lean reference',suggested:'Suggested application',checked:'Checked relation or result',recorded:'Recorded relationship'};
+  const categories=new Set(neighbors.map(({edge})=>edge.library?'observed':edge.application?(edge.application.status==='verified'?'checked':'suggested'):edge.status==='checked'?'checked':'recorded'));
+  for(const category of categories){const item=text('span',labels[category]);item.dataset.ink=category;legend.append(item);}
+  legend.append(text('span','Arrowheads point to the referenced record.'));
+}
+function drawClassification(title,neighbors) {
+  renderMap({name:title},neighbors.slice(0,5),true);
+}
+function evidenceRow(e) {
+  const li=text('li',''),box=text('details',''),summary=text('summary','');
+  summary.append(text('span',edgeKind(e)+' · '),text('span',label(e.from)+(e.type==='related_to'?' — ':e.type==='equivalent_to'?' ↔ ':' → ')+label(e.to)));
+  box.id='kg-edge-'+e.id;
+  typeset(summary);box.append(summary,text('p',edgeDescription(e)));
+  if(e.application){
+    for(const [which,entity] of [['Result',e.application.result],['Question',e.application.question]])box.append(text('p',which+' edition · '+entity.version));
+    for(const ev of e.application.evidence||[])if(ev.certificateSha256)box.append(text('p','Certificate SHA-256 · '+ev.certificateSha256));
+    box.append(link('Read result evidence',applicationHref(e.application.result,'result')));
+  }else if(e.library){box.append(text('p','Source · '+e.library.sourceId+' @ '+e.library.sourceRevision));
+    if(e.library.fromVersion)box.append(text('p','Referencing declaration edition · '+e.library.fromVersion));
+    if(e.library.toVersion)box.append(text('p','Referenced declaration edition · '+e.library.toVersion));}
+  else if(e.author)box.append(text('p','Recorded by '+e.author));
+  const peers=text('p','');peers.append(link('Open source node',nodeHref(e.from)),document.createTextNode(' · '),link('Open target node',nodeHref(e.to)));box.append(peers);
+  li.append(box);return li;
+}
+function nodeHref(id) {
+  const current=new URLSearchParams(location.search),next={id};
+  for(const k of ['q','domain'])if(current.get(k))next[k]=current.get(k);
+  return url(next);
+}
+function drawTopology(nodes, focus,group='all') {
+  const ids=new Set(nodes.map(n=>n.id));
+  const within=[...events.values(),...libraryEdges.values()].filter(e=>e.from!==e.to && ids.has(e.from)&&ids.has(e.to) && (!focus||e.from===focus||e.to===focus) && (group==='all'||relationGroup(e)===group));
+  const center=focus || within[0]?.from || nodes[0]?.id;
+  const adjacent=within.filter(e=>e.from===center||e.to===center);
+  const seen=new Set(),neighbors=[];
+  for(const e of adjacent){
+    const other=e.from===center?e.to:e.from;
+    if(seen.has(other))continue;
+    seen.add(other);neighbors.push({id:other,name:label(other),href:nodeHref(other),edge:e});
+  }
+  renderMap({id:center,name:label(center)||'Index'},neighbors.slice(0,5));
+  const ledger=$('kg-edges');ledger.replaceChildren(...within.map(evidenceRow));
+  document.querySelector('.kg-edge-section').hidden=!within.length;
 }
 function pagerButton(name, fn) { const b=text('button',name);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};$('kg-pager').append(b); }
 function setPage(n) {const u=new URL(location);u.searchParams.set('page',n);history.pushState(null,'',u);return render();}
+function resultRow(item) {
+  const li=text('li',''),a=link('',item.id?nodeHref(item.id):item.href);
+  const title=text('span',item.name||label(item.id));title.className='kg-item-title';typeset(title);
+  const kind=text('span',item.kind || (item.id?'Indexed node':'Classification'));kind.className='kg-kind';
+  const meta=text('span',item.detail || '');meta.className='kg-row-meta';
+  const go=text('span','↗');go.setAttribute('aria-hidden','true');go.className='kg-go';
+  a.append(kind,title);if(item.detail)a.append(meta);a.append(go);li.append(a);
+  if(item.edge){
+    const inspect=link('Inspect relation','#kg-edge-'+item.edge.id);
+    inspect.className='kg-row-inspect';inspect.setAttribute('aria-label','Inspect relationship with '+item.name);
+    li.append(inspect);
+  }
+  return li;
+}
+function filters(state) {
+  const bar=$('kg-filters');bar.replaceChildren();
+  for(const [key,name] of [['all','Everything'],['library','Lean declarations'],['catalog','Catalog questions'],['community','Community']]){
+    const a=link(name,url({q:state.get('q'),...(key==='all'?{}:{domain:key})}));
+    a.setAttribute('aria-current',String(key===(state.get('domain')||'all')));bar.append(a);
+  }
+}
 async function show(title, info, entries, actions, crumbs, state, more, topology=false, focus=null) {
-  const max=Math.max(0,Math.ceil(entries.length/limit)-1), page=Math.min(max,Math.max(0,Number(state.get('page'))||0));
+  const stamp=generation,search=Boolean(state.get('q')&&!focus),libraryIndex=!search&&!focus&&state.get('view')==='library',mode=search?'search':focus?'node':libraryIndex?'index':'browse';
+  const group=focus?(state.get('relation')||'all'):'all';
+  const allEntries=entries;
+  if(focus && group!=='all')entries=entries.filter(item=>item.edge && relationGroup(item.edge)===group);
+  const max=Math.max(0,Math.ceil(entries.length/limit)-1),page=Math.min(max,Math.max(0,Math.floor(Number(state.get('page'))||0)));
   const visible=entries.slice(page*limit,(page+1)*limit);
   if(topology)await hydrate(visible.map(n=>n.id));
-  if(topology)await Promise.all(visible.filter(n=>n.id?.startsWith('lean-')).map(n=>loadLibraryNode(n.id))).catch(e=>{$('kg-feedback').textContent=e.message;});
-  $('kg-heading').textContent=title;$('kg-context').textContent=info;
+  if(stamp!==generation)return;
+  const work=document.querySelector('.kg-work');work.dataset.mode=mode;work.setAttribute('aria-busy','false');
+  $('kg-heading').textContent=title;typeset($('kg-heading'));$('kg-context').textContent=info;
+  $('kg-record-kind').textContent=search?'Search index':focus?'Selected node':state.get('view')==='library'?'Formal library':state.get('view')==='community'?'Community index':'Catalog classification';
+  if(focus && state.get('q'))crumbs=[['Search: '+state.get('q'),{q:state.get('q'),...(state.get('domain')?{domain:state.get('domain')}:{})}],...crumbs];
   $('kg-path').replaceChildren(...crumbs.map(([name,params])=>link(name,url(params))));
-  $('kg-actions').replaceChildren(...actions.map(([name,href])=>link(name,href)));
-  $('kg-list').replaceChildren(...visible.map(item=>{
-    const li=document.createElement('li');li.append(link(item.id?label(item.id):item.name,item.href)); if(item.detail)li.append(text('small',item.detail));return li;
+  $('kg-actions').replaceChildren(...actions.map(([name,href])=>{
+    if(state.get('q') && (href.startsWith('../problems/?') || href.startsWith('../contribute/?'))){
+      const contextual=new URL(href,location.href);
+      contextual.searchParams.set('q',state.get('q'));if(state.get('domain'))contextual.searchParams.set('domain',state.get('domain'));
+      return link(name,contextual.href);
+    }
+    return link(name,href);
   }));
+  const bar=$('kg-filters');bar.hidden=true;bar.replaceChildren();
+  if(search){bar.hidden=false;filters(state);}
+  else if(focus && allEntries.length){
+    const counts=new Map();
+    for(const item of allEntries)if(item.edge){const type=relationGroup(item.edge);counts.set(type,1+(counts.get(type)||0));}
+    if(counts.size>1 || group!=='all'){
+      bar.hidden=false;
+      for(const [type,count] of [['all',allEntries.length],...counts]){
+        const next=new URLSearchParams(state);next.delete('page');if(type==='all')next.delete('relation');else next.set('relation',type);
+        const a=link((groupNames[type]||type)+' · '+count,'?'+next);
+        a.setAttribute('aria-current',String(type===group));bar.append(a);
+      }
+    }
+  }
+  $('kg-register-heading').textContent=search?'Search results':focus?'Connected records':state.get('view')==='library'?'Declarations':state.get('view')==='community'?'Community records':state.get('sub')?'Questions':state.get('area')?'Fields':'Mathematical areas';
+  $('kg-plot-heading').textContent=focus?'Neighborhood':topology?'Connected on this page':'Classification map';
+  $('kg-counter').textContent=entries.length?(page*limit+1)+'–'+(page*limit+visible.length)+' of '+entries.length+(more?' +':''):'0 records';
+  $('kg-list').replaceChildren(...visible.map(resultRow));
+  if(!visible.length)$('kg-list').append(Object.assign(text('li',search?'No matches in this index. Try a shorter name or another domain.':focus?'No connected records indexed for this node.':'No records in this view.'),{className:'kg-empty'}));
   $('kg-pager').replaceChildren();
   if(page>0)pagerButton('Previous',()=>setPage(page-1));
   if(page<max)pagerButton('Next',()=>setPage(page+1));
-  if(more && page>=max)pagerButton('Load more connections',async()=>{await more();await render();});
-  $('kg-edges').replaceChildren();
-  if(topology)drawTopology(focus?[entry(label(focus),{id:focus},'',true),...visible.filter(n=>n.id!==focus)]:visible,focus);
+  if(more && page>=max)pagerButton(search?'Load more matches':'Load more connections',async()=>{await more();await render();});
+  $('kg-edges').replaceChildren();document.querySelector('.kg-edge-section').hidden=true;
+  if(search || libraryIndex)return;
+  if(topology)drawTopology(focus?[entry(label(focus),{id:focus}),...visible.filter(n=>n.id!==focus)]:visible,focus,group);
   else drawClassification(title,visible);
 }
 function edgesFor(id) {
@@ -176,8 +285,8 @@ function edgesFor(id) {
   for(const e of ordered) {
     if(!e.to || (e.from!==id && e.to!==id))continue;
     const inbound=e.to===id, other=inbound?e.from:e.to;
-    if(seen.has(other))continue;seen.add(other);
-    out.push(entry(label(other),{id:other},(inbound?'Incoming · ':'Outgoing · ')+edgeDescription(e),true,inbound));
+    const key=other+'#'+relationGroup(e);if(seen.has(key))continue;seen.add(key);
+    out.push({...entry(label(other),{id:other},inbound?'Points to this node':'Referenced by this node',true,inbound),kind:edgeKind(e),edge:e});
   }
   return out;
 }
@@ -191,14 +300,17 @@ async function loadChildren(id) {
 const slug = value => String(value).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function render(){
   const stamp=++generation, state=new URLSearchParams(location.search);
-  $('kg-evidence').replaceChildren();
+  $('kg-evidence').replaceChildren();document.querySelector('.kg-work').setAttribute('aria-busy','true');
   const id=canonical(state.get('id')||''), query=state.get('q')?.trim()||'', live=state.get('view')==='community';
   let area=state.get('area'),sub=state.get('sub');
   if(area&&!areas.has(area))area=[...areas.keys()].find(a=>slug(a)===area)||area;
   if(area&&sub&&!subareas.has(JSON.stringify([area,sub])))sub=(areas.get(area)||[]).find(s=>slug(s)===sub)||sub;
   const base=[['All indexed areas',{}]], community=[['Community',{view:'community'}]];
   $('kg-query').value=query;
-  $('mode-catalog').setAttribute('aria-current',String(!live&&!id&&state.get('view')!=='library'));$('mode-community').setAttribute('aria-current',String(live));$('mode-library').setAttribute('aria-current',String(state.get('view')==='library'));
+  if ((live || (id && !id.startsWith('lean-'))) && !events.size && cursor===null)await loadGraph();
+  if(live && !applicationPages.has('*'))await loadApplicationGraph();
+  if(stamp!==generation)return;
+  $('mode-catalog').setAttribute('aria-current',String(!query&&!live&&!id&&state.get('view')!=='library'));$('mode-community').setAttribute('aria-current',String(live));$('mode-library').setAttribute('aria-current',String(state.get('view')==='library'));
   $('kg-feedback').textContent=[graphError?'Community connections unavailable. Browse the catalog or reload to retry.':'',applicationError?'Application suggestions unavailable: '+applicationError:''].filter(Boolean).join(' ');
   if(id){
     if(!/^[\w.-]{1,128}$/.test(id))return show('Unknown identifier','Choose a catalog or community node.',[],[],base,state,false);
@@ -231,55 +343,78 @@ async function render(){
     if(entity?.role==='result'&&entity.origin!=='library')actions.push(['Inspect result',applicationHref(entity,'result')]);
     if(entity?.origin==='library'){
       try{const source=new URL(entity.source?.url);if(['http:','https:'].includes(source.protocol)&&!source.username&&!source.password)actions.push(['Inspect Lean source',source.href]);}catch{}
-      const details=text('details','');details.append(text('summary','Declaration, revision and coverage'),text('p',(entity.external?'External endpoint outside the sampled declarations. ':'')+(entity.sourceId||entity.environmentProject||'Unknown project')+' @ '+(entity.sourceRevision||entity.environmentRevision||'Unknown revision')+' · '+(entity.toolchain||'')+(entity.external?' · Scope is the compiled environment; the external declaration revision is unknown.':'')),text('pre',entity.typeText||'No elaborated type is included for this external endpoint.'));$('kg-evidence').append(details);
+      const t=text('div','');t.className='kg-evidence-type';t.append(Object.assign(text('span','Elaborated type'),{className:'kg-evidence-kind'}),text('pre',entity.typeText||'The external declaration’s type is outside this sample.'));$('kg-evidence').append(t);
+      const details=text('details','');details.append(text('summary','Source revision and node ID'),text('p',(entity.external?'External endpoint outside the sampled declarations. ':'')+(entity.sourceId||entity.environmentProject||'Unknown project')+' @ '+(entity.sourceRevision||entity.environmentRevision||'Unknown revision')+' · '+(entity.toolchain||'')+(entity.external?' · Scope is the compiled environment; the external declaration revision is unknown.':'')),text('pre','Node '+id+'\n'+(entity.source?.path||entity.module||'')));$('kg-evidence').append(details);
       actions.push(['Library sample',url({view:'library'})]);
     }
-    return show(label(id),(node?.status||node?.catalogStatus||receipt?.status||(entity?.origin==='library'?'Observed Lean declaration':entity?'Indexed result':'Unknown node'))+' · '+id,rows,actions,node?.area?[...base,[node.area,{area:node.area}]]:entity?.origin==='library'?[['Library sample',{view:'library'}]]:community,state,(childPages.get(id)||applicationPages.get(id)||moreLibrary)?async()=>{if(childPages.get(id))await loadChildren(id);if(applicationPages.get(id))await loadApplicationGraph(id);if(moreLibrary)await loadLibraryNode(id,true);}:false,true,id);
+    const indexed=node?.area?[node.area,node.subarea,node.status||node.catalogStatus].filter(Boolean).join(' / '):receipt?[receipt.kind,receipt.status,receipt.author].filter(Boolean).join(' · '):entity?.origin==='library'?[entity.kind,entity.module].filter(Boolean).join(' · '):entity?'Indexed catalog result':'No record was found for this identifier.';
+    if(entity?.origin!=='library'){const ident=text('details','');ident.append(text('summary','Node identifier'),text('pre',id));$('kg-evidence').append(ident);}
+    return show(label(id),indexed,rows,actions,node?.area?[...base,[node.area,{area:node.area}]]:entity?.origin==='library'?[['Library sample',{view:'library'}]]:community,state,(childPages.get(id)||applicationPages.get(id)||moreLibrary)?async()=>{if(childPages.get(id))await loadChildren(id);if(applicationPages.get(id))await loadApplicationGraph(id);if(moreLibrary)await loadLibraryNode(id,true);}:false,true,id);
   }
   if(state.get('view')==='library'){
     try{if(libraryCursor===undefined)await loadLibraryList();}catch(e){$('kg-feedback').textContent=e.message;}
-    return show('Lean library sample',(libraryMeta?.count||libraryNodes.size)+' indexed declarations · '+(libraryMeta?.edgeCount||0)+' observed direct references. A versioned sample, not all of Mathlib. External endpoints are preserved.',[...libraryNodes.values()].map(d=>entry(d.qualifiedName,{id:d.id},d.kind+' · '+d.module)),[],[['Library sample',{view:'library'}]],state,libraryCursor?loadLibraryList:false,true);
+    const declarations=[...libraryNodes.values()].filter(d=>!d.external).sort((a,b)=>a.qualifiedName.localeCompare(b.qualifiedName));
+    const entries=declarations.map(d=>({...entry(d.qualifiedName,{id:d.id},d.module),kind:d.kind}));
+    return show('Lean declarations',(libraryMeta?.count||declarations.length)+' indexed declarations · '+(libraryMeta?.edgeCount||0)+' observed direct references in this library sample.',entries,[],[['Knowledge graph',{}]],state,libraryCursor?loadLibraryList:false);
+
   }
   if(query){
-    const needle=query.toLowerCase(),rows=[];
-    try{if(libraryCursor===undefined)await loadLibraryList();}catch{}
-    for(const d of libraryNodes.values())if([d.qualifiedName,d.module,d.typeText].some(v=>v?.toLowerCase().includes(needle)))rows.push(entry(d.qualifiedName,{id:d.id},'Lean library sample · '+d.kind));
-    for(const p of catalog.values())if([p.id,p.title,p.area,p.subarea].some(v=>v?.toLowerCase().includes(needle)))rows.push(entry(p.title,{id:p.id},p.id+' · '+p.status));
-    if(!searches.has(query))searches.set(query,{items:[],cursor:null,loaded:false});
-    const search=searches.get(query);
-    async function moreSearch(){
-      const endpoint=new URL('contributions',api);endpoint.searchParams.set('q',query);endpoint.searchParams.set('limit','100');
-      if(search.cursor)endpoint.searchParams.set('before',search.cursor);
-      try{const data=await read(endpoint);search.items.push(...data.items);search.cursor=data.nextCursor;search.loaded=true;
-        for(const c of data.items)remember({id:c.id,from:c.id,to:c.target?canonical(c.target):null,type:c.kind,status:c.status,title:c.title});
-      }catch(e){$('kg-feedback').textContent=e.message;}
-    }
-    if(!search.loaded)await moreSearch();
-    for(const c of search.items)rows.unshift(entry(c.title,{id:c.id},c.kind+' · '+c.status,true));
-    return show('Search results',rows.length+' loaded matches in the catalog, community and library sample.',rows,[],base,state,search.cursor?moreSearch:false,true);
+    const domain=['catalog','community','library'].includes(state.get('domain'))?state.get('domain'):'all';
+    const key=JSON.stringify([query,domain]);
+    const search=async next=>{
+      const {searchKnowledge}=await import('./knowledge-search.js');
+      const results=await searchKnowledge(query,{catalog,api,domain,cursor:next});
+      searches.set(key,results);
+      return results;
+    };
+    let results;
+    try{results=searches.get(key)||await search(null);}catch(error){if(stamp===generation)$('kg-feedback').textContent=error.message;results={items:[],warnings:[]};}
+    if(stamp!==generation)return;
+    $('kg-feedback').textContent=(results.warnings||[]).join(' ');
+    const labels={catalog:'Catalog',community:'Community',library:'Lean'};
+    const rows=results.items.map(hit=>{
+      const kind=hit.kind==='problem'?'Question':hit.kind;
+      return {...entry(hit.title,{id:hit.id},hit.detail),kind:[labels[hit.domain],kind].filter(Boolean).join(' · ')};
+    });
+    return show('“'+query+'”',rows.length+' '+(rows.length===1?'match':'matches')+' in the selected index'+(results.cursor?' so far.':'.'),rows,[],[['Knowledge graph',{}]],state,results.cursor?()=>search(results.cursor):false);
   }
   if(live){
     const byId=new Map();
     for(const e of events.values())for(const id of [e.from,e.to].filter(Boolean))if(!byId.has(id))byId.set(id,entry(label(id),{id},id===e.from?edgeDescription(e):'Connected node',true));
-    return show('Community nodes',byId.size+' loaded nodes. Arrows run from source to destination. Only actual edges among the current nodes are drawn; inspect a node for all its connections.',[...byId.values()],[['Open a question','../contribute/?kind=problem']],community,state,(cursor!=null||applicationPages.get('*')!=null)?async()=>{if(cursor!=null)await loadGraph();if(applicationPages.get('*')!=null)await loadApplicationGraph();}:false,true);
+    return show('Community work',byId.size+' loaded questions and contributions. Select a record to inspect its direct relationships.',[...byId.values()],[['Open a question','../contribute/?kind=problem']],community,state,(cursor!=null||applicationPages.get('*')!=null)?async()=>{if(cursor!=null)await loadGraph();if(applicationPages.get('*')!=null)await loadApplicationGraph();}:false,true);
   }
   if(area && sub){
     const group=subareas.get(JSON.stringify([area,sub]))||[];
-    return show(sub,group.length+' catalog questions. Classification is not a mathematical implication.',group.map(p=>entry(p.title,{id:p.id},p.id+' · '+p.status)),[],[...base,[area,{area:slug(area)}]],state,false);
+    return show(sub,group.length+' questions indexed in this field.',group.map(p=>entry(p.title,{id:p.id},p.id+' · '+p.status)),[],[...base,[area,{area:slug(area)}]],state,false);
   }
   if(area){
     const group=areas.get(area)||[];
     return show(area,group.length+' fields in the current catalog.',group.map(s=>entry(s,{area:slug(area),sub:slug(s)},subareas.get(JSON.stringify([area,s])).length+' questions')),[],base,state,false);
   }
-  return show('Indexed mathematics','Catalog classification by area and field. Coverage is the indexed collection, not all mathematical knowledge.',[...areas].map(([a,children])=>entry(a,{area:slug(a)},children.length+' fields')),[],base,state,false);
+  return show('Explore by area','Choose a field to reach its indexed questions.',[...areas].sort(([a],[b])=>a.localeCompare(b)).map(([a,children])=>({...entry(a,{area:slug(a)},children.length+' fields'),kind:'Area'})),[],base,state,false);
 }
-$('mode-library').onclick=()=>location.assign('?view=library');
-$('mode-catalog').onclick=()=>location.assign('?');$('mode-community').onclick=()=>location.assign('?view=community');
-$('kg-search').onsubmit=e=>{e.preventDefault();location.assign(url({q:$('kg-query').value.trim()}));};
+function navigate(next){
+  const destination=new URL(next,location.href);
+  history.pushState(null,'',destination);
+  $('kg-feedback').textContent='Loading…';
+  render().catch(error=>{$('kg-feedback').textContent=error.message;document.querySelector('.kg-work').setAttribute('aria-busy','false');});
+}
+$('atlas').addEventListener('click',event=>{
+  const a=event.target.closest('a');
+  if(!a || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0)return;
+  const href=a.getAttribute('href');
+  if(href?.startsWith('#kg-edge-')){
+    const box=document.getElementById(href.slice(1));if(!box)return;
+    event.preventDefault();box.open=true;box.scrollIntoView({block:'center'});box.querySelector('summary')?.focus({preventScroll:true});return;
+  }
+  if(!href?.startsWith('?'))return;
+  event.preventDefault();navigate(href);
+});
+$('kg-search').onsubmit=e=>{e.preventDefault();const q=$('kg-query').value.trim();navigate(q?url({q}):'?');};
 window.addEventListener('popstate',()=>render());
 try {
-  const [data]=await Promise.all([read('../api/problems.json'),loadGraph(),loadApplicationGraph()]);
+  const data=await read('../api/problems.json');
   for(const p of data.problems){catalog.set(p.id,p);const a=p.area||'Unclassified',s=p.subarea||'General';if(!areas.has(a))areas.set(a,[]);const key=JSON.stringify([a,s]);if(!subareas.has(key))areas.get(a).push(s);addTo(subareas,key,p);}
-  $('kg-coverage').textContent=data.problems.length.toLocaleString('en')+' indexed catalog questions across '+areas.size+' areas, alongside community contributions. This is not a map of all mathematics.';
+  $('kg-coverage').textContent=data.problems.length.toLocaleString('en')+' catalog questions · '+areas.size+' areas';
   await render();
 } catch(e) {$('kg-feedback').textContent=e.message;}

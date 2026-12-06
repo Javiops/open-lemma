@@ -123,8 +123,8 @@ body { font: 400 16px/1.5 var(--sans); }
   <div class="wrap explore-hero"><div class="explore-intro">
     <h1>Explore open <span class="r">problems.</span></h1>
     <p class="sub">Find a mathematical question, see what others have tried and add your work.</p>
-    <form class="atlas-search" action="{{PROBLEMS}}" method="get" role="search">
-      <label for="atlas-query">Find a problem</label><div><input id="atlas-query" name="q" type="search" placeholder="Title, author, field or problem ID"><button class="btn" type="submit">Search</button></div>
+    <form class="atlas-search" action="knowledge/" method="get" role="search">
+      <label for="atlas-query">Search the mathematical atlas</label><div><input id="atlas-query" name="q" type="search" placeholder="Problem, theorem, author, symbol or ID"><button class="btn" type="submit">Search</button></div>
     </form>
     <div class="explore-links"><a class="activity-link" href="knowledge/">Knowledge graph</a><a class="activity-link" href="{{PROBLEMS}}?status=open">All open problems</a><a class="activity-link" href="{{CONTRIBUTE}}?kind=problem">Open a question</a></div>
   </div>  <div class="stage" id="stage"><canvas id="graph" aria-label="Three-dimensional tree of open problems by field"></canvas><div class="field-fallback"><h2>Explore by field</h2>{{FIELDS}}</div><div id="labels" class="labels" aria-hidden="true"></div><div class="ring" id="ring" hidden></div><div class="tip" id="tip" hidden></div><button class="back" id="back">Show all fields</button></div>

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import './src/shared.js';
@@ -219,7 +220,7 @@ for (let i = 0; i < papers.length; i += CHUNK) {
   for (const p of papers.slice(i, i + CHUNK)) o[p.key] = p;
   write(`data/chunks/${i / CHUNK}.json`, JSON.stringify(o, strip));
 }
-for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'problem-space.js', 'problem-space.css', 'account.js', 'account-session.js', 'knowledge.js', 'knowledge.css', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css']) copy(path.join(HERE, 'src', f), `assets/${f}`);
+for (const f of ['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'problem-space.js', 'problem-space.css', 'account.js', 'account-session.js', 'knowledge.js', 'knowledge.css', 'knowledge-search.js', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css']) copy(path.join(HERE, 'src', f), `assets/${f}`);
 copy(path.join(HERE, 'src/contribute.css'), 'assets/contribute.css');
 copy(path.join(ROOT,'shared/fidelity.mjs'),'assets/fidelity.mjs');
 const contributionModule = fs.readFileSync(path.join(HERE, 'src/contribute.js'), 'utf8');
@@ -245,7 +246,7 @@ for (const f of fs.readdirSync(path.join(K, 'fonts'))) if (f.endsWith('.woff2'))
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap';
 const DESC = 'Explore open mathematical problems, discuss the evidence and contribute results checked in Lean 4.';
 // Build stamp: changes whenever the catalog or the client code does, so browsers never keep stale data or scripts.
-const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(browserModule).update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html', 'contribute.js', 'contribute.css', 'contribute.html', 'problem-space.css', 'problem-space.js', 'problem-space.html', 'agent-hub.js', 'agent-hub.css', 'agent-hub.html', 'account.html', 'account.js', 'account-session.js', 'knowledge.html', 'knowledge.js', 'knowledge.css', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
+const STAMP = PREVIEW ? '' : crypto.createHash('sha1').update(browserModule).update(JSON.stringify(catalog)).update(['styles.css', 'kit.css', 'kit.js', 'shared.js', 'graph.js', 'app.js', 'catalog.js', 'live.js', 'home.html', 'contribute.js', 'contribute.css', 'contribute.html', 'problem-space.css', 'problem-space.js', 'problem-space.html', 'agent-hub.js', 'agent-hub.css', 'agent-hub.html', 'account.html', 'account.js', 'account-session.js', 'knowledge.html', 'knowledge.js', 'knowledge.css', 'knowledge-search.js', 'application-links.js', 'application-links.css', 'fidelity-audit.js', 'fidelity-audit.css'].map((f) => fs.readFileSync(path.join(HERE, 'src', f), 'utf8')).join('')).digest('hex').slice(0, 10);
 const CLIENT = { name: cfg.name, url: cfg.url, preview: PREVIEW, support: cfg.support || '', repo: cfg.repo || '', live: cfg.live || [{ branch: 'live' }], api: cfg.api || '', v: STAMP };
 const ver = (html) => (STAMP ? html.replace(/((?:src|href)="[^"]*assets\/(?!katex)[^"]+\.(?:js|css))"/g, `$1?v=${STAMP}"`) : html);
 const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0142a'/%3E%3C/svg%3E">`;
@@ -505,7 +506,13 @@ execFileSync('python3', [path.join(ROOT, 'scripts/library_index.py'),
 const libraryManifest = JSON.parse(fs.readFileSync(path.join(libraryDirectory, 'manifest.json'), 'utf8'));
 const libraryDeclarations = libraryManifest.entities.flatMap(asset =>
   Object.values(JSON.parse(fs.readFileSync(path.join(DIST, asset.slice(1)), 'utf8'))));
-writeDiscoveryIndex(write, allProblems, libraryDeclarations);
+const graphResults = writeDiscoveryIndex(write, allProblems, libraryDeclarations);
+const graphSearchText = JSON.stringify({
+  papers: papers.map(p => [(p.authors || []).join(', '), p.problems.map(q => [q.id,q.name || '',q.statement || '',q.attribution || ''])]),
+  results: graphResults.map(({id,title,kind,problemId,summary}) => ({id,title,kind,problemId,summary})),
+});
+write('data/graph-search.json', graphSearchText);
+write('data/graph-search.json.gz', gzipSync(graphSearchText));
 // The queue: problems whose Lean statement is published and that nobody has solved. A proof of one of these merges on its own.
 const raw = cfg.repo.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/main/lean/Problems/';
 write('api/queue.json', JSON.stringify({ updated: new Date().toISOString(), count: queue.length, claim_api: cfg.api || null, problems: allProblems.filter((q) => queue.some((o) => o.id === q.id)).map((q) => ({

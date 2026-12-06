@@ -1,3 +1,4 @@
+import {graphReturnHref} from './knowledge-search.js';
 import {canonicalStatement, mountAudit} from './fidelity-audit.js';
 import { applicationHref, loadMatchEntity, mountApplications } from './application-links.js';
 const $ = id => document.getElementById(id);
@@ -153,7 +154,7 @@ async function workspace(id) {
     $('space-id').textContent = dto.id;
     $('space-summary').innerHTML = window.OL.statementHtml(dto.summary || '');
     safeSource($('space-source'), dto.source); renderMath($('space-summary')); renderMath($('space-source')); renderMath($('space-title'));
-    $('graph-link').href = '../knowledge/?id=' + encodeURIComponent(dto.id);
+    $('graph-link').href = graphReturnHref(dto.id);
     for (const action of document.querySelectorAll('[data-add-kind]')) {
       action.href = composeHref(action.dataset.addKind, dto.id);
     }

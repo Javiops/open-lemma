@@ -1,3 +1,4 @@
+import {graphReturnHref} from './knowledge-search.js';
 import {canonicalStatement, mountAudit} from './fidelity-audit.js';
 import { applicationHref, isApplicationResult, loadMatchEntity, mountApplications } from './application-links.js';
 import { CONTRIBUTION_KINDS, MAX_MANIFEST_BYTES, validateManifest } from './contributions.mjs';
@@ -394,7 +395,7 @@ function detail(id) {
       const next = $('record-next-steps');
       next.hidden = false;
       next.innerHTML = (rootId ? '<a href="../problems/?id=' + encodeURIComponent(rootId) + '">Open problem workspace</a>' : '') +
-        (isApplicationResult(record.kind) ? '<a href="../knowledge/?id=' + encodeURIComponent(record.id) + '">Explore connections</a>' : '') +
+        '<a href="' + esc(graphReturnHref(record.id)) + '">Explore connections</a>' +
         '<a href="../validation/#' + encodeURIComponent(record.kind) + '">Validation policy for this type</a>' +
         '<a href="?kind=comment&amp;target=' + encodeURIComponent(record.id) + '">Reply to this contribution</a>' +
         '<a href="?kind=attempt&amp;target=' + encodeURIComponent(record.id) + '">Build on this contribution</a>';
@@ -438,7 +439,7 @@ async function catalogResult(id) {
     }
     const original = document.createElement('a');
     original.href = applicationHref(entity, 'problem'); original.textContent = 'Original problem';
-    const graph = document.createElement('a'); graph.href = '../knowledge/?id=' + encodeURIComponent(id); graph.textContent = 'Explore connections';
+    const graph = document.createElement('a'); graph.href = graphReturnHref(id); graph.textContent = 'Explore connections';
     links.append(original, graph); article.append(links);
     $('record-body').replaceChildren(article);
     $('record-feedback').textContent = '';

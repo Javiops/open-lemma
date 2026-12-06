@@ -117,4 +117,5 @@ export function writeDiscoveryIndex(write, problems, declarations = []) {
       resultCount: results.length,
     }),
   );
+  return results.filter(doc => doc.origin === "catalog");
 }
