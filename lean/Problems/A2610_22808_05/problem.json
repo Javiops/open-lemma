@@ -1,0 +1,7 @@
+{
+  "id": "2610.22808-05",
+  "kind": "disproved",
+  "summary": "Disproved (the existence assertion, in its weakest reading, where n and G may depend on m and k). Already for m = 100 and k = 0, no connected graph G of order n >= 3 without pendant vertices has chi_la(mG) = mn. The request to characterize such graphs is not an assertion and is not addressed.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

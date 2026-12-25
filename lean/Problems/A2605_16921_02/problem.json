@@ -1,0 +1,7 @@
+{
+  "id": "2605.16921-02",
+  "kind": "disproved",
+  "summary": "Disproved in every dimension d >= 1. Take a Haar-random unimodular lattice in R^(d+1) and keep the points x/h for lattice points (x,h) with 0 < h <= 1. This process is ASL_d(R)-invariant and its translation action is mixing (Howe-Moore), but it is not Poisson: if it meets two small balls around 0 and e_1, it must also meet a larger region around them.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

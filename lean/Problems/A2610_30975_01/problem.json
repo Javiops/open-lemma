@@ -1,0 +1,7 @@
+{
+  "id": "2610.30975-01",
+  "kind": "partial",
+  "summary": "Partial: proves the two equivalences of the list that were still open, 2314 ~ 3124 and 2431 ~ 3241. With the equivalences proved in the paper and earlier, this should complete the classification, but only these two are formalized here.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

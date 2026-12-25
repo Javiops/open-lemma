@@ -1,0 +1,7 @@
+{
+  "id": "2610.12036-02",
+  "kind": "proved",
+  "summary": "Proved for every d >= 2, with n = d+2s and s >= 4. The matroid is the generic d-rigidity matroid with all copies of a (d-2)-fold cone over an explicit graph turned into circuits. A twin-vertex argument shows that it does not even extend to K_(n+1), so it lies in no family.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}
