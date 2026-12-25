@@ -1,0 +1,7 @@
+{
+  "id": "2609.25395-02",
+  "kind": "disproved",
+  "summary": "Disproved, already for the finite Coxeter group of type E8 (theorem fails_for_E₈). There is a set A of 15 reflections whose roots form a 2-closed set, while the reflection in the highest root lies in the Bruhat preclosure of A.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

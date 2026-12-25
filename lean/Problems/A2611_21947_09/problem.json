@@ -1,0 +1,7 @@
+{
+  "id": "2611.21947-09",
+  "kind": "partial",
+  "summary": "Partial: only the first question of part (i), answered yes. For every n >= 3 the radius of the class of all n-dimensional convex bodies is strictly smaller than n. The proof gives no rate. The questions 'is it << n' and part (ii) are not addressed.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

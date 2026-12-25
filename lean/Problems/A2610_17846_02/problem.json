@@ -1,0 +1,7 @@
+{
+  "id": "2610.17846-02",
+  "kind": "proved",
+  "summary": "Proved: yes, the assumption on X can be removed. Every order continuous orthogonally additive operator between arbitrary Archimedean Riesz spaces is order bounded. The statement here is for spaces in Type; Solution.lean also proves it for all universes (solution_general).",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

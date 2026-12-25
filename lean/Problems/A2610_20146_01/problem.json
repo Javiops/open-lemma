@@ -1,0 +1,7 @@
+{
+  "id": "2610.20146-01",
+  "kind": "proved",
+  "summary": "Proved for every finite complex reflection group W: rho is O_X-linear and bijective on every W-stable affine open subset of the wonderful model, a basis of the W-equivariant Zariski topology.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

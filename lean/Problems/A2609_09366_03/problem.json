@@ -1,0 +1,7 @@
+{
+  "id": "2609.09366-03",
+  "kind": "disproved",
+  "summary": "Disproved. The kernel G(n,k) = 1, except G(2,1) = 0 and, for n >= 3, G(n,1) = 1 - n^-3 and G(n,2) = 1 - n^-2, is a RAF with constant transform 1 and homogeneous decay A_0(n) ~ n^-3, but its index is 2, not 3.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

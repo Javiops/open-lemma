@@ -1,0 +1,7 @@
+{
+  "id": "2610.27229-01",
+  "kind": "disproved",
+  "summary": "Disproved: (C1) and (C2) do not imply that omega_F(z) is connected. Take f1 = id, f2 = the full tent map, and a point whose tent itinerary has a dense shift orbit, paired with the point of the complementary itinerary.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

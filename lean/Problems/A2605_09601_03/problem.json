@@ -1,0 +1,7 @@
+{
+  "id": "2605.09601-03",
+  "kind": "proved",
+  "summary": "Proved. For an atom a of a locally mutable lattice there is an injection from the neighbours of 0 to the neighbours of a. Applying it to the flipped lattice as well gives equal degrees, and flipping along a chain of covers from 0 to x gives deg(x) = deg(0).",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

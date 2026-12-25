@@ -1,0 +1,7 @@
+{
+  "id": "2611.21947-15",
+  "kind": "disproved",
+  "summary": "Disproved. For M = conv(+-e1, +-e2, +-e3, +-(2,2,2)) and a tetrahedron T, the centered distance d(T,M) is greater than 3, so xi_M > 3. This is a conjecture of Lassak from 1989. The proof gives no explicit gap; numerically d(T,M) is about 3.204.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

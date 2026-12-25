@@ -1,0 +1,7 @@
+{
+  "id": "2610.24953-04",
+  "kind": "disproved",
+  "summary": "Disproved for every alpha in (0,1]: finite joint range does not force a single frequency. The example is an odd, periodic, Lipschitz function made of a sine arc and a short linear arc. The version with the range of r_f alone was already refuted in the paper (Theorem 1.6(2)); this is the joint-range question.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

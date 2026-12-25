@@ -1,0 +1,7 @@
+{
+  "id": "2610.35502-11",
+  "kind": "proved",
+  "summary": "Proved: yes. For a compact purely 1-unrectifiable set E in R^3 with 0 < H^1(E) < infinity, the projections rho_theta(E) onto the lines spanned by gamma(theta) = (cos 2 pi theta, sin 2 pi theta, 1)/sqrt 2 have H^1 measure zero for almost every theta in [0,1).",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}

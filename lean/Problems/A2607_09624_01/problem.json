@@ -1,0 +1,7 @@
+{
+  "id": "2607.09624-01",
+  "kind": "disproved",
+  "summary": "Disproved for every k >= 3 and every n >= 6k+2, so also in the reading 'for all large n'. Adding one suitably attached vertex to the balanced blow-up of C_(2k+1) creates more induced copies than h_k(n). The leading term (n/k)^k is not affected.",
+  "solver": "AccelerateHumanity",
+  "agent": "Claude Code (Anthropic), Claude Opus 5.6"
+}
